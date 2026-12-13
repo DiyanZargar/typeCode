@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import random
+import string
+from collections import Counter
 from typing import Any
 
 from backend.core.base import BaseGenerator
@@ -26,6 +28,53 @@ class WordPracticeGenerator(BaseGenerator):
         self.nuclei: list[str] = list(phon.get("nuclei", ["a", "e", "i", "o", "u"]))
         self.codas: list[str] = list(phon.get("codas", ["", "c", "v", "w", "n", "r", "t"]))
         self.punct_pool: list[str] = list(practice_cfg.get("punctuation_symbols", [".", ",", ";", "!", "?"]))
+        self._words_by_char: dict[str, list[str]] = {
+            ch: [w for w in self._dictionary if ch in w.lower()]
+            for ch in string.ascii_lowercase
+        }
+
+    def _pick_coverage_words(
+        self,
+        count: int,
+        existing_tokens: list[str],
+        rng: random.Random,
+    ) -> list[str]:
+        """Select real dictionary words covering missing and under-represented keyboard keys."""
+        if count <= 0:
+            return []
+        picked: list[str] = []
+        char_counts: Counter[str] = Counter(
+            c for tok in existing_tokens for c in tok.lower() if c.isalpha()
+        )
+        missing = [ch for ch in string.ascii_lowercase if char_counts[ch] == 0]
+        rng.shuffle(missing)
+
+        for ch in missing:
+            if len(picked) >= count:
+                break
+            if char_counts[ch] > 0:
+                continue
+            pool = self._words_by_char.get(ch) or self._dictionary
+            word = rng.choice(pool)
+            picked.append(word)
+            for c in word.lower():
+                if c.isalpha():
+                    char_counts[c] += 1
+
+        while len(picked) < count:
+            # Prefer a balance between rarest keys so far and uniform natural words
+            if rng.random() < 0.55:
+                rarest = min(string.ascii_lowercase, key=lambda c: (char_counts[c], rng.random()))
+                pool = self._words_by_char.get(rarest) or self._dictionary
+                word = rng.choice(pool)
+            else:
+                word = rng.choice(self._dictionary)
+            picked.append(word)
+            for c in word.lower():
+                if c.isalpha():
+                    char_counts[c] += 1
+
+        return picked
 
     def build_pseudoword(
         self,
@@ -65,15 +114,21 @@ class WordPracticeGenerator(BaseGenerator):
         ratio: float = 0.22,
     ) -> list[str]:
         result: list[str] = []
-        digits = "0123456789"
+        digits = list("0123456789")
+        unused_digits = digits.copy()
+        rng.shuffle(unused_digits)
         for tok in tokens:
             result.append(tok)
             if rng.random() < ratio:
                 length = rng.randint(2, 4)
-                num_chars = [
-                    rng.choice(weak_digits) if weak_digits and rng.random() < 0.6 else rng.choice(digits)
-                    for _ in range(length)
-                ]
+                num_chars: list[str] = []
+                for _ in range(length):
+                    if weak_digits and rng.random() < 0.45:
+                        num_chars.append(rng.choice(weak_digits))
+                    elif unused_digits:
+                        num_chars.append(unused_digits.pop())
+                    else:
+                        num_chars.append(rng.choice(digits))
                 result.append("".join(num_chars))
         return result[: len(tokens)]
 
@@ -86,12 +141,20 @@ class WordPracticeGenerator(BaseGenerator):
     ) -> list[str]:
         result: list[str] = []
         active_pool = weak_punct if weak_punct else self.punct_pool
+        general_cycle = list(self.punct_pool)
+        rng.shuffle(general_cycle)
         for idx, tok in enumerate(tokens):
             updated = tok
             if idx == 0 or (idx > 0 and result[-1].endswith((".", "!", "?"))):
                 updated = updated.capitalize()
             if rng.random() < ratio:
-                sym = rng.choice(active_pool if rng.random() < 0.65 else self.punct_pool)
+                if weak_punct and rng.random() < 0.45:
+                    sym = rng.choice(active_pool)
+                else:
+                    if not general_cycle:
+                        general_cycle = list(self.punct_pool)
+                        rng.shuffle(general_cycle)
+                    sym = general_cycle.pop()
                 if sym in ("(", "[", "{"):
                     pair = {"(": ")", "[": "]", "{": "}"}[sym]
                     updated = f"{sym}{updated}{pair}"
@@ -180,27 +243,28 @@ class WordPracticeGenerator(BaseGenerator):
         tokens: list[str] = []
         has_patterns = bool(target_weights or confusion_bigrams)
         if has_patterns:
-            # Automatically adapt normal Playground tests around confirmed error & hesitation patterns
+            # Blend confirmed weakness targeting (~48%) with guaranteed full-keyboard coverage (~52%)
             scored_words = sorted(
                 self._dictionary,
                 key=lambda w: self.score_token_for_targets(w, target_weights, confusion_bigrams),
                 reverse=True,
             )
             top_pool = scored_words[: max(45, len(scored_words) // 5)]
-            weak_ratio = float(self.adaptive_cfg.get("weak_word_ratio", 0.65))
-            pseudo_ratio = float(self.adaptive_cfg.get("pseudoword_ratio", 0.30))
+            weak_ratio = float(self.adaptive_cfg.get("weak_word_ratio", 0.48))
+            pseudo_ratio = float(self.adaptive_cfg.get("pseudoword_ratio", 0.22))
+            weak_count = max(1, int(round(word_count * weak_ratio)))
 
-            for _ in range(word_count):
-                roll = rng.random()
-                if roll < weak_ratio * pseudo_ratio:
+            for _ in range(weak_count):
+                if rng.random() < pseudo_ratio:
                     tokens.append(self.build_pseudoword(targeted_keys, confusion_bigrams, rng))
-                elif roll < weak_ratio and top_pool:
-                    tokens.append(rng.choice(top_pool))
                 else:
-                    tokens.append(rng.choice(self._dictionary))
+                    tokens.append(rng.choice(top_pool))
+
+            tokens.extend(self._pick_coverage_words(word_count - len(tokens), tokens, rng))
+            rng.shuffle(tokens)
         else:
-            for _ in range(word_count):
-                tokens.append(rng.choice(self._dictionary))
+            tokens.extend(self._pick_coverage_words(word_count, [], rng))
+            rng.shuffle(tokens)
 
         if include_numbers:
             tokens = self._inject_numbers(tokens, weak_digits, rng)

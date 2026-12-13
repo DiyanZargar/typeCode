@@ -43,7 +43,9 @@ def test_word_generator_auto_adapts_for_normal_words_mode() -> None:
     assert drill["source"] == "Adaptive English"
     assert len(drill["tokens"]) == 40
     joined = drill["text"].lower()
-    assert sum(joined.count(ch) for ch in ("c", "v", "w")) >= 35
+    assert sum(joined.count(ch) for ch in ("c", "v", "w")) >= 30
+    alpha_covered = {ch for ch in joined if ch.isalpha()}
+    assert len(alpha_covered) == 26, f"Expected all 26 letters covered, got {sorted(alpha_covered)}"
 
 
 def test_lesson_generator_builds_600_lessons_across_10_stages() -> None:
