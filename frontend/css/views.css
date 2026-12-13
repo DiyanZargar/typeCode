@@ -425,3 +425,87 @@
   border-radius: 50%;
   border: 1px solid rgba(128, 128, 128, 0.35);
 }
+
+/* Minimal Editorial Post-Test Results */
+.results-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding-top: 0.75rem;
+}
+
+.results-hero-grid {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+}
+
+@media (max-width: 720px) {
+  .results-hero-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.results-hero-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.results-hero-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+}
+
+.results-hero-value {
+  font-family: var(--font-mono);
+  font-size: 3.1rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.results-chart-wrap {
+  inline-size: 100%;
+  block-size: 170px;
+}
+
+.results-chart-svg {
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.results-meta-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid color-mix(in oklab, var(--border) 65%, transparent);
+}
+
+.results-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.results-meta-val {
+  font-family: var(--font-mono);
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.results-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding-top: 0.5rem;
+}

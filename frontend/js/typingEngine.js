@@ -39,6 +39,7 @@ export class TypingSessionEngine {
     this.confusionCounts = new Map();    // "exp\0typ" -> count
     this.bigramTelemetry = new Map();    // bigram -> { attempts, errors, totalLatencyMs }
     this.wpmSamples = [];
+    this.rawWpmSamples = [];
     this.lastSampleSecond = 0;
   }
 
@@ -55,7 +56,9 @@ export class TypingSessionEngine {
     const wholeSec = Math.floor(elapsedSec);
     if (wholeSec > this.lastSampleSecond) {
       this.lastSampleSecond = wholeSec;
-      this.wpmSamples.push(this.getMetrics(elapsedSec).wpm);
+      const m = this.getMetrics(elapsedSec);
+      this.wpmSamples.push(m.wpm);
+      this.rawWpmSamples.push(m.rawWpm);
     }
     this.onUpdate(this.getMetrics(elapsedSec));
 
@@ -262,6 +265,8 @@ export class TypingSessionEngine {
       ...m,
       duration_seconds: Math.max(0.5, m.elapsedSec),
       consistency: this._computeConsistency(),
+      wpm_samples: this.wpmSamples,
+      raw_wpm_samples: this.rawWpmSamples,
       median_latency_ms: Math.round(medianLatencyMs * 10) / 10,
       key_stats: keyStats,
       confusion_pairs: confusionPairs,

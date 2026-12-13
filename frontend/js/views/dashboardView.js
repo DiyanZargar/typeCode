@@ -24,8 +24,23 @@ export async function renderDashboardView(container, ctx) {
       </div>
     </div>
 
-    <!-- Primary Entry: Lessons & Playground -->
+    <!-- Primary Entry: Playground (1st) & Lessons (2nd) -->
     <div class="mode-launcher-grid">
+      <section class="launcher-card" aria-label="Playground">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
+            <h2 style="font-size:1.25rem; font-weight:700;">Playground</h2>
+            <span class="pill">Auto-Adaptive</span>
+          </div>
+          <p style="color:var(--text-muted); font-size:0.9rem;">
+            Clean distraction-free typing area. Every round silently learns your recurring slips and key hesitation pauses to shape the next test.
+          </p>
+        </div>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="home-open-playground">Open Playground</button>
+        </div>
+      </section>
+
       <section class="launcher-card" aria-label="Lessons">
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
@@ -39,25 +54,9 @@ export async function renderDashboardView(container, ctx) {
         <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
           ${nextLesson ? `
             <button type="button" class="btn btn-primary" id="home-continue-lesson" data-lesson-id="${escapeHtml(nextLesson.id)}">
-              ${lesson_summary.completed > 0 ? `Continue Lesson ${nextLesson.order}` : 'Start Lesson 1'}
+              ${lesson_summary.completed > 0 ? 'Continue' : 'Start'}
             </button>
           ` : ''}
-          <button type="button" class="btn" id="home-browse-lessons">All 10 Stages</button>
-        </div>
-      </section>
-
-      <section class="launcher-card" aria-label="Playground">
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
-            <h2 style="font-size:1.25rem; font-weight:700;">Playground</h2>
-            <span class="pill">Auto-Adaptive</span>
-          </div>
-          <p style="color:var(--text-muted); font-size:0.9rem;">
-            Clean distraction-free typing area. Every round silently learns your recurring slips and key hesitation pauses to shape the next test.
-          </p>
-        </div>
-        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" id="home-open-playground">Open Playground</button>
         </div>
       </section>
     </div>
@@ -137,9 +136,6 @@ export async function renderDashboardView(container, ctx) {
 
   container.querySelector('#home-open-playground').addEventListener('click', () => {
     ctx.navigate('practice');
-  });
-  container.querySelector('#home-browse-lessons').addEventListener('click', () => {
-    ctx.navigate('lessons');
   });
   const contBtn = container.querySelector('#home-continue-lesson');
   if (contBtn) {

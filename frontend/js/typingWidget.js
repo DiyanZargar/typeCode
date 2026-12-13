@@ -195,40 +195,73 @@ export function mountTypingWidget(rootEl, {
       });
 
       const lessonBadge = resp.lesson_progress
-        ? `<span class="pill pill-accent">${resp.lesson_progress.completed ? 'Passed' : 'Try Again'} • ${'★'.repeat(resp.lesson_progress.stars)}${'☆'.repeat(3 - resp.lesson_progress.stars)}</span>`
+        ? `<div class="results-meta-item"><span class="results-hero-label">lesson</span><span class="results-meta-val" style="color:var(--warning);">${'★'.repeat(resp.lesson_progress.stars)}${'☆'.repeat(3 - resp.lesson_progress.stars)}</span></div>`
         : '';
 
+      const speedChartSvg = buildSpeedCurveSvg(
+        summary.wpm_samples?.length ? summary.wpm_samples : [summary.wpm, summary.wpm],
+        summary.raw_wpm_samples?.length ? summary.raw_wpm_samples : [summary.rawWpm, summary.rawWpm]
+      );
+
       resultMount.innerHTML = `
-        <div class="card" style="display:flex; flex-direction:column; gap:1rem;">
-          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem;">
-            <div style="display:flex; align-items:baseline; gap:1.5rem; flex-wrap:wrap;">
+        <div class="results-stage">
+          <div class="results-hero-grid">
+            <div class="results-hero-col">
               <div>
-                <div style="font-size:0.76rem; color:var(--text-muted); text-transform:uppercase;">Speed</div>
-                <div style="font-size:1.75rem; font-weight:700; font-family:var(--font-mono); color:var(--accent);">${Math.round(summary.wpm)} <span style="font-size:0.9rem;">wpm</span></div>
+                <div class="results-hero-label">wpm</div>
+                <div class="results-hero-value">${Math.round(summary.wpm)}</div>
               </div>
               <div>
-                <div style="font-size:0.76rem; color:var(--text-muted); text-transform:uppercase;">Accuracy</div>
-                <div style="font-size:1.75rem; font-weight:700; font-family:var(--font-mono);">${summary.accuracy.toFixed(1)}%</div>
+                <div class="results-hero-label">acc</div>
+                <div class="results-hero-value" style="font-size:2.55rem;">${summary.accuracy.toFixed(1)}<span style="font-size:1.35rem;">%</span></div>
               </div>
-              <div>
-                <div style="font-size:0.76rem; color:var(--text-muted); text-transform:uppercase;">Raw</div>
-                <div style="font-size:1.25rem; font-weight:600; font-family:var(--font-mono); color:var(--text-muted);">${Math.round(summary.rawWpm)}</div>
-              </div>
-              <div>
-                <div style="font-size:0.76rem; color:var(--text-muted); text-transform:uppercase;">Consistency</div>
-                <div style="font-size:1.25rem; font-weight:600; font-family:var(--font-mono); color:var(--text-muted);">${summary.consistency.toFixed(0)}%</div>
-              </div>
+            </div>
+
+            <div class="results-chart-wrap" aria-label="Speed over time">
+              ${speedChartSvg}
+            </div>
+          </div>
+
+          <div class="results-meta-row">
+            <div class="results-meta-item">
+              <span class="results-hero-label">test type</span>
+              <span class="results-meta-val" style="font-size:1.05rem; color:var(--accent);">${escapeHtml(mode)} ${escapeHtml(subMode)}</span>
+            </div>
+            <div class="results-meta-item">
+              <span class="results-hero-label">raw</span>
+              <span class="results-meta-val">${Math.round(summary.rawWpm)}</span>
+            </div>
+            <div class="results-meta-item">
+              <span class="results-hero-label">characters</span>
+              <span class="results-meta-val">${summary.correctChars}<span style="color:var(--text-muted);">/</span><span style="color:var(--error);">${summary.errorChars}</span></span>
+            </div>
+            <div class="results-meta-item">
+              <span class="results-hero-label">consistency</span>
+              <span class="results-meta-val">${summary.consistency.toFixed(0)}%</span>
+            </div>
+            <div class="results-meta-item">
+              <span class="results-hero-label">time</span>
+              <span class="results-meta-val">${Math.round(summary.duration_seconds)}s</span>
             </div>
             ${lessonBadge}
           </div>
 
-          <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <div class="results-actions-row">
             ${nextLessonId && onNextLesson
               ? `<button type="button" class="btn btn-primary" data-role="next-lesson">Next Lesson →</button>`
               : `<button type="button" class="btn btn-primary" data-role="next-round">Next Round →</button>`
             }
-            <button type="button" class="btn" data-role="repeat-session">Repeat</button>
-            ${onBackHome ? `<button type="button" class="btn btn-ghost" data-role="back-home">Home</button>` : ''}
+            <button type="button" class="icon-toggle-btn" data-role="repeat-session" title="Repeat">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>
+              </svg>
+              <span>Repeat</span>
+            </button>
+            ${onBackHome ? `
+              <button type="button" class="icon-toggle-btn" data-role="back-home" title="Home">
+                <span>Home</span>
+              </button>
+            ` : ''}
           </div>
         </div>
       `;
@@ -367,4 +400,54 @@ export function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function buildSpeedCurveSvg(wpmSamples, rawSamples) {
+  const w = 520;
+  const h = 150;
+  const padY = 14;
+  const pts = wpmSamples.length >= 2 ? wpmSamples : [wpmSamples[0] || 0, wpmSamples[0] || 0];
+  const raws = rawSamples.length === pts.length ? rawSamples : pts;
+  const maxVal = Math.max(40, ...pts, ...raws);
+
+  const toCoords = (arr) =>
+    arr.map((val, i) => {
+      const x = (i / Math.max(1, arr.length - 1)) * w;
+      const y = h - padY - ((val / maxVal) * (h - padY * 2));
+      return [x, y];
+    });
+
+  const smoothPath = (coords) => {
+    if (coords.length < 2) return '';
+    let d = `M ${coords[0][0].toFixed(1)} ${coords[0][1].toFixed(1)}`;
+    for (let i = 1; i < coords.length; i += 1) {
+      const [x0, y0] = coords[i - 1];
+      const [x1, y1] = coords[i];
+      const cx = ((x0 + x1) / 2).toFixed(1);
+      d += ` C ${cx} ${y0.toFixed(1)}, ${cx} ${y1.toFixed(1)}, ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+    }
+    return d;
+  };
+
+  const wpmCoords = toCoords(pts);
+  const rawCoords = toCoords(raws);
+  const wpmD = smoothPath(wpmCoords);
+  const rawD = smoothPath(rawCoords);
+  const areaD = `${wpmD} L ${w} ${h} L 0 ${h} Z`;
+
+  return `
+    <svg class="results-chart-svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="WPM curve">
+      <defs>
+        <linearGradient id="tc-wpm-area" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <line x1="0" y1="${h * 0.25}" x2="${w}" y2="${h * 0.25}" stroke="var(--border)" stroke-opacity="0.4" stroke-dasharray="3 4"/>
+      <line x1="0" y1="${h * 0.6}" x2="${w}" y2="${h * 0.6}" stroke="var(--border)" stroke-opacity="0.4" stroke-dasharray="3 4"/>
+      <path d="${rawD}" fill="none" stroke="var(--text-sub)" stroke-width="1.6" stroke-dasharray="4 4"/>
+      <path d="${areaD}" fill="url(#tc-wpm-area)"/>
+      <path d="${wpmD}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+    </svg>
+  `;
 }
