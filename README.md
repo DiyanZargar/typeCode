@@ -9,13 +9,16 @@ It combines a distraction-free Monkeytype-style **Playground** (including untime
 ## Key Features
 
 - **Minimal, Sidebar-Free UI**
-  - Lands on a clean **Home** dashboard with **Playground**, **Lessons** (`Start` / `Continue`), and **Learn Code** cards, plus **Graphs**, Time Spent rings, Speed bar charts, and Accuracy/Coverage stats.
-  - Contextual `← Back` navigation remembers where you came from (e.g., opening Settings from Playground returns to Playground; Back from a Lesson returns to Home) and preserves your route across reloads via URL hash routing (`#home`, `#playground`, `#lessons/lesson-001`, `#learn-code`, `#graphs`, `#settings`).
+  - Lands on a clean **Home** dashboard with **Playground**, **Lessons** (`Start` / `Continue`), **Learn Code**, and **Complexities**, plus **Graphs**, Time Spent rings, Speed bar charts, and Accuracy/Coverage stats.
+  - Contextual `← Back` navigation remembers where you came from (e.g., opening Settings from Playground returns to Playground; Back from a Lesson returns to Home) and preserves your route across reloads via URL hash routing (`#home`, `#playground`, `#lessons/lesson-001`, `#learn-code`, `#complexities`, `#graphs`, `#settings`).
 - **Playground Code Mode (`time`, `words`, `quote`, `zen`, `code`, `custom`)**
   - Selecting `code` displays a language selector (`Python`, `JavaScript`, `TypeScript`, `React`, `Java`, `SQL`, `Bash Scripting`, `PostgreSQL`) and runs **untimed** code snippets while saving WPM, accuracy, and history records.
 - **Learn Code Split-Screen Curriculum (`#learn-code`)**
   - Dedicated concept-first coding studio covering **Python**, **JavaScript**, **TypeScript**, **React**, **Java**, **SQL**, **Bash Scripting**, and **PostgreSQL** with modular per-language knowledge bases under `data/courses/<lang>/`.
-  - Features sequentially locked topics (`Topics` list), untimed code typing on the left, and live **How this code works**, **Line-by-line walkthrough**, **AI-Forward Concept**, and **Expected output** panels on the right, progressing from primitives and bounded counters (`0–100`) to data structures, file I/O, OOP, and mini-projects.
+  - Features sequentially locked topics (`Topics` list), untimed code typing on the left, and live **How this code works**, **Line-by-line walkthrough**, **AI-Forward Concept**, and **Expected output** panels on the right, progressing from primitives, bounded counters (`0–100`), data structures, file I/O, and OOP to **DSA** and mini-projects.
+- **Complexities — LeetCode-Style DSA Studio (`#complexities`)**
+  - Browse canonical DSA problems organized by pattern (`Arrays & Hashing`, `Two Pointers & Sliding Window`, `Stack & Monotonic Stack`, `Binary Search`, `Linked Lists & LRU`, `Trees & BST`, `Graphs & Topological Sort`, `Heaps & Intervals`, `Dynamic Programming`, `Backtracking, Tries & Bits`) with difficulty and `Time`/`Space` Big-O filters.
+  - Each problem provides the full **Problem Statement & Examples**, language-agnostic **Pseudocode**, **Complexity Intuition**, and optimal **Typed Solutions** switchable across **Python**, **JavaScript**, **TypeScript**, and **Java**.
 - **Silent Self-Learning Engine (Zero AI)**
   - **Pattern Filtering:** Ignores isolated one-off typos (`1×`) so occasional slips never hijack your practice.
   - **Substitutions, Key Hesitations & Word Pauses:** Tracks recurring character substitutions (e.g., typing `v` instead of `c`, `w` instead of `e`), unusual key hesitation pauses (`> 2.1×` your personal median keystroke latency), and word-level pauses (`word_stats`).
@@ -45,6 +48,7 @@ typecode/
 │   ├── defaults.json              # App, retention, adaptive & practice config
 │   └── settings.py                # Typed settings loader with env overrides
 ├── data/
+│   ├── complexities/              # DSA pattern knowledge base (problems, pseudocode, Big-O, solutions)
 │   ├── courses/                   # Modular per-language Learn Code KBs (python, javascript, typescript, react, java, sql, bash, postgres)
 │   ├── curriculum_blueprint.json  # Sequential 600-lesson 2->10 finger progression
 │   ├── keyboard_layout.json       # Full ANSI QWERTY geometry & finger assignments
@@ -59,9 +63,9 @@ typecode/
 ├── backend/
 │   ├── core/                      # BaseRepository, BaseAnalyzer, BaseGenerator, DatabaseManager, ThemeRegistry
 │   ├── models/                    # Pydantic request/response schemas
-│   ├── repositories/              # User, Session, Telemetry (key/confusion/bigram/word), Lesson, Course repos
-│   ├── engines/                   # AdaptiveEngine, WordPracticeGenerator, LessonGenerator, CourseRegistry, RetentionManager
-│   ├── api/                       # FastAPI routers (users, practice, sessions, lessons, courses, themes, maintenance)
+│   ├── repositories/              # User, Session, Telemetry (key/confusion/bigram/word), Lesson, Course, Complexity repos
+│   ├── engines/                   # AdaptiveEngine, WordPracticeGenerator, LessonGenerator, CourseRegistry, ComplexityRegistry, RetentionManager
+│   ├── api/                       # FastAPI routers (users, practice, sessions, lessons, courses, complexities, themes, maintenance)
 │   └── main.py                    # FastAPI app factory + no-store static cache middleware
 ├── frontend/
 │   ├── css/                       # Modular tokens, base layout, components, keyboard & view styles

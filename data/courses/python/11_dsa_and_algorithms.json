@@ -1,0 +1,76 @@
+{
+  "topic": "Data Structures & Algorithms (DSA)",
+  "days": "Days 27-30",
+  "lessons": [
+    {
+      "id": "py-051",
+      "title": "Stack & Queue with O(1) Deque",
+      "summary": "Use a list as a LIFO stack and collections.deque as a FIFO queue with O(1) pops from the left.",
+      "code": "from collections import deque\n\nstack = [\"open\", \"edit\", \"save\"]\nlast_action = stack.pop()\nqueue = deque([\"job-1\", \"job-2\", \"job-3\"])\nnext_job = queue.popleft()\nprint(f\"Undid={last_action}, Running={next_job}\")",
+      "walkthrough": [
+        "list.pop() runs in O(1) amortized time from the right end (LIFO stack).",
+        "list.pop(0) shifts every item in O(n), so deque.popleft() gives true O(1) FIFO queues.",
+        "Choosing deque prevents quadratic slowdowns on large work queues."
+      ],
+      "ai_concept": "Knowing O(1) deque.popleft() vs O(n) list.pop(0) catches subtle queue bottlenecks immediately.",
+      "expected_output": "Undid=save, Running=job-1",
+      "min_accuracy": 91
+    },
+    {
+      "id": "py-052",
+      "title": "Binary Search in O(log n)",
+      "summary": "Find a target index in sorted data by halving the search interval on every step.",
+      "code": "def binary_search(nums: list[int], target: int) -> int:\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = lo + (hi - lo) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1",
+      "walkthrough": [
+        "lo + (hi - lo) // 2 finds the exact midpoint cleanly without overflow risk.",
+        "Each step discards half the remaining elements, achieving O(log n) time and O(1) space.",
+        "Looping while lo <= hi handles single-element windows properly."
+      ],
+      "ai_concept": "Off-by-one errors in lo <= hi vs lo + 1 are easy to verify mentally once the invariant is clear.",
+      "expected_output": "Returns target index or -1 if absent",
+      "min_accuracy": 91
+    },
+    {
+      "id": "py-053",
+      "title": "Recursion & Memoization (Dynamic Programming)",
+      "summary": "Turn exponential O(2^n) Fibonacci recursion into O(n) time using a memo dictionary.",
+      "code": "def climb_ways(n: int, memo: dict[int, int] | None = None) -> int:\n    memo = {} if memo is None else memo\n    if n <= 2:\n        return max(1, n)\n    if n not in memo:\n        memo[n] = climb_ways(n - 1, memo) + climb_ways(n - 2, memo)\n    return memo[n]",
+      "walkthrough": [
+        "Base case handles 0, 1, and 2 steps safely without infinite recursion.",
+        "Storing memo[n] caches subproblem answers so each state computes once.",
+        "Avoids Python's mutable default dict trap by initializing inside the function."
+      ],
+      "ai_concept": "Top-down memoization combines clean recursive intuition with O(n) dynamic programming speed.",
+      "expected_output": "Number of distinct ways to climb n stairs in O(n)",
+      "min_accuracy": 92
+    },
+    {
+      "id": "py-054",
+      "title": "Tree Level-Order Traversal (BFS)",
+      "summary": "Walk a binary tree breadth-first layer by layer using a deque.",
+      "code": "from collections import deque\n\ndef level_order(root) -> list[list[int]]:\n    if not root:\n        return []\n    levels, q = [], deque([root])\n    while q:\n        layer = []\n        for _ in range(len(q)):\n            node = q.popleft()\n            layer.append(node.val)\n            if node.left: q.append(node.left)\n            if node.right: q.append(node.right)\n        levels.append(layer)\n    return levels",
+      "walkthrough": [
+        "Snapshotting len(q) before the inner loop processes exactly one tree depth.",
+        "Left and right children enter the back of q for the next level.",
+        "Visits every node once: O(n) time and O(w) space where w is max tree width."
+      ],
+      "ai_concept": "Layer-sized BFS loops unlock shortest paths in unweighted trees and grids.",
+      "expected_output": "[[root], [level1...], [level2...]]",
+      "min_accuracy": 92
+    },
+    {
+      "id": "py-055",
+      "title": "Graph BFS & Cycle-Safe Visited Set",
+      "summary": "Traverse an adjacency list graph without getting trapped in cycles using a visited set.",
+      "code": "from collections import deque\n\ndef bfs_reachable(graph: dict[str, list[str]], start: str) -> list[str]:\n    visited = {start}\n    order, q = [], deque([start])\n    while q:\n        curr = q.popleft()\n        order.append(curr)\n        for nxt in graph.get(curr, []):\n            if nxt not in visited:\n                visited.add(nxt)\n                q.append(nxt)\n    return order",
+      "walkthrough": [
+        "Marking visited upon enqueueing prevents duplicate queue entries.",
+        "graph.get(curr, []) safely handles leaf nodes with no outgoing edges.",
+        "Runs in O(V + E) time across vertices V and edges E."
+      ],
+      "ai_concept": "Marking nodes visited when enqueued (not popped) avoids exponential duplicate pushes in dense graphs.",
+      "expected_output": "Ordered list of vertices reachable from start",
+      "min_accuracy": 92
+    }
+  ]
+}

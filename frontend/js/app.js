@@ -3,6 +3,7 @@
 import { api } from './api.js';
 import { AudioEngine } from './audioEngine.js';
 import { ThemeManager } from './themeManager.js';
+import { renderComplexitiesView } from './views/complexitiesView.js';
 import { renderDashboardView } from './views/dashboardView.js';
 import { renderGraphsView } from './views/graphsView.js';
 import { renderLearnCodeView } from './views/learnCodeView.js';
@@ -15,6 +16,7 @@ const VIEW_MAP = {
   practice: renderPracticeView,
   lessons: renderLessonsView,
   learnCode: renderLearnCodeView,
+  complexities: renderComplexitiesView,
   graphs: renderGraphsView,
   settings: renderSettingsView,
 };
@@ -24,6 +26,7 @@ const TITLE_MAP = {
   practice: 'Playground | TypeCode',
   lessons: 'Lessons | TypeCode',
   learnCode: 'Learn Code | TypeCode',
+  complexities: 'Complexities | TypeCode',
   graphs: 'Graphs | TypeCode',
   settings: 'Settings | TypeCode',
 };
@@ -75,6 +78,13 @@ class TypeCodeApp {
       if (params.language) return `#learn-code/${encodeURIComponent(params.language)}`;
       return '#learn-code';
     }
+    if (viewName === 'complexities') {
+      if (params.problemId && params.language) {
+        return `#complexities/${encodeURIComponent(params.problemId)}/${encodeURIComponent(params.language)}`;
+      }
+      if (params.problemId) return `#complexities/${encodeURIComponent(params.problemId)}`;
+      return '#complexities';
+    }
     if (viewName === 'lessons') {
       if (params.lessonId) return `#lessons/${encodeURIComponent(params.lessonId)}`;
       if (params.stageId) return `#lessons/${encodeURIComponent(params.stageId)}`;
@@ -112,6 +122,13 @@ class TypeCodeApp {
       if (parts.length >= 2) return { view: 'learnCode', params: { language: parts[0], lessonId: parts[1] } };
       if (parts.length === 1) return { view: 'learnCode', params: { language: parts[0] } };
       return { view: 'learnCode', params: {} };
+    }
+    if (raw === 'complexities') return { view: 'complexities', params: {} };
+    if (raw.startsWith('complexities/')) {
+      const parts = raw.slice('complexities/'.length).split('/').filter(Boolean).map(decodeURIComponent);
+      if (parts.length >= 2) return { view: 'complexities', params: { problemId: parts[0], language: parts[1] } };
+      if (parts.length === 1) return { view: 'complexities', params: { problemId: parts[0] } };
+      return { view: 'complexities', params: {} };
     }
     return { view: 'dashboard', params: {} };
   }

@@ -12,9 +12,11 @@ from fastapi import Request
 from backend.core.database import DatabaseManager
 from backend.core.theme_registry import ThemeRegistry
 from backend.engines.adaptive_engine import AdaptiveEngine
+from backend.engines.complexity_engine import ComplexityRegistry
 from backend.engines.course_engine import CourseRegistry
 from backend.engines.generators import LessonGenerator, WordPracticeGenerator
 from backend.engines.retention_manager import RetentionManager
+from backend.repositories.complexity_repo import ComplexityRepository
 from backend.repositories.course_repo import CourseRepository
 from backend.repositories.lesson_repo import LessonRepository
 from backend.repositories.session_repo import SessionRepository
@@ -41,10 +43,12 @@ class AppContainer:
     telemetry_repo: TelemetryRepository
     lesson_repo: LessonRepository
     course_repo: CourseRepository
+    complexity_repo: ComplexityRepository
     adaptive_engine: AdaptiveEngine
     word_generator: WordPracticeGenerator
     lesson_generator: LessonGenerator
     course_registry: CourseRegistry
+    complexity_registry: ComplexityRegistry
     retention_manager: RetentionManager
 
     @classmethod
@@ -64,6 +68,7 @@ class AppContainer:
         telemetry_repo = TelemetryRepository(db)
         lesson_repo = LessonRepository(db)
         course_repo = CourseRepository(db)
+        complexity_repo = ComplexityRepository(db)
 
         adaptive_engine = AdaptiveEngine(telemetry_repo, settings.adaptive)
         word_generator = WordPracticeGenerator(
@@ -80,6 +85,11 @@ class AppContainer:
         )
         course_registry = CourseRegistry(
             courses_dir=settings.data_dir / "courses",
+            words_data=words_data,
+            practice_cfg=settings.practice,
+        )
+        complexity_registry = ComplexityRegistry(
+            complexities_dir=settings.data_dir / "complexities",
             words_data=words_data,
             practice_cfg=settings.practice,
         )
@@ -110,10 +120,12 @@ class AppContainer:
             telemetry_repo=telemetry_repo,
             lesson_repo=lesson_repo,
             course_repo=course_repo,
+            complexity_repo=complexity_repo,
             adaptive_engine=adaptive_engine,
             word_generator=word_generator,
             lesson_generator=lesson_generator,
             course_registry=course_registry,
+            complexity_registry=complexity_registry,
             retention_manager=retention_manager,
         )
 

@@ -4,5 +4,5 @@
   "order": 3,
   "badge": "TS",
   "estimated_days": 30,
-  "tagline": "Strict types, interfaces, discriminated unions, generics, type guards, and typed projects."
+  "tagline": "Strict types, interfaces, discriminated unions, generics, DSA structures, and typed projects."
 }

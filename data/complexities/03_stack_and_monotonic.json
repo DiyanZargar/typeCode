@@ -1,0 +1,84 @@
+{
+  "topic": "Stack & Monotonic Stack",
+  "problems": [
+    {
+      "id": "lc-020",
+      "number": 20,
+      "title": "Valid Parentheses",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(n)",
+      "statement": "Determine if an input string of brackets '()[]{}' is valid: every closer must match the most recent unclosed opener.",
+      "examples": ["Input: \"()[]{}\" -> true", "Input: \"([)]\" -> false"],
+      "constraints": ["1 <= s.length <= 10^4"],
+      "pseudocode": [
+        "map close_to_open = {')': '(', ']': '[', '}': '{'}",
+        "stack = []",
+        "for ch in s:",
+        "  if ch is closer: if stack empty or stack.pop() != close_to_open[ch]: return false",
+        "  else: stack.append(ch)",
+        "return stack is empty"
+      ],
+      "intuition": "LIFO ordering mirrors nested bracket scopes; an unmatched closer or non-empty stack at EOF fails immediately.",
+      "solutions": {
+        "python": "def is_valid(s: str) -> bool:\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack: list[str] = []\n    for ch in s:\n        if ch in pairs:\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n        else:\n            stack.append(ch)\n    return not stack",
+        "javascript": "function isValid(s) {\n  const pairs = { ')': '(', ']': '[', '}': '{' };\n  const stack = [];\n  for (const ch of s) {\n    if (ch in pairs) {\n      if (stack.pop() !== pairs[ch]) return false;\n    } else stack.push(ch);\n  }\n  return stack.length === 0;\n}",
+        "typescript": "function isValid(s: string): boolean {\n  const pairs: Record<string, string> = { ')': '(', ']': '[', '}': '{' };\n  const stack: string[] = [];\n  for (const ch of s) {\n    if (pairs[ch]) {\n      if (stack.pop() !== pairs[ch]) return false;\n    } else stack.push(ch);\n  }\n  return stack.length === 0;\n}",
+        "java": "import java.util.*;\n\nclass Solution {\n    public boolean isValid(String s) {\n        Map<Character, Character> pairs = Map.of(')', '(', ']', '[', '}', '{');\n        Deque<Character> stack = new ArrayDeque<>();\n        for (char ch : s.toCharArray()) {\n            if (pairs.containsKey(ch)) {\n                if (stack.isEmpty() || stack.pop() != pairs.get(ch)) return false;\n            } else stack.push(ch);\n        }\n        return stack.isEmpty();\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-739",
+      "number": 739,
+      "title": "Daily Temperatures",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(n)",
+      "statement": "Given daily temperatures, return an array where answer[i] is how many days you must wait after day i for a warmer temperature (0 if none).",
+      "examples": ["Input: [73,74,75,71,69,72,76,73] -> [1,1,4,2,1,1,0,0]"],
+      "constraints": ["1 <= temperatures.length <= 10^5"],
+      "pseudocode": [
+        "ans = [0] * n, stack = [] (stores indices in decreasing temp order)",
+        "for i, temp in enumerate(temperatures):",
+        "  while stack and temp > temperatures[stack[-1]]:",
+        "    prev_i = stack.pop()",
+        "    ans[prev_i] = i - prev_i",
+        "  stack.append(i)"
+      ],
+      "intuition": "Each index is pushed once and popped at most once when resolved by a warmer day—turning O(n^2) into strictly O(n).",
+      "solutions": {
+        "python": "def daily_temperatures(temps: list[int]) -> list[int]:\n    ans = [0] * len(temps)\n    stack: list[int] = []\n    for i, t in enumerate(temps):\n        while stack and t > temps[stack[-1]]:\n            prev = stack.pop()\n            ans[prev] = i - prev\n        stack.append(i)\n    return ans",
+        "javascript": "function dailyTemperatures(temps) {\n  const ans = new Array(temps.length).fill(0);\n  const stack = [];\n  for (let i = 0; i < temps.length; i++) {\n    while (stack.length && temps[i] > temps[stack[stack.length - 1]]) {\n      const prev = stack.pop();\n      ans[prev] = i - prev;\n    }\n    stack.push(i);\n  }\n  return ans;\n}",
+        "typescript": "function dailyTemperatures(temps: number[]): number[] {\n  const ans = new Array<number>(temps.length).fill(0);\n  const stack: number[] = [];\n  for (let i = 0; i < temps.length; i++) {\n    while (stack.length && temps[i] > temps[stack[stack.length - 1]]) {\n      const prev = stack.pop()!;\n      ans[prev] = i - prev;\n    }\n    stack.push(i);\n  }\n  return ans;\n}",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int[] dailyTemperatures(int[] temps) {\n        int[] ans = new int[temps.length];\n        Deque<Integer> stack = new ArrayDeque<>();\n        for (int i = 0; i < temps.length; i++) {\n            while (!stack.isEmpty() && temps[i] > temps[stack.peek()]) {\n                int prev = stack.pop();\n                ans[prev] = i - prev;\n            }\n            stack.push(i);\n        }\n        return ans;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-084",
+      "number": 84,
+      "title": "Largest Rectangle in Histogram",
+      "difficulty": "Hard",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(n)",
+      "statement": "Given bar heights in a histogram of width 1 each, return the area of the largest rectangle inside the histogram.",
+      "examples": ["Input: [2, 1, 5, 6, 2, 3] -> Output: 10"],
+      "constraints": ["1 <= heights.length <= 10^5"],
+      "pseudocode": [
+        "maintain monotonic increasing stack of (start_idx, height)",
+        "for i, h in enumerate(heights + [0]): (sentinel 0 flushes all bars)",
+        "  start = i",
+        "  while stack and stack[-1].height > h:",
+        "    idx, bar_h = stack.pop()",
+        "    best = max(best, bar_h * (i - idx)); start = idx",
+        "  stack.push((start, h))"
+      ],
+      "intuition": "When a shorter bar arrives, taller previous bars cannot extend further right; carrying start backward captures full width.",
+      "solutions": {
+        "python": "def largest_rectangle_area(heights: list[int]) -> int:\n    stack: list[tuple[int, int]] = []\n    best = 0\n    for i, h in enumerate(heights + [0]):\n        start = i\n        while stack and stack[-1][1] > h:\n            idx, bar_h = stack.pop()\n            best = max(best, bar_h * (i - idx))\n            start = idx\n        stack.append((start, h))\n    return best",
+        "javascript": "function largestRectangleArea(heights) {\n  const stack = [];\n  let best = 0;\n  for (let i = 0; i <= heights.length; i++) {\n    const h = i === heights.length ? 0 : heights[i];\n    let start = i;\n    while (stack.length && stack[stack.length - 1][1] > h) {\n      const [idx, barH] = stack.pop();\n      best = Math.max(best, barH * (i - idx));\n      start = idx;\n    }\n    stack.push([start, h]);\n  }\n  return best;\n}",
+        "typescript": "function largestRectangleArea(heights: number[]): number {\n  const stack: [number, number][] = [];\n  let best = 0;\n  for (let i = 0; i <= heights.length; i++) {\n    const h = i === heights.length ? 0 : heights[i];\n    let start = i;\n    while (stack.length && stack[stack.length - 1][1] > h) {\n      const [idx, barH] = stack.pop()!;\n      best = Math.max(best, barH * (i - idx));\n      start = idx;\n    }\n    stack.push([start, h]);\n  }\n  return best;\n}",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int largestRectangleArea(int[] heights) {\n        Deque<int[]> stack = new ArrayDeque<>();\n        int best = 0;\n        for (int i = 0; i <= heights.length; i++) {\n            int h = (i == heights.length) ? 0 : heights[i], start = i;\n            while (!stack.isEmpty() && stack.peek()[1] > h) {\n                int[] top = stack.pop();\n                best = Math.max(best, top[1] * (i - top[0]));\n                start = top[0];\n            }\n            stack.push(new int[]{start, h});\n        }\n        return best;\n    }\n}"
+      }
+    }
+  ]
+}

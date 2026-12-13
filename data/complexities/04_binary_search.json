@@ -1,0 +1,84 @@
+{
+  "topic": "Binary Search & Search on Answer",
+  "problems": [
+    {
+      "id": "lc-704",
+      "number": 704,
+      "title": "Binary Search",
+      "difficulty": "Easy",
+      "time_complexity": "O(log n)",
+      "space_complexity": "O(1)",
+      "statement": "Given sorted array nums and target, return target's index in O(log n) runtime, or -1 if missing.",
+      "examples": ["Input: nums = [-1,0,3,5,9,12], target = 9 -> Output: 4"],
+      "constraints": ["nums is sorted in strictly ascending order."],
+      "pseudocode": [
+        "lo = 0, hi = len(nums) - 1",
+        "while lo <= hi:",
+        "  mid = lo + (hi - lo) // 2",
+        "  if nums[mid] == target: return mid",
+        "  if nums[mid] < target: lo = mid + 1 else hi = mid - 1",
+        "return -1"
+      ],
+      "intuition": "Sorted monotonicity lets every comparison eliminate half of all candidates.",
+      "solutions": {
+        "python": "def search(nums: list[int], target: int) -> int:\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = lo + (hi - lo) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1",
+        "javascript": "function search(nums, target) {\n  let lo = 0, hi = nums.length - 1;\n  while (lo <= hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    if (nums[mid] === target) return mid;\n    if (nums[mid] < target) lo = mid + 1; else hi = mid - 1;\n  }\n  return -1;\n}",
+        "typescript": "function search(nums: number[], target: number): number {\n  let lo = 0, hi = nums.length - 1;\n  while (lo <= hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    if (nums[mid] === target) return mid;\n    if (nums[mid] < target) lo = mid + 1; else hi = mid - 1;\n  }\n  return -1;\n}",
+        "java": "class Solution {\n    public int search(int[] nums, int target) {\n        int lo = 0, hi = nums.length - 1;\n        while (lo <= hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (nums[mid] == target) return mid;\n            if (nums[mid] < target) lo = mid + 1; else hi = mid - 1;\n        }\n        return -1;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-033",
+      "number": 33,
+      "title": "Search in Rotated Sorted Array",
+      "difficulty": "Medium",
+      "time_complexity": "O(log n)",
+      "space_complexity": "O(1)",
+      "statement": "Search for target in a distinct sorted array rotated at an unknown pivot in O(log n) time.",
+      "examples": ["Input: nums = [4,5,6,7,0,1,2], target = 0 -> Output: 4"],
+      "constraints": ["All values of nums are unique."],
+      "pseudocode": [
+        "while lo <= hi:",
+        "  mid = lo + (hi - lo) // 2",
+        "  if nums[mid] == target: return mid",
+        "  if nums[lo] <= nums[mid]:  # left half sorted",
+        "    narrow to left if nums[lo] <= target < nums[mid], else right",
+        "  else:  # right half sorted",
+        "    narrow to right if nums[mid] < target <= nums[hi], else left"
+      ],
+      "intuition": "In a singly-rotated array, at least one half [lo..mid] or [mid..hi] is strictly sorted on every split.",
+      "solutions": {
+        "python": "def search_rotated(nums: list[int], target: int) -> int:\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = lo + (hi - lo) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[lo] <= nums[mid]:\n            if nums[lo] <= target < nums[mid]: hi = mid - 1\n            else: lo = mid + 1\n        else:\n            if nums[mid] < target <= nums[hi]: lo = mid + 1\n            else: hi = mid - 1\n    return -1",
+        "javascript": "function searchRotated(nums, target) {\n  let lo = 0, hi = nums.length - 1;\n  while (lo <= hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    if (nums[mid] === target) return mid;\n    if (nums[lo] <= nums[mid]) {\n      if (nums[lo] <= target && target < nums[mid]) hi = mid - 1; else lo = mid + 1;\n    } else {\n      if (nums[mid] < target && target <= nums[hi]) lo = mid + 1; else hi = mid - 1;\n    }\n  }\n  return -1;\n}",
+        "typescript": "function searchRotated(nums: number[], target: number): number {\n  let lo = 0, hi = nums.length - 1;\n  while (lo <= hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    if (nums[mid] === target) return mid;\n    if (nums[lo] <= nums[mid]) {\n      if (nums[lo] <= target && target < nums[mid]) hi = mid - 1; else lo = mid + 1;\n    } else {\n      if (nums[mid] < target && target <= nums[hi]) lo = mid + 1; else hi = mid - 1;\n    }\n  }\n  return -1;\n}",
+        "java": "class Solution {\n    public int search(int[] nums, int target) {\n        int lo = 0, hi = nums.length - 1;\n        while (lo <= hi) {\n            int mid = lo + (hi - lo) / 2;\n            if (nums[mid] == target) return mid;\n            if (nums[lo] <= nums[mid]) {\n                if (nums[lo] <= target && target < nums[mid]) hi = mid - 1; else lo = mid + 1;\n            } else {\n                if (nums[mid] < target && target <= nums[hi]) lo = mid + 1; else hi = mid - 1;\n            }\n        }\n        return -1;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-875",
+      "number": 875,
+      "title": "Koko Eating Bananas",
+      "difficulty": "Medium",
+      "time_complexity": "O(n log M)",
+      "space_complexity": "O(1)",
+      "statement": "Find the minimum integer eating speed k so all piles are eaten within h hours (taking ceil(pile / k) hours per pile).",
+      "examples": ["Input: piles = [3, 6, 7, 11], h = 8 -> Output: 4"],
+      "constraints": ["1 <= piles.length <= 10^4", "piles.length <= h <= 10^9"],
+      "pseudocode": [
+        "search answer space speed k in [1, max(piles)]",
+        "while lo < hi:",
+        "  mid = lo + (hi - lo) // 2",
+        "  hours = sum(ceil(p / mid) for p in piles)",
+        "  if hours <= h: hi = mid  (mid works, try slower)",
+        "  else: lo = mid + 1"
+      ],
+      "intuition": "Binary searching directly over the feasible answer range [1..max(piles)] beats brute force O(n * M).",
+      "solutions": {
+        "python": "def min_eating_speed(piles: list[int], h: int) -> int:\n    lo, hi = 1, max(piles)\n    while lo < hi:\n        mid = lo + (hi - lo) // 2\n        hours = sum((p + mid - 1) // mid for p in piles)\n        if hours <= h:\n            hi = mid\n        else:\n            lo = mid + 1\n    return lo",
+        "javascript": "function minEatingSpeed(piles, h) {\n  let lo = 1, hi = Math.max(...piles);\n  while (lo < hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    let hours = 0;\n    for (const p of piles) hours += Math.ceil(p / mid);\n    if (hours <= h) hi = mid; else lo = mid + 1;\n  }\n  return lo;\n}",
+        "typescript": "function minEatingSpeed(piles: number[], h: number): number {\n  let lo = 1, hi = Math.max(...piles);\n  while (lo < hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    let hours = 0;\n    for (const p of piles) hours += Math.ceil(p / mid);\n    if (hours <= h) hi = mid; else lo = mid + 1;\n  }\n  return lo;\n}",
+        "java": "class Solution {\n    public int minEatingSpeed(int[] piles, int h) {\n        int lo = 1, hi = 0;\n        for (int p : piles) hi = Math.max(hi, p);\n        while (lo < hi) {\n            int mid = lo + (hi - lo) / 2;\n            long hours = 0;\n            for (int p : piles) hours += (p + mid - 1L) / mid;\n            if (hours <= h) hi = mid; else lo = mid + 1;\n        }\n        return lo;\n    }\n}"
+      }
+    }
+  ]
+}

@@ -53,6 +53,17 @@ def submit_session(payload: SessionSubmit, c: AppContainer = Depends(get_contain
                 accuracy=payload.accuracy,
                 min_accuracy=float(course_lesson.get("min_accuracy", 90.0)),
             )
+    elif payload.mode == "complexity" and payload.course_language and payload.lesson_id:
+        problem = c.complexity_registry.get_problem(payload.lesson_id)
+        if problem:
+            lesson_progress = c.complexity_repo.record_attempt(
+                user_id=payload.user_id,
+                scope_value=payload.course_language,
+                item_value=payload.lesson_id,
+                wpm=payload.wpm,
+                accuracy=payload.accuracy,
+                min_accuracy=float(problem.get("min_accuracy", 90.0)),
+            )
     elif payload.lesson_id:
         lesson = c.lesson_generator.get_lesson(payload.lesson_id)
         if lesson:

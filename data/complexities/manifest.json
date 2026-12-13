@@ -1,0 +1,8 @@
+{
+  "languages": [
+    { "id": "python", "name": "Python" },
+    { "id": "javascript", "name": "JavaScript" },
+    { "id": "typescript", "name": "TypeScript" },
+    { "id": "java", "name": "Java" }
+  ]
+}

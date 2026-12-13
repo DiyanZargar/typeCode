@@ -1,0 +1,34 @@
+{
+  "topic": "DSA Concepts in React State",
+  "days": "Days 27-30",
+  "lessons": [
+    {
+      "id": "rx-011",
+      "title": "Undo/Redo Stack State with useState",
+      "summary": "Model immutable browser/editor Undo history using past/present/future stacks.",
+      "code": "function useUndoStack(initial) {\n  const [history, setHistory] = useState({ past: [], present: initial });\n  const push = (next) => setHistory((h) => ({\n    past: [...h.past.slice(-19), h.present],\n    present: next,\n  }));\n  const undo = () => setHistory((h) => {\n    if (h.past.length === 0) return h;\n    return { past: h.past.slice(0, -1), present: h.past[h.past.length - 1] };\n  });\n  return { value: history.present, push, undo };\n}",
+      "walkthrough": [
+        "past acts as a bounded LIFO stack capped at 20 snapshots via slice(-19).",
+        "Immutable updates create new objects so React detects changes reliably.",
+        "undo cleanly returns h untouched when the past stack is empty."
+      ],
+      "ai_concept": "Bounding UI undo stacks prevents unbounded memory growth in long-lived SPA tabs.",
+      "expected_output": "Custom hook providing push and undo stack transitions",
+      "min_accuracy": 91
+    },
+    {
+      "id": "rx-012",
+      "title": "Recursive Tree Component Rendering",
+      "summary": "Render nested folder or comment trees cleanly using recursive React JSX.",
+      "code": "function TreeNodeItem({ node }) {\n  return (\n    <li>\n      <span>{node.label}</span>\n      {node.children.length > 0 && (\n        <ul>\n          {node.children.map((child) => (\n            <TreeNodeItem key={child.id} node={child} />\n          ))}\n        </ul>\n      )}\n    </li>\n  );\n}",
+      "walkthrough": [
+        "Base case stops recursion naturally when node.children.length === 0.",
+        "Stable key={child.id} preserves DOM identity across re-renders.",
+        "Matches recursive DFS traversal visually in DOM hierarchy."
+      ],
+      "ai_concept": "Trees appear everywhere in frontend UIs—sidebars, file explorers, and nested comment threads.",
+      "expected_output": "Rendered nested <ul>/<li> tree matching node depth",
+      "min_accuracy": 91
+    }
+  ]
+}

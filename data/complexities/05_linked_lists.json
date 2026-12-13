@@ -1,0 +1,80 @@
+{
+  "topic": "Linked Lists & LRU Cache",
+  "problems": [
+    {
+      "id": "lc-206",
+      "number": 206,
+      "title": "Reverse Linked List",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Reverse a singly linked list in-place and return the new head.",
+      "examples": ["Input: 1 -> 2 -> 3 -> 4 -> null -> Output: 4 -> 3 -> 2 -> 1 -> null"],
+      "constraints": ["0 <= list length <= 5000"],
+      "pseudocode": [
+        "prev = null, curr = head",
+        "while curr != null:",
+        "  nxt = curr.next",
+        "  curr.next = prev",
+        "  prev = curr; curr = nxt",
+        "return prev"
+      ],
+      "intuition": "Save curr.next before re-pointing it backward so the remaining chain is never lost.",
+      "solutions": {
+        "python": "def reverse_list(head):\n    prev, curr = None, head\n    while curr:\n        nxt = curr.next\n        curr.next = prev\n        prev, curr = curr, nxt\n    return prev",
+        "javascript": "function reverseList(head) {\n  let prev = null, curr = head;\n  while (curr) {\n    const nxt = curr.next;\n    curr.next = prev;\n    prev = curr; curr = nxt;\n  }\n  return prev;\n}",
+        "typescript": "function reverseList(head: ListNode | null): ListNode | null {\n  let prev: ListNode | null = null, curr = head;\n  while (curr) {\n    const nxt = curr.next;\n    curr.next = prev;\n    prev = curr; curr = nxt;\n  }\n  return prev;\n}",
+        "java": "class Solution {\n    public ListNode reverseList(ListNode head) {\n        ListNode prev = null, curr = head;\n        while (curr != null) {\n            ListNode nxt = curr.next;\n            curr.next = prev;\n            prev = curr; curr = nxt;\n        }\n        return prev;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-141",
+      "number": 141,
+      "title": "Linked List Cycle (Floyd Tortoise & Hare)",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Return true if a singly linked list contains any cycle reachable from head.",
+      "examples": ["Input: [3,2,0,-4] with tail connected to node 1 -> Output: true"],
+      "constraints": ["Solve using O(1) memory."],
+      "pseudocode": [
+        "slow = head, fast = head",
+        "while fast != null and fast.next != null:",
+        "  slow = slow.next",
+        "  fast = fast.next.next",
+        "  if slow == fast: return true",
+        "return false"
+      ],
+      "intuition": "Advancing fast 2x relative to slow shrinks any cycle gap by 1 node per step, guaranteeing collision in O(n) without a hash set.",
+      "solutions": {
+        "python": "def has_cycle(head) -> bool:\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast:\n            return True\n    return False",
+        "javascript": "function hasCycle(head) {\n  let slow = head, fast = head;\n  while (fast && fast.next) {\n    slow = slow.next; fast = fast.next.next;\n    if (slow === fast) return true;\n  }\n  return false;\n}",
+        "typescript": "function hasCycle(head: ListNode | null): boolean {\n  let slow = head, fast = head;\n  while (fast && fast.next) {\n    slow = slow!.next; fast = fast.next.next;\n    if (slow === fast) return true;\n  }\n  return false;\n}",
+        "java": "public class Solution {\n    public boolean hasCycle(ListNode head) {\n        ListNode slow = head, fast = head;\n        while (fast != null && fast.next != null) {\n            slow = slow.next; fast = fast.next.next;\n            if (slow == fast) return true;\n        }\n        return false;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-146",
+      "number": 146,
+      "title": "LRU Cache (O(1) Get & Put)",
+      "difficulty": "Medium",
+      "time_complexity": "O(1) avg",
+      "space_complexity": "O(cap)",
+      "statement": "Design a Least Recently Used cache supporting O(1) get(key) and O(1) put(key, value) with capacity eviction.",
+      "examples": ["cap=2: put(1,1), put(2,2), get(1)->1, put(3,3) evicts 2"],
+      "constraints": ["1 <= capacity <= 3000"],
+      "pseudocode": [
+        "use ordered map (key -> val) preserving recency",
+        "get(k): if missing return -1; move k to most-recent end; return val",
+        "put(k, v): update/insert k at most-recent end; if size > cap pop oldest entry"
+      ],
+      "intuition": "Combining a hash map with doubly-linked recency order gives both O(1) key lookup and O(1) oldest eviction.",
+      "solutions": {
+        "python": "from collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity: int) -> None:\n        self.cap = capacity\n        self.cache: OrderedDict[int, int] = OrderedDict()\n\n    def get(self, key: int) -> int:\n        if key not in self.cache: return -1\n        self.cache.move_to_end(key)\n        return self.cache[key]\n\n    def put(self, key: int, value: int) -> None:\n        if key in self.cache: self.cache.move_to_end(key)\n        self.cache[key] = value\n        if len(self.cache) > self.cap: self.cache.popitem(last=False)",
+        "javascript": "class LRUCache {\n  constructor(capacity) { this.cap = capacity; this.cache = new Map(); }\n  get(key) {\n    if (!this.cache.has(key)) return -1;\n    const val = this.cache.get(key);\n    this.cache.delete(key); this.cache.set(key, val);\n    return val;\n  }\n  put(key, val) {\n    if (this.cache.has(key)) this.cache.delete(key);\n    this.cache.set(key, val);\n    if (this.cache.size > this.cap) this.cache.delete(this.cache.keys().next().value);\n  }\n}",
+        "typescript": "class LRUCache {\n  private cache = new Map<number, number>();\n  constructor(private cap: number) {}\n  get(key: number): number {\n    const val = this.cache.get(key);\n    if (val === undefined) return -1;\n    this.cache.delete(key); this.cache.set(key, val);\n    return val;\n  }\n  put(key: number, val: number): void {\n    if (this.cache.has(key)) this.cache.delete(key);\n    this.cache.set(key, val);\n    if (this.cache.size > this.cap) this.cache.delete(this.cache.keys().next().value!);\n  }\n}",
+        "java": "import java.util.*;\n\nclass LRUCache extends LinkedHashMap<Integer, Integer> {\n    private final int cap;\n    public LRUCache(int capacity) {\n        super(capacity, 0.75f, true);\n        this.cap = capacity;\n    }\n    public int get(int key) { return super.getOrDefault(key, -1); }\n    @Override protected boolean removeEldestEntry(Map.Entry<Integer, Integer> e) {\n        return size() > cap;\n    }\n}"
+      }
+    }
+  ]
+}

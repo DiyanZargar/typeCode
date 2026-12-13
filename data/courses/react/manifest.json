@@ -4,5 +4,5 @@
   "order": 4,
   "badge": "RX",
   "estimated_days": 30,
-  "tagline": "Components, JSX, useState bounded counters, useEffect cleanup, custom hooks, forms, and apps."
+  "tagline": "Components, JSX, bounded state, effects, custom hooks, UI stacks/trees, and apps."
 }

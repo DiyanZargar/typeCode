@@ -4,5 +4,5 @@
   "order": 1,
   "badge": "PY",
   "estimated_days": 30,
-  "tagline": "From integers, bounded counters, and lists to file I/O, OOP, dataclasses, and mini-projects."
+  "tagline": "From integers, bounded counters, and lists to file I/O, OOP, DSA, and mini-projects."
 }

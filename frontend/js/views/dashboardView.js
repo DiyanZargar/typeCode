@@ -67,14 +67,29 @@ export async function renderDashboardView(container, ctx) {
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
             <h2 style="font-size:1.2rem; font-weight:700;">Learn Code</h2>
-            <span class="pill">5 Languages</span>
+            <span class="pill">8 Languages</span>
           </div>
           <p style="color:var(--text-muted); font-size:0.88rem;">
-            Concept-first Python, JavaScript, TypeScript, React, and Java tracks with live walkthroughs and projects.
+            Concept-first Python, JS, TS, React, Java, SQL, Bash &amp; PostgreSQL tracks covering fundamentals and DSA.
           </p>
         </div>
         <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
           <button type="button" class="btn btn-primary" id="home-open-learn-code">Explore Courses</button>
+        </div>
+      </section>
+
+      <section class="launcher-card" aria-label="Complexities">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
+            <h2 style="font-size:1.2rem; font-weight:700;">Complexities</h2>
+            <span class="pill pill-accent">DSA &amp; Big-O</span>
+          </div>
+          <p style="color:var(--text-muted); font-size:0.88rem;">
+            LeetCode-style DSA problems with pseudocode, time/space intuition, and multi-language solutions to type.
+          </p>
+        </div>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="home-open-complexities">Solve DSA</button>
         </div>
       </section>
     </div>
@@ -157,6 +172,9 @@ export async function renderDashboardView(container, ctx) {
   });
   container.querySelector('#home-open-learn-code').addEventListener('click', () => {
     ctx.navigate('learnCode');
+  });
+  container.querySelector('#home-open-complexities').addEventListener('click', () => {
+    ctx.navigate('complexities');
   });
   container.querySelector('#home-open-graphs').addEventListener('click', () => {
     ctx.navigate('graphs');

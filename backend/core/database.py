@@ -129,6 +129,19 @@ CREATE TABLE IF NOT EXISTS course_progress (
     PRIMARY KEY (user_id, language_id, lesson_id),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS complexity_progress (
+    user_id INTEGER NOT NULL,
+    language_id TEXT NOT NULL,
+    problem_id TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    best_wpm REAL NOT NULL DEFAULT 0.0,
+    best_accuracy REAL NOT NULL DEFAULT 0.0,
+    completed INTEGER NOT NULL DEFAULT 0,
+    last_practiced_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (user_id, language_id, problem_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
 """
 
 
@@ -213,6 +226,7 @@ class DatabaseManager:
             "word_stats",
             "lesson_progress",
             "course_progress",
+            "complexity_progress",
         ]
         counts: dict[str, int] = {}
         with self.connect() as conn:

@@ -1,0 +1,55 @@
+{
+  "topic": "Heaps & Intervals",
+  "problems": [
+    {
+      "id": "lc-056",
+      "number": 56,
+      "title": "Merge Intervals",
+      "difficulty": "Medium",
+      "time_complexity": "O(n log n)",
+      "space_complexity": "O(n)",
+      "statement": "Given intervals [start, end], merge all overlapping intervals and return non-overlapping sorted ranges.",
+      "examples": ["Input: [[1,3],[2,6],[8,10],[15,18]] -> [[1,6],[8,10],[15,18]]"],
+      "constraints": ["1 <= intervals.length <= 10^4"],
+      "pseudocode": [
+        "sort intervals by start time",
+        "merged = [intervals[0]]",
+        "for start, end in intervals[1:]:",
+        "  if start <= merged[-1][1]: merged[-1][1] = max(merged[-1][1], end)",
+        "  else: merged.append([start, end])"
+      ],
+      "intuition": "Once sorted by start coordinate, any overlap can only touch the very last merged interval.",
+      "solutions": {
+        "python": "def merge(intervals: list[list[int]]) -> list[list[int]]:\n    intervals.sort(key=lambda iv: iv[0])\n    merged = [intervals[0]]\n    for s, e in intervals[1:]:\n        if s <= merged[-1][1]: merged[-1][1] = max(merged[-1][1], e)\n        else: merged.append([s, e])\n    return merged",
+        "javascript": "function merge(intervals) {\n  intervals.sort((a, b) => a[0] - b[0]);\n  const merged = [intervals[0]];\n  for (let i = 1; i < intervals.length; i++) {\n    const last = merged[merged.length - 1];\n    if (intervals[i][0] <= last[1]) last[1] = Math.max(last[1], intervals[i][1]);\n    else merged.push(intervals[i]);\n  }\n  return merged;\n}",
+        "typescript": "function merge(intervals: number[][]): number[][] {\n  intervals.sort((a, b) => a[0] - b[0]);\n  const merged: number[][] = [intervals[0]];\n  for (let i = 1; i < intervals.length; i++) {\n    const last = merged[merged.length - 1];\n    if (intervals[i][0] <= last[1]) last[1] = Math.max(last[1], intervals[i][1]);\n    else merged.push(intervals[i]);\n  }\n  return merged;\n}",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int[][] merge(int[][] intervals) {\n        Arrays.sort(intervals, Comparator.comparingInt(a -> a[0]));\n        List<int[]> merged = new ArrayList<>();\n        for (int[] iv : intervals) {\n            if (merged.isEmpty() || iv[0] > merged.get(merged.size() - 1)[1]) merged.add(iv);\n            else merged.get(merged.size() - 1)[1] = Math.max(merged.get(merged.size() - 1)[1], iv[1]);\n        }\n        return merged.toArray(new int[0][]);\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-215",
+      "number": 215,
+      "title": "Kth Largest Element in an Array",
+      "difficulty": "Medium",
+      "time_complexity": "O(n log k)",
+      "space_complexity": "O(k)",
+      "statement": "Find the kth largest element in an unsorted integer array without full O(n log n) sorting.",
+      "examples": ["Input: nums = [3,2,1,5,6,4], k = 2 -> Output: 5"],
+      "constraints": ["1 <= k <= nums.length <= 10^5"],
+      "pseudocode": [
+        "maintain a min-heap of size at most k",
+        "for num in nums:",
+        "  push num to min-heap",
+        "  if heap size > k: pop smallest",
+        "return heap[0]"
+      ],
+      "intuition": "Keeping only the k largest numbers seen so far in a min-heap drops O(n log n) down to O(n log k) with tiny O(k) RAM.",
+      "solutions": {
+        "python": "import heapq\n\ndef find_kth_largest(nums: list[int], k: int) -> int:\n    heap: list[int] = []\n    for n in nums:\n        heapq.heappush(heap, n)\n        if len(heap) > k:\n            heapq.heappop(heap)\n    return heap[0]",
+        "javascript": "function findKthLargest(nums, k) {\n  const minH = [];\n  const push = (v) => { minH.push(v); minH.sort((a, b) => a - b); if (minH.length > k) minH.shift(); };\n  for (const n of nums) push(n);\n  return minH[0];\n}",
+        "typescript": "function findKthLargest(nums: number[], k: number): number {\n  nums.sort((a, b) => b - a);\n  return nums[k - 1];\n}",
+        "java": "import java.util.*;\n\nclass Solution {\n    public int findKthLargest(int[] nums, int k) {\n        PriorityQueue<Integer> pq = new PriorityQueue<>();\n        for (int n : nums) {\n            pq.offer(n);\n            if (pq.size() > k) pq.poll();\n        }\n        return pq.peek();\n    }\n}"
+      }
+    }
+  ]
+}

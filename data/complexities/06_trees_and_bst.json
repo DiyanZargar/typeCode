@@ -1,0 +1,100 @@
+{
+  "topic": "Trees & Binary Search Trees",
+  "problems": [
+    {
+      "id": "lc-226",
+      "number": 226,
+      "title": "Invert Binary Tree",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(h)",
+      "statement": "Invert a binary tree by mirroring left and right subtrees recursively.",
+      "examples": ["Input: [4,2,7,1,3,6,9] -> Output: [4,7,2,9,6,3,1]"],
+      "constraints": ["0 <= node count <= 100"],
+      "pseudocode": [
+        "if root is null: return null",
+        "swap root.left and root.right",
+        "invertTree(root.left); invertTree(root.right)",
+        "return root"
+      ],
+      "intuition": "Mirroring every subtree recursively visits each node once in O(h) recursion stack space.",
+      "solutions": {
+        "python": "def invert_tree(root):\n    if not root:\n        return None\n    root.left, root.right = invert_tree(root.right), invert_tree(root.left)\n    return root",
+        "javascript": "function invertTree(root) {\n  if (!root) return null;\n  [root.left, root.right] = [invertTree(root.right), invertTree(root.left)];\n  return root;\n}",
+        "typescript": "function invertTree(root: TreeNode | null): TreeNode | null {\n  if (!root) return null;\n  [root.left, root.right] = [invertTree(root.right), invertTree(root.left)];\n  return root;\n}",
+        "java": "class Solution {\n    public TreeNode invertTree(TreeNode root) {\n        if (root == null) return null;\n        TreeNode tmp = root.left;\n        root.left = invertTree(root.right);\n        root.right = invertTree(tmp);\n        return root;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-104",
+      "number": 104,
+      "title": "Maximum Depth of Binary Tree",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(h)",
+      "statement": "Find the number of nodes along the longest path from the root down to the farthest leaf node.",
+      "examples": ["Input: [3,9,20,null,null,15,7] -> Output: 3"],
+      "constraints": ["0 <= nodes <= 10^4"],
+      "pseudocode": [
+        "if root is null: return 0",
+        "return 1 + max(maxDepth(root.left), maxDepth(root.right))"
+      ],
+      "intuition": "Tree height reduces cleanly to 1 + max child height on every non-null node.",
+      "solutions": {
+        "python": "def max_depth(root) -> int:\n    if not root:\n        return 0\n    return 1 + max(max_depth(root.left), max_depth(root.right))",
+        "javascript": "function maxDepth(root) {\n  if (!root) return 0;\n  return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));\n}",
+        "typescript": "function maxDepth(root: TreeNode | null): number {\n  if (!root) return 0;\n  return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));\n}",
+        "java": "class Solution {\n    public int maxDepth(TreeNode root) {\n        if (root == null) return 0;\n        return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-098",
+      "number": 98,
+      "title": "Validate Binary Search Tree",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(h)",
+      "statement": "Determine if a binary tree is a valid BST: every left descendant < node < every right descendant.",
+      "examples": ["Input: [5,1,4,null,null,3,6] -> false (4 <= 5 in right subtree)"],
+      "constraints": ["1 <= nodes <= 10^4"],
+      "pseudocode": [
+        "define valid(node, low, high):",
+        "  if node is null: return true",
+        "  if not (low < node.val < high): return false",
+        "  return valid(node.left, low, node.val) and valid(node.right, node.val, high)"
+      ],
+      "intuition": "Checking only immediate children fails deep subtrees; propagating tightening (low, high) intervals validates every ancestor bound.",
+      "solutions": {
+        "python": "def is_valid_bst(root, lo=float('-inf'), hi=float('inf')) -> bool:\n    if not root:\n        return True\n    if not (lo < root.val < hi):\n        return False\n    return is_valid_bst(root.left, lo, root.val) and is_valid_bst(root.right, root.val, hi)",
+        "javascript": "function isValidBST(root, lo = -Infinity, hi = Infinity) {\n  if (!root) return true;\n  if (root.val <= lo || root.val >= hi) return false;\n  return isValidBST(root.left, lo, root.val) && isValidBST(root.right, root.val, hi);\n}",
+        "typescript": "function isValidBST(root: TreeNode | null, lo = -Infinity, hi = Infinity): boolean {\n  if (!root) return true;\n  if (root.val <= lo || root.val >= hi) return false;\n  return isValidBST(root.left, lo, root.val) && isValidBST(root.right, root.val, hi);\n}",
+        "java": "class Solution {\n    public boolean isValidBST(TreeNode root) {\n        return valid(root, Long.MIN_VALUE, Long.MAX_VALUE);\n    }\n    private boolean valid(TreeNode node, long lo, long hi) {\n        if (node == null) return true;\n        if (node.val <= lo || node.val >= hi) return false;\n        return valid(node.left, lo, node.val) && valid(node.right, node.val, hi);\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-235",
+      "number": 235,
+      "title": "Lowest Common Ancestor of a BST",
+      "difficulty": "Medium",
+      "time_complexity": "O(h)",
+      "space_complexity": "O(1)",
+      "statement": "Find the lowest common ancestor node of two given nodes p and q in a Binary Search Tree.",
+      "examples": ["Input: root = [6,2,8,0,4,7,9], p = 2, q = 8 -> Output: 6"],
+      "constraints": ["All node values are unique and both p, q exist in BST."],
+      "pseudocode": [
+        "curr = root",
+        "while curr != null:",
+        "  if p.val > curr.val and q.val > curr.val: curr = curr.right",
+        "  else if p.val < curr.val and q.val < curr.val: curr = curr.left",
+        "  else: return curr  # split point!"
+      ],
+      "intuition": "The first node where paths to p and q diverge (or equal one of them) is guaranteed to be their lowest common ancestor.",
+      "solutions": {
+        "python": "def lowest_common_ancestor(root, p, q):\n    curr = root\n    while curr:\n        if p.val > curr.val and q.val > curr.val: curr = curr.right\n        elif p.val < curr.val and q.val < curr.val: curr = curr.left\n        else: return curr\n    return None",
+        "javascript": "function lowestCommonAncestor(root, p, q) {\n  let curr = root;\n  while (curr) {\n    if (p.val > curr.val && q.val > curr.val) curr = curr.right;\n    else if (p.val < curr.val && q.val < curr.val) curr = curr.left;\n    else return curr;\n  }\n  return null;\n}",
+        "typescript": "function lowestCommonAncestor(root: TreeNode | null, p: TreeNode, q: TreeNode): TreeNode | null {\n  let curr = root;\n  while (curr) {\n    if (p.val > curr.val && q.val > curr.val) curr = curr.right;\n    else if (p.val < curr.val && q.val < curr.val) curr = curr.left;\n    else return curr;\n  }\n  return null;\n}",
+        "java": "class Solution {\n    public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {\n        TreeNode curr = root;\n        while (curr != null) {\n            if (p.val > curr.val && q.val > curr.val) curr = curr.right;\n            else if (p.val < curr.val && q.val < curr.val) curr = curr.left;\n            else return curr;\n        }\n        return null;\n    }\n}"
+      }
+    }
+  ]
+}

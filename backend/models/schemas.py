@@ -53,7 +53,7 @@ class WordStatInput(BaseModel):
 
 class SessionSubmit(BaseModel):
     user_id: int = Field(..., ge=1)
-    mode: Literal["time", "words", "quote", "code", "zen", "custom", "adaptive", "lesson", "learn_code"]
+    mode: Literal["time", "words", "quote", "code", "zen", "custom", "adaptive", "lesson", "learn_code", "complexity"]
     sub_mode: str = Field(default="standard", max_length=40)
     lesson_id: str | None = Field(default=None, max_length=64)
     course_language: str | None = Field(default=None, max_length=32)

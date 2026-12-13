@@ -1,0 +1,34 @@
+{
+  "topic": "Data Structures & Algorithms (DSA)",
+  "days": "Days 27-30",
+  "lessons": [
+    {
+      "id": "ts-011",
+      "title": "Generic Stack<T> & Tree Node Interface",
+      "summary": "Define strongly typed generic Stack<T> and recursive BinaryTreeNode<T> structures.",
+      "code": "interface TreeNode<T> {\n  val: T;\n  left: TreeNode<T> | null;\n  right: TreeNode<T> | null;\n}\n\nclass BoundedStack<T> {\n  private items: T[] = [];\n  push(item: T): void { this.items.push(item); }\n  pop(): T | undefined { return this.items.pop(); }\n  peek(): T | undefined { return this.items[this.items.length - 1]; }\n  get size(): number { return this.items.length; }\n}",
+      "walkthrough": [
+        "Generic <T> lets callers build number, string, or TreeNode stacks safely.",
+        "pop() returns T | undefined so TypeScript forces emptiness checks.",
+        "Recursive interface models binary tree children or null leaves cleanly."
+      ],
+      "ai_concept": "Modeling nullability explicitly in TreeNode<T> lets the compiler catch unhandled leaf cases.",
+      "expected_output": "Type-safe stack and binary tree node definitions",
+      "min_accuracy": 91
+    },
+    {
+      "id": "ts-012",
+      "title": "Typed Graph DFS & Cycle Check",
+      "summary": "Detect cycles or traverse directed adjacency graphs safely with strict Types.",
+      "code": "type Graph = Map<string, string[]>;\n\nfunction dfsTraversal(graph: Graph, start: string): string[] {\n  const visited = new Set<string>();\n  const order: string[] = [];\n  function visit(node: string): void {\n    if (visited.has(node)) return;\n    visited.add(node);\n    order.push(node);\n    for (const next of graph.get(node) ?? []) visit(next);\n  }\n  visit(start);\n  return order;\n}",
+      "walkthrough": [
+        "Map<string, string[]> represents weighted/directed edges cleanly.",
+        "visited.has(node) acts as the cycle-breaking base case.",
+        "Time complexity is O(V + E) and recursion depth space is O(V)."
+      ],
+      "ai_concept": "Typing adjacency maps explicitly catches mismatched key/value node IDs before runtime.",
+      "expected_output": "Depth-first traversal array",
+      "min_accuracy": 91
+    }
+  ]
+}
