@@ -59,6 +59,7 @@ export function createSpeedBars(items) {
 }
 
 export function renderTypingChars(container, chars, states, cursor) {
+  const prevTop = container.scrollTop;
   const frag = document.createDocumentFragment();
   for (let i = 0; i < chars.length; i += 1) {
     const span = document.createElement('span');
@@ -72,10 +73,51 @@ export function renderTypingChars(container, chars, states, cursor) {
     else span.textContent = chars[i];
     frag.appendChild(span);
   }
-  container.innerHTML = '';
-  container.appendChild(frag);
+  container.replaceChildren(frag);
+  container.scrollTop = prevTop;
+
   const activeEl = container.querySelector('.ch.current');
-  if (activeEl) {
-    activeEl.scrollIntoView({ block: 'nearest' });
+  if (!activeEl) return;
+
+  const cs = window.getComputedStyle(container);
+  const lineH = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) * 1.82) || 44;
+  const lineIndex = Math.round(activeEl.offsetTop / lineH);
+  const maxTop = Math.max(0, container.scrollHeight - container.clientHeight);
+
+  // Keep current line anchored on Line 2 (Monkeytype-style): completed lines glide upward smoothly
+  const targetTop = cursor === 0
+    ? 0
+    : Math.min(maxTop, Math.max(0, Math.round((lineIndex - 1) * lineH)));
+
+  if (cursor === 0) {
+    if (container._scrollRaf) cancelAnimationFrame(container._scrollRaf);
+    container._targetScrollTop = 0;
+    container.scrollTop = 0;
+    return;
   }
+
+  if (container._targetScrollTop === targetTop) return;
+  container._targetScrollTop = targetTop;
+  if (container._scrollRaf) cancelAnimationFrame(container._scrollRaf);
+
+  const startTop = container.scrollTop;
+  const delta = targetTop - startTop;
+  if (Math.abs(delta) < 2) {
+    container.scrollTop = targetTop;
+    return;
+  }
+
+  const startTime = performance.now();
+  const duration = 135;
+  const step = (now) => {
+    const t = Math.min(1, (now - startTime) / duration);
+    const eased = 1 - Math.pow(1 - t, 3);
+    container.scrollTop = startTop + delta * eased;
+    if (t < 1) {
+      container._scrollRaf = requestAnimationFrame(step);
+    } else {
+      container._scrollRaf = 0;
+    }
+  };
+  container._scrollRaf = requestAnimationFrame(step);
 }

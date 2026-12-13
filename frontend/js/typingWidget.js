@@ -104,7 +104,7 @@ export function mountTypingWidget(rootEl, {
       </div>
     </div>
 
-    <div class="typing-arena ${boxed ? 'boxed' : ''}" data-role="arena">
+    <div class="typing-arena ${boxed ? 'boxed' : ''} ${mode === 'code' || mode === 'learn_code' || mode === 'complexity' ? 'code-arena' : ''}" data-role="arena">
       <textarea class="typing-hidden-input" aria-label="Typing input field" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>
       <div class="typing-words" data-role="words"></div>
     </div>
