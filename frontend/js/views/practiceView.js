@@ -8,18 +8,39 @@ export async function renderPracticeView(container, ctx, params = {}) {
   const timePresets = cfg.practice.time_presets || [15, 30, 60, 120];
   const wordPresets = cfg.practice.word_presets || [15, 30, 50, 100];
   const codeLangs = cfg.code_languages || [{ id: 'python', name: 'Python' }];
+  const prefsKey = `typecode_playground_prefs_${ctx.userId}`;
+  const validModes = ['time', 'words', 'quote', 'code', 'zen', 'custom'];
+
+  let saved = {};
+  try {
+    saved = JSON.parse(localStorage.getItem(prefsKey) || '{}') || {};
+  } catch {
+    saved = {};
+  }
 
   const state = {
-    mode: params.mode || 'time',
-    duration: params.duration || cfg.practice.default_duration_seconds || 30,
-    wordCount: params.wordCount || cfg.practice.default_word_count || 30,
-    language: params.language || codeLangs[0]?.id || 'python',
-    includePunctuation: Boolean(params.includePunctuation),
-    includeNumbers: Boolean(params.includeNumbers),
+    mode: validModes.includes(params.mode) ? params.mode : (validModes.includes(saved.mode) ? saved.mode : 'time'),
+    duration: Number(params.duration) || (timePresets.includes(Number(saved.duration)) ? Number(saved.duration) : (cfg.practice.default_duration_seconds || 30)),
+    wordCount: Number(params.wordCount) || (wordPresets.includes(Number(saved.wordCount)) ? Number(saved.wordCount) : (cfg.practice.default_word_count || 30)),
+    language: params.language || (codeLangs.some((l) => l.id === saved.language) ? saved.language : (codeLangs[0]?.id || 'python')),
+    includePunctuation: params.includePunctuation !== undefined ? Boolean(params.includePunctuation) : Boolean(saved.includePunctuation),
+    includeNumbers: params.includeNumbers !== undefined ? Boolean(params.includeNumbers) : Boolean(saved.includeNumbers),
     focusKeys: Array.isArray(params.focusKeys) ? params.focusKeys : [],
-    customText: params.customText || '',
+    customText: params.customText ?? saved.customText ?? '',
     activeWidget: null,
   };
+
+  function savePrefs() {
+    localStorage.setItem(prefsKey, JSON.stringify({
+      mode: state.mode,
+      duration: state.duration,
+      wordCount: state.wordCount,
+      language: state.language,
+      includePunctuation: state.includePunctuation,
+      includeNumbers: state.includeNumbers,
+      customText: state.customText,
+    }));
+  }
 
   container.innerHTML = `
     <div class="playground-shell">
@@ -86,6 +107,7 @@ export async function renderPracticeView(container, ctx, params = {}) {
         const val = Number(btn.dataset.sub);
         if (state.mode === 'time') state.duration = val;
         else state.wordCount = val;
+        savePrefs();
         renderSubPresets();
         loadPrompt();
       });
@@ -94,6 +116,7 @@ export async function renderPracticeView(container, ctx, params = {}) {
     subPresetsEl.querySelectorAll('[data-lang]').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.language = btn.dataset.lang;
+        savePrefs();
         renderSubPresets();
         loadPrompt();
       });
@@ -160,6 +183,7 @@ export async function renderPracticeView(container, ctx, params = {}) {
   container.querySelectorAll('[data-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.mode = btn.dataset.mode;
+      savePrefs();
       updateToolbarStates();
       renderSubPresets();
       loadPrompt();
@@ -168,18 +192,21 @@ export async function renderPracticeView(container, ctx, params = {}) {
 
   container.querySelector('[data-toggle="punct"]').addEventListener('click', () => {
     state.includePunctuation = !state.includePunctuation;
+    savePrefs();
     updateToolbarStates();
     loadPrompt();
   });
 
   container.querySelector('[data-toggle="nums"]').addEventListener('click', () => {
     state.includeNumbers = !state.includeNumbers;
+    savePrefs();
     updateToolbarStates();
     loadPrompt();
   });
 
   container.querySelector('#btn-apply-custom').addEventListener('click', () => {
     state.customText = container.querySelector('#custom-practice-input').value;
+    savePrefs();
     loadPrompt();
   });
 

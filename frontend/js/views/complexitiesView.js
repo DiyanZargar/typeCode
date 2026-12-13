@@ -13,8 +13,8 @@ export async function renderComplexitiesView(container, ctx, params = {}) {
   let activeWidget = null;
   let activeProblemId = params.problemId || null;
   let activeLanguage = params.language || localStorage.getItem('typecode_complexity_lang') || 'python';
-  let selectedTopic = 'all';
-  let selectedDifficulty = 'all';
+  let selectedTopic = localStorage.getItem('typecode_complexity_topic') || 'all';
+  let selectedDifficulty = localStorage.getItem('typecode_complexity_diff') || 'all';
   let searchQuery = '';
 
   function cleanupWidget() {
@@ -32,6 +32,7 @@ export async function renderComplexitiesView(container, ctx, params = {}) {
 
     const data = await api.get(`/api/complexities/${ctx.userId}/problems`);
     const { languages, topics, problems } = data;
+    if (selectedTopic !== 'all' && !topics.includes(selectedTopic)) selectedTopic = 'all';
     const solvedAnyCount = problems.filter((p) => p.solved_languages.length > 0).length;
     const nextUnsolved = problems.find((p) => p.solved_languages.length === 0) || problems[0];
 
@@ -144,12 +145,14 @@ export async function renderComplexitiesView(container, ctx, params = {}) {
 
     container.querySelector('#dsa-topic-select').addEventListener('change', (e) => {
       selectedTopic = e.target.value;
+      localStorage.setItem('typecode_complexity_topic', selectedTopic);
       renderList();
     });
 
     container.querySelectorAll('[data-diff]').forEach((btn) => {
       btn.addEventListener('click', () => {
         selectedDifficulty = btn.dataset.diff;
+        localStorage.setItem('typecode_complexity_diff', selectedDifficulty);
         container.querySelectorAll('[data-diff]').forEach((b) => {
           b.setAttribute('aria-pressed', String(b === btn));
         });
