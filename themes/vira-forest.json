@@ -1,0 +1,24 @@
+{
+  "id": "vira-forest",
+  "name": "Vira Forest",
+  "author": "Vira Deepforest",
+  "color_scheme": "dark",
+  "tokens": {
+    "bg": "#0b1410",
+    "bg_alt": "#101c16",
+    "surface": "#14241c",
+    "surface_elevated": "#1a2f25",
+    "border": "#223b2f",
+    "text": "#e2ede6",
+    "text_muted": "#678575",
+    "text_sub": "#445d50",
+    "accent": "#4ade80",
+    "accent_hover": "#6ee7b7",
+    "accent_contrast": "#07190f",
+    "caret": "#5eead4",
+    "error": "#f87171",
+    "error_bg": "rgba(248, 113, 113, 0.14)",
+    "warning": "#fbbf24",
+    "success": "#4ade80"
+  }
+}

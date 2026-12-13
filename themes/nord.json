@@ -1,0 +1,24 @@
+{
+  "id": "nord",
+  "name": "Nord",
+  "author": "Arctic Ice Studio",
+  "color_scheme": "dark",
+  "tokens": {
+    "bg": "#242933",
+    "bg_alt": "#2e3440",
+    "surface": "#3b4252",
+    "surface_elevated": "#434c5e",
+    "border": "#4c566a",
+    "text": "#eceff4",
+    "text_muted": "#8f9bb0",
+    "text_sub": "#6c788e",
+    "accent": "#88c0d0",
+    "accent_hover": "#8fbcbb",
+    "accent_contrast": "#1d222b",
+    "caret": "#88c0d0",
+    "error": "#bf616a",
+    "error_bg": "rgba(191, 97, 106, 0.2)",
+    "warning": "#ebcb8b",
+    "success": "#a3be8c"
+  }
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "q1",
+    "category": "literature",
+    "length": "medium",
+    "text": "The forsaken cathedral had towered above the weary village for longer than any chronicle could record. Its vaulted ceilings soared toward the heavens, a sanctuary for wandering pilgrims, a hallowed vessel steeped in centuries of quiet devotion.",
+    "source": "Assessment Passage"
+  },
+  {
+    "id": "q2",
+    "category": "craft",
+    "length": "short",
+    "text": "Accuracy builds the foundation; speed is simply accuracy repeated without hesitation.",
+    "source": "KeyForge Principle"
+  },
+  {
+    "id": "q3",
+    "category": "tech",
+    "length": "medium",
+    "text": "Good software is written once for the machine and a hundred times for the next engineer who reads it. Clear names, small modules, and honest tests turn complexity into calm.",
+    "source": "Engineering Notes"
+  },
+  {
+    "id": "q4",
+    "category": "focus",
+    "length": "short",
+    "text": "Keep your wrists level, return every finger to the home row, and let rhythm carry your pace forward.",
+    "source": "Touch Typing Guide"
+  },
+  {
+    "id": "q5",
+    "category": "literature",
+    "length": "medium",
+    "text": "Between every mistyped letter and every clean keystroke lies a tiny habit waiting to be retrained. Slow down for five minutes today so your hands fly effortlessly tomorrow.",
+    "source": "Practice Reflections"
+  },
+  {
+    "id": "q6",
+    "category": "numbers_punct",
+    "length": "medium",
+    "text": "Release v2.4.8 shipped at 09:45 UTC with 98.7% test coverage, 14 resolved issues (#102-#115), and zero regressions across 3,250 benchmarks!",
+    "source": "Release Changelog"
+  },
+  {
+    "id": "q7",
+    "category": "code_style",
+    "length": "medium",
+    "text": "def compute_ema(prev: float, sample: float, alpha: float = 0.25) -> float: return (alpha * sample) + ((1.0 - alpha) * prev)",
+    "source": "Python Snippet"
+  },
+  {
+    "id": "q8",
+    "category": "literature",
+    "length": "long",
+    "text": "Deep inside the northern pines, mist drifted across the dark moss while dawn touched the canopy. A narrow trail wound past ancient cedar roots toward a clear stream where every stone reflected the pale emerald sky.",
+    "source": "Deepforest Trail"
+  },
+  {
+    "id": "q9",
+    "category": "everyday",
+    "length": "short",
+    "text": "Every weak key can become your strongest anchor when you isolate, practice, and verify it deliberately.",
+    "source": "KeyForge Principle"
+  },
+  {
+    "id": "q10",
+    "category": "numbers_punct",
+    "length": "short",
+    "text": "Check items #42, #78, and #90 before 5:30 PM; verify totals ($1,240.50) twice!",
+    "source": "Office Memo"
+  },
+  {
+    "id": "q11",
+    "category": "everyday",
+    "length": "medium",
+    "text": "We often view speed as rushing, yet the fastest typists look almost relaxed. Their fingers travel the shortest path, strike cleanly, and never waste energy on frantic backspaces.",
+    "source": "Cadence Study"
+  },
+  {
+    "id": "q12",
+    "category": "tech",
+    "length": "long",
+    "text": "Configure SQLite with write-ahead logging (WAL), store compact summary metrics instead of unbounded raw logs, and run incremental vacuuming after pruning old sessions so the local database remains fast and lightweight.",
+    "source": "Database Architecture"
+  }
+]

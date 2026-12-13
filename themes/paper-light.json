@@ -1,0 +1,24 @@
+{
+  "id": "paper-light",
+  "name": "Paper Emerald",
+  "author": "Assessment Light",
+  "color_scheme": "light",
+  "tokens": {
+    "bg": "#f7f9f8",
+    "bg_alt": "#eef3f0",
+    "surface": "#ffffff",
+    "surface_elevated": "#e4ece8",
+    "border": "#cad7d0",
+    "text": "#162620",
+    "text_muted": "#52695e",
+    "text_sub": "#7d9388",
+    "accent": "#0d5c46",
+    "accent_hover": "#094433",
+    "accent_contrast": "#ffffff",
+    "caret": "#0d5c46",
+    "error": "#c82333",
+    "error_bg": "rgba(200, 35, 51, 0.12)",
+    "warning": "#b45309",
+    "success": "#15803d"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "tokyo-night",
+  "name": "Tokyo Night",
+  "author": "Enkia",
+  "color_scheme": "dark",
+  "tokens": {
+    "bg": "#16161e",
+    "bg_alt": "#1a1b26",
+    "surface": "#222436",
+    "surface_elevated": "#292e42",
+    "border": "#3b4261",
+    "text": "#c0caf5",
+    "text_muted": "#7aa2f7",
+    "text_sub": "#565f89",
+    "accent": "#7dcfff",
+    "accent_hover": "#bb9af7",
+    "accent_contrast": "#11121a",
+    "caret": "#7dcfff",
+    "error": "#f7768e",
+    "error_bg": "rgba(247, 118, 142, 0.18)",
+    "warning": "#e0af68",
+    "success": "#9ece6a"
+  }
+}

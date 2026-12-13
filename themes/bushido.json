@@ -1,0 +1,24 @@
+{
+  "id": "bushido",
+  "name": "Bushido",
+  "author": "Monkeytype Classic",
+  "color_scheme": "dark",
+  "tokens": {
+    "bg": "#242933",
+    "bg_alt": "#1c2028",
+    "surface": "#2c323e",
+    "surface_elevated": "#353c4a",
+    "border": "#414959",
+    "text": "#f6f0e9",
+    "text_muted": "#6e798c",
+    "text_sub": "#596273",
+    "accent": "#ec4c56",
+    "accent_hover": "#f46c75",
+    "accent_contrast": "#ffffff",
+    "caret": "#ec4c56",
+    "error": "#ff5252",
+    "error_bg": "rgba(255, 82, 82, 0.18)",
+    "warning": "#f0c674",
+    "success": "#8bd49c"
+  }
+}

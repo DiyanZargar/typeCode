@@ -1,0 +1,159 @@
+{
+  "stages": [
+    {
+      "id": "stage-01",
+      "order": 1,
+      "title": "2 Fingers: Index Anchors",
+      "subtitle": "Start with 2 fingers (F & J), then master all index-finger keys (G, H, R, U, T, Y, V, N, B, M).",
+      "finger_count": 2,
+      "lesson_count": 50,
+      "base_wpm": 24,
+      "min_accuracy": 95.0,
+      "tracks": [
+        { "title": "F & J Anchor", "keys": ["f", "j", " "], "tokens": ["fj", "jf", "ff", "jj", "ffj", "jjf", "fjf", "jfj", "fff", "jjj"] },
+        { "title": "Index Center Reach (G & H)", "keys": ["f", "j", "g", "h"], "tokens": ["fg", "jh", "gh", "hg", "fgj", "jhf", "fgh", "hgf", "jjh", "ffg"] },
+        { "title": "Index Top Reach (R & U)", "keys": ["f", "j", "r", "u", "g", "h"], "tokens": ["fur", "rug", "hug", "jug", "ru", "ur", "gruff", "huff", "ruff", "juj", "frf"] },
+        { "title": "Index Inner Top (T & Y)", "keys": ["f", "j", "r", "u", "t", "y", "g", "h"], "tokens": ["try", "rut", "hut", "gut", "tut", "fry", "fury", "jury", "truth", "hurt", "tuft", "yurt"] },
+        { "title": "Index Bottom Reach (V, B, N, M)", "keys": ["f", "j", "v", "b", "n", "m", "r", "u", "t", "y"], "tokens": ["fun", "run", "bun", "gun", "hub", "rub", "tub", "van", "vm", "bn", "turn", "burn", "numb", "myth", "hymn"] }
+      ]
+    },
+    {
+      "id": "stage-02",
+      "order": 2,
+      "title": "4 Fingers: Add Middle Fingers",
+      "subtitle": "Bring in left & right middle fingers (D, K, E, I, C, comma) for balanced 4-finger words.",
+      "finger_count": 4,
+      "lesson_count": 60,
+      "base_wpm": 30,
+      "min_accuracy": 94.5,
+      "tracks": [
+        { "title": "Home Middle (D & K)", "keys": ["d", "k", "f", "j"], "tokens": ["dk", "kd", "df", "jk", "kid", "did", "hid", "fed", "red", "keg", "deck", "duck"] },
+        { "title": "Top Middle (E & I)", "keys": ["e", "i", "d", "k", "f", "j"], "tokens": ["die", "tie", "fire", "hire", "ride", "side", "hide", "kind", "mind", "find", "five", "life"] },
+        { "title": "Bottom Middle (C & Comma)", "keys": ["c", ",", "d", "k", "e", "i"], "tokens": ["ice", "nice", "dice", "rice", "civic", "check", "nick,", "kick,", "deck,", "vic", "cide"] },
+        { "title": "C vs V Separation", "keys": ["c", "v", "d", "f", "e", "i"], "tokens": ["cv", "vc", "civic", "vice", "device", "voice", "curve", "vivid", "vict", "receive", "achieve"] }
+      ]
+    },
+    {
+      "id": "stage-03",
+      "order": 3,
+      "title": "6 Fingers: Add Ring Fingers",
+      "subtitle": "Engage ring fingers (S, L, W, O, X, period) and eliminate E/W collisions.",
+      "finger_count": 6,
+      "lesson_count": 70,
+      "base_wpm": 35,
+      "min_accuracy": 94.5,
+      "tracks": [
+        { "title": "Home Ring (S & L)", "keys": ["s", "l", "d", "k", "f", "j"], "tokens": ["sell", "less", "fell", "jell", "slide", "sled", "silk", "skill", "still", "list", "lust"] },
+        { "title": "Top Ring (W & O)", "keys": ["w", "o", "s", "l", "e", "i"], "tokens": ["we", "wo", "wow", "low", "slow", "glow", "flow", "wood", "work", "word", "wolf", "world"] },
+        { "title": "E vs W Precision", "keys": ["e", "w", "r", "s", "d", "f"], "tokens": ["ew", "we", "were", "west", "week", "wear", "weave", "sweet", "sweep", "weird", "wedge", "where", "well"] },
+        { "title": "Bottom Ring (X & Period)", "keys": ["x", ".", "s", "l", "w", "o"], "tokens": ["six.", "fix.", "mix.", "next.", "text.", "flex.", "exit.", "exist.", "excel.", "box.", "fox."] }
+      ]
+    },
+    {
+      "id": "stage-04",
+      "order": 4,
+      "title": "8 Fingers: Pinkies & Full Alphabet",
+      "subtitle": "Activate both pinkies (A, ;, Q, P, Z, /) for complete 10-finger touch typing.",
+      "finger_count": 10,
+      "lesson_count": 70,
+      "base_wpm": 38,
+      "min_accuracy": 94.0,
+      "tracks": [
+        { "title": "Home Pinky (A & Semicolon)", "keys": ["a", ";", "s", "l", "d", "k"], "tokens": ["ask", "all", "fall", "hall", "salad", "sad;", "ask;", "all;", "alfa", "flag", "glad"] },
+        { "title": "Top Pinky (Q & P)", "keys": ["q", "p", "a", ";", "u", "o"], "tokens": ["quip", "quit", "quite", "quiet", "equip", "equal", "paper", "apple", "place", "plan", "point"] },
+        { "title": "Bottom Pinky (Z & Slash)", "keys": ["z", "/", "a", ";", "q", "p"], "tokens": ["zero", "zone", "zoom", "jazz", "quiz", "a/b", "c/v", "e/w", "puzzle", "quartz", "azure"] },
+        { "title": "Full 10-Finger Words", "keys": ["a", "e", "i", "o", "u", "q", "w", "z", "x", "c", "v"], "tokens": [], "mode": "corpus" }
+      ]
+    },
+    {
+      "id": "stage-05",
+      "order": 5,
+      "title": "Capitals & Opposite-Hand Shift",
+      "subtitle": "Train crisp Left/Right Shift coordination without breaking hand posture.",
+      "finger_count": 10,
+      "lesson_count": 60,
+      "base_wpm": 42,
+      "min_accuracy": 94.0,
+      "tracks": [
+        { "title": "Left-Hand Capitals (Right Shift)", "keys": ["A", "C", "E", "Q", "S", "W", "Z"], "tokens": ["West", "East", "Code", "Swift", "Quick", "Zero", "Vector", "Cedar", "Forest", "Canvas"] },
+        { "title": "Right-Hand Capitals (Left Shift)", "keys": ["H", "I", "J", "K", "L", "M", "N", "O", "P"], "tokens": ["Home", "Index", "Jump", "Key", "Linux", "Main", "Node", "Open", "Python", "Matrix"] },
+        { "title": "CamelCase & Title Case", "keys": ["A", "C", "M", "P", "S", "T", "V"], "tokens": ["TypeCode", "ViraForest", "AppShell", "KeyMap", "FastApi", "TouchType", "CamelCase", "DataModel"] }
+      ]
+    },
+    {
+      "id": "stage-06",
+      "order": 6,
+      "title": "Control Keys: Tab, Enter & Backspace",
+      "subtitle": "Master non-character flow keys: indented blocks with Tab, line breaks with Enter, and clean Backspace recovery.",
+      "finger_count": 10,
+      "lesson_count": 50,
+      "base_wpm": 38,
+      "min_accuracy": 94.0,
+      "tracks": [
+        { "title": "Line Breaks (Enter)", "keys": ["\n", "a", "s", "d", "f", "j", "k", "l"], "mode": "multiline", "tokens": ["focus", "first", "learn", "steadily", "return", "home", "keep", "rhythm"] },
+        { "title": "Indentation Flow (Tab + Enter)", "keys": ["\t", "\n", "d", "e", "f", "i", "n"], "mode": "tabbed", "tokens": ["def", "run", "loop", "step", "save", "done", "next", "line"] },
+        { "title": "Clean Recovery Drills", "keys": ["c", "v", "e", "w", "\n"], "mode": "multiline", "tokens": ["cover", "weave", "civic", "weird", "voice", "where", "vector", "water"] }
+      ]
+    },
+    {
+      "id": "stage-07",
+      "order": 7,
+      "title": "Number Row Fluency (1–0)",
+      "subtitle": "Reach top-row digits cleanly by finger zone without glancing at the keyboard.",
+      "finger_count": 10,
+      "lesson_count": 60,
+      "base_wpm": 36,
+      "min_accuracy": 94.0,
+      "tracks": [
+        { "title": "Left Digits (1 2 3 4 5)", "keys": ["1", "2", "3", "4", "5"], "tokens": ["12", "23", "34", "45", "15", "24", "123", "234", "345", "543", "432", "321", "104", "205", "314"] },
+        { "title": "Right Digits (6 7 8 9 0)", "keys": ["6", "7", "8", "9", "0"], "tokens": ["67", "78", "89", "90", "60", "70", "678", "789", "890", "906", "8080", "760", "900"] },
+        { "title": "Mixed Alphanumeric", "keys": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "tokens": ["v1.2", "v2.4", "2026", "1984", "4096", "100%", "99.5", "09:45", "id42", "port8080"] }
+      ]
+    },
+    {
+      "id": "stage-08",
+      "order": 8,
+      "title": "Punctuation & Editorial Prose",
+      "subtitle": "Flow naturally through commas, periods, semicolons, quotes, apostrophes, colons, and hyphens.",
+      "finger_count": 10,
+      "lesson_count": 60,
+      "base_wpm": 44,
+      "min_accuracy": 94.0,
+      "tracks": [
+        { "title": "Commas, Periods & Contractions", "keys": [".", ",", "'"], "tokens": ["don't", "won't", "it's", "we're", "you'll", "clear,", "calm.", "today,", "steady."] },
+        { "title": "Colons, Semicolons & Quotes", "keys": [";", ":", "\"", "?", "!"], "tokens": ["note:", "ready;", "\"yes,\"", "why?", "done!", "first;", "next:", "\"go!\""] },
+        { "title": "Full Prose Quotes", "keys": [".", ",", ";", ":", "'", "\"", "?", "!"], "tokens": [], "mode": "quote" }
+      ]
+    },
+    {
+      "id": "stage-09",
+      "order": 9,
+      "title": "Code Symbols & Pipelines (|)",
+      "subtitle": "Master developer symbols: pipe |, backslash \\, brackets (), [], {}, arrows ->, operators = + - _ @ # $ %.",
+      "finger_count": 10,
+      "lesson_count": 70,
+      "base_wpm": 36,
+      "min_accuracy": 93.0,
+      "tracks": [
+        { "title": "Pipelines & Redirection (| / \\)", "keys": ["|", "/", "\\", "-", ">"], "tokens": ["a|b", "cat|grep", "ls|wc", "x|y|z", "src/app", "a\\b", "c->v", "fn=>ok", "in|out"] },
+        { "title": "Brackets & Braces (() [] {})", "keys": ["(", ")", "[", "]", "{", "}"], "tokens": ["(a)", "[0]", "{id}", "fn()", "arr[i]", "map{k}", "(x,y)", "[a|b]", "{ok:1}"] },
+        { "title": "Operators & Symbols (@ # $ % & * = + _)", "keys": ["@", "#", "$", "%", "&", "*", "=", "+", "_"], "tokens": ["user_id", "a=1", "i+1", "@app", "#42", "$10", "98%", "a&b", "x*y", "min_wpm=60"] }
+      ]
+    },
+    {
+      "id": "stage-10",
+      "order": 10,
+      "title": "Speed, Rhythm & Adaptive Mastery",
+      "subtitle": "Unite all 10 fingers with double-letter control, pronounceable pseudo-words, and adaptive pattern mastery.",
+      "finger_count": 10,
+      "lesson_count": 50,
+      "base_wpm": 52,
+      "min_accuracy": 95.0,
+      "tracks": [
+        { "title": "Double Letters & Bounce Control", "keys": ["e", "l", "s", "t", "o", "c", "f"], "tokens": ["letter", "better", "little", "coffee", "office", "success", "collect", "vessel", "assess"] },
+        { "title": "Phonetic Pseudo-Words", "keys": ["e", "w", "c", "v", "q", "z", "x"], "tokens": [], "mode": "pseudoword" },
+        { "title": "Full Adaptive Mastery", "keys": [], "tokens": [], "mode": "adaptive" }
+      ]
+    }
+  ]
+}

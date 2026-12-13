@@ -1,0 +1,48 @@
+/* Base fallback tokens matching Vira Forest; overridden dynamically by themeManager.js */
+:root {
+  color-scheme: dark;
+  --bg: #0e1713;
+  --bg-alt: #13201a;
+  --surface: #182820;
+  --surface-elevated: #1f342a;
+  --border: #2a4337;
+  --text: #dce9e0;
+  --text-muted: #6c8b79;
+  --text-sub: #4a6657;
+  --accent: #4ade80;
+  --accent-hover: #6ee7b7;
+  --accent-contrast: #081c11;
+  --caret: #5eead4;
+  --error: #f87171;
+  --error-bg: rgba(248, 113, 113, 0.16);
+  --warning: #fbbf24;
+  --success: #4ade80;
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", "SF Mono", Menlo, Consolas, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.22);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.34);
+
+  accent-color: var(--accent);
+  scrollbar-color: var(--border) var(--bg-alt);
+}
+
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg-alt);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 999px;
+  }
+}

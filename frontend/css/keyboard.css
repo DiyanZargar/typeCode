@@ -1,0 +1,229 @@
+/* Minimal Transparent Keyboard + Realistic Translucent SVG Hands */
+
+.keyboard-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0 4.5rem;
+  background: transparent;
+  border: none;
+  user-select: none;
+}
+
+.keyboard-wrap {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: 640px;
+}
+
+.keyboard-grid {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  inline-size: 100%;
+}
+
+.kb-row {
+  display: flex;
+  gap: 4px;
+}
+
+.kb-key {
+  position: relative;
+  flex: var(--kw, 1) 1 0;
+  min-block-size: 38px;
+  padding: 0.2rem 0.25rem;
+  border-radius: 5px;
+  border: 1px solid color-mix(in oklab, var(--border) 85%, transparent);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.07s ease, background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
+}
+
+.kb-key-shift {
+  font-size: 0.6rem;
+  color: var(--text-sub);
+  line-height: 1;
+  align-self: flex-start;
+}
+
+.kb-key-main {
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.kb-key.is-modifier {
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  color: var(--text-sub);
+}
+
+.kb-key.is-bump::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 3px;
+  inline-size: 10px;
+  block-size: 1.5px;
+  border-radius: 2px;
+  background: var(--text-sub);
+}
+
+.kb-key.is-next {
+  background: color-mix(in oklab, var(--text) 88%, var(--accent));
+  border-color: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.kb-key.is-next .kb-key-shift {
+  color: var(--bg);
+}
+
+.kb-key.is-shift-needed {
+  background: color-mix(in oklab, var(--accent) 20%, transparent);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.kb-key.is-pressed {
+  transform: translateY(1.5px);
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+}
+
+.kb-key.is-error-flash {
+  background: var(--error);
+  color: #ffffff;
+  border-color: var(--error);
+}
+
+/* Realistic Translucent SVG Hands Overlay */
+.hands-overlay {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 26px;
+  inline-size: 100%;
+  block-size: 132%;
+  pointer-events: none;
+  z-index: 3;
+  overflow: visible;
+}
+
+.hand-silhouette {
+  fill: url(#typecode-hand-fade);
+  stroke: color-mix(in oklab, var(--text) 28%, transparent);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.hand-crease {
+  fill: none;
+  stroke: color-mix(in oklab, var(--text) 18%, transparent);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.finger-highlight {
+  fill: color-mix(in oklab, var(--accent) 16%, transparent);
+  fill-opacity: 0;
+  stroke: transparent;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.1s ease, fill-opacity 0.1s ease, filter 0.1s ease;
+}
+
+.finger-highlight.is-active-finger {
+  fill-opacity: 0.25;
+  stroke: var(--accent);
+  filter: drop-shadow(0 0 5px color-mix(in oklab, var(--accent) 45%, transparent));
+}
+
+/* Minimal icon toolbar + popover for Keyboard & Hands */
+.widget-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  position: relative;
+}
+
+.icon-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-block-size: 32px;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  transition: color 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.icon-toggle-btn:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.icon-toggle-btn[aria-pressed="true"] {
+  color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 10%, transparent);
+}
+
+.hands-popover {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-end: 0;
+  z-index: 40;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.65rem;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-inline-size: 220px;
+}
+
+.hands-popover[hidden] {
+  display: none;
+}
+
+.hands-options-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.35rem;
+}
+
+.hands-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.45rem 0.3rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-alt);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.hands-choice[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in oklab, var(--accent) 12%, var(--surface));
+}

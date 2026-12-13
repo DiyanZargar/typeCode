@@ -1,0 +1,24 @@
+{
+  "id": "vira-carbon",
+  "name": "Vira Carbon",
+  "author": "Vira Carbon",
+  "color_scheme": "dark",
+  "tokens": {
+    "bg": "#101114",
+    "bg_alt": "#15171b",
+    "surface": "#1a1d23",
+    "surface_elevated": "#22262e",
+    "border": "#2a2f3a",
+    "text": "#e6e9ef",
+    "text_muted": "#7b8394",
+    "text_sub": "#505766",
+    "accent": "#80cbc4",
+    "accent_hover": "#a7ffeb",
+    "accent_contrast": "#0a1413",
+    "caret": "#80cbc4",
+    "error": "#f87171",
+    "error_bg": "rgba(248, 113, 113, 0.14)",
+    "warning": "#f7c97e",
+    "success": "#7ee787"
+  }
+}

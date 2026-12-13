@@ -1,0 +1,24 @@
+{
+  "id": "dracula",
+  "name": "Dracula",
+  "author": "Dracula Theme",
+  "color_scheme": "dark",
+  "tokens": {
+    "bg": "#21222c",
+    "bg_alt": "#282a36",
+    "surface": "#303341",
+    "surface_elevated": "#3b3f51",
+    "border": "#44475a",
+    "text": "#f8f8f2",
+    "text_muted": "#8c93b5",
+    "text_sub": "#6272a4",
+    "accent": "#bd93f9",
+    "accent_hover": "#ff79c6",
+    "accent_contrast": "#181922",
+    "caret": "#ff79c6",
+    "error": "#ff5555",
+    "error_bg": "rgba(255, 85, 85, 0.18)",
+    "warning": "#f1fa8c",
+    "success": "#50fa7b"
+  }
+}

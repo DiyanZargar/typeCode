@@ -1,0 +1,53 @@
+{
+  "app": {
+    "name": "TypeCode",
+    "tagline": "Minimal Adaptive Touch-Typing Studio",
+    "version": "1.0.0",
+    "host": "127.0.0.1",
+    "port": 8080,
+    "default_theme": "vira-forest",
+    "default_daily_goal_minutes": 15,
+    "default_weekly_goal_minutes": 60,
+    "default_target_wpm": 70,
+    "default_target_accuracy": 96.0
+  },
+  "database": {
+    "filename": "typecode.db",
+    "journal_mode": "WAL",
+    "auto_vacuum": "INCREMENTAL",
+    "busy_timeout_ms": 5000
+  },
+  "retention": {
+    "max_sessions_per_user": 150,
+    "max_confusion_pairs_per_user": 120,
+    "max_bigrams_per_user": 200,
+    "max_key_stats_per_user": 110,
+    "prune_min_attempts_age_days": 45,
+    "auto_compact_every_n_sessions": 10
+  },
+  "adaptive": {
+    "ema_alpha": 0.25,
+    "latency_baseline_ms": 180.0,
+    "latency_max_clamp_ms": 1400.0,
+    "hesitation_multiplier": 2.1,
+    "min_attempts_for_pattern": 6,
+    "min_errors_for_pattern": 3,
+    "min_hesitations_for_pattern": 3,
+    "min_confusion_for_pattern": 2,
+    "accuracy_weight": 0.45,
+    "hesitation_weight": 0.35,
+    "confusion_weight": 0.20,
+    "weak_accuracy_threshold": 93.0,
+    "weak_word_ratio": 0.65,
+    "pseudoword_ratio": 0.30
+  },
+  "practice": {
+    "default_mode": "time",
+    "default_duration_seconds": 30,
+    "default_word_count": 30,
+    "time_presets": [15, 30, 60, 120],
+    "word_presets": [15, 30, 50, 100],
+    "characters_per_word": 5.0,
+    "punctuation_symbols": [".", ",", ";", ":", "!", "?", "'", "\"", "-", "(", ")", "/", "|", "@", "#", "$", "%", "&", "*", "+", "="]
+  }
+}

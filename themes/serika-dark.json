@@ -1,0 +1,24 @@
+{
+  "id": "serika-dark",
+  "name": "Serika Dark",
+  "author": "Monkeytype Classic",
+  "color_scheme": "dark",
+  "tokens": {
+    "bg": "#323437",
+    "bg_alt": "#2c2e31",
+    "surface": "#393c40",
+    "surface_elevated": "#42464b",
+    "border": "#4e5359",
+    "text": "#d1d0c5",
+    "text_muted": "#828486",
+    "text_sub": "#646669",
+    "accent": "#e2b714",
+    "accent_hover": "#f1cb38",
+    "accent_contrast": "#1d1e20",
+    "caret": "#e2b714",
+    "error": "#ca4754",
+    "error_bg": "rgba(202, 71, 84, 0.18)",
+    "warning": "#e2b714",
+    "success": "#63d297"
+  }
+}
