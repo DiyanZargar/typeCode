@@ -61,6 +61,26 @@ def get_dashboard(user_id: int, c: AppContainer = Depends(get_container)) -> dic
     }
 
 
+@router.get("/{user_id}/analytics")
+def get_user_analytics(
+    user_id: int,
+    days: int | None = None,
+    c: AppContainer = Depends(get_container),
+) -> dict:
+    user = c.user_repo.get_by_id(user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    progress = c.session_repo.get_progress_analytics(user_id, days=days)
+    weakness = c.adaptive_engine.analyze(user_id)
+    return {
+        **progress,
+        "weak_keys": weakness["weak_keys"],
+        "all_key_stats": weakness["all_key_stats"],
+        "confusion_pairs": weakness["confusion_pairs"],
+        "weak_bigrams": weakness["weak_bigrams"],
+    }
+
+
 @router.patch("/{user_id}")
 def update_user(user_id: int, payload: UserUpdate, c: AppContainer = Depends(get_container)) -> dict:
     user = c.user_repo.get_by_id(user_id)

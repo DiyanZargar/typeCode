@@ -22,6 +22,9 @@ export async function renderDashboardView(container, ctx) {
           ${aggregates.session_count} sessions • Best ${Math.round(user.best_wpm)} wpm
         </p>
       </div>
+      <div>
+        <button type="button" class="btn btn-sm" id="home-open-graphs">Graphs</button>
+      </div>
     </div>
 
     <!-- Primary Entry: Playground (1st) & Lessons (2nd) -->
@@ -136,6 +139,9 @@ export async function renderDashboardView(container, ctx) {
 
   container.querySelector('#home-open-playground').addEventListener('click', () => {
     ctx.navigate('practice');
+  });
+  container.querySelector('#home-open-graphs').addEventListener('click', () => {
+    ctx.navigate('graphs');
   });
   const contBtn = container.querySelector('#home-continue-lesson');
   if (contBtn) {

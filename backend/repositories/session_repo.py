@@ -191,3 +191,104 @@ class SessionRepository(BaseRepository[dict[str, Any]]):
                 (user_id, user_id, max(0, keep_recent)),
             )
             return int(cursor.rowcount)
+
+    def get_progress_analytics(self, user_id: int, days: int | None = None) -> dict[str, Any]:
+        """Compute chronological trends plus Before-vs-After session and day-window comparisons."""
+        with self.db.connect() as conn:
+            if days is not None and days > 0:
+                rows = conn.execute(
+                    """
+                    SELECT id, mode, wpm, raw_wpm, accuracy, consistency,
+                           total_chars, correct_chars, error_chars, created_at
+                    FROM sessions
+                    WHERE user_id = ? AND datetime(created_at) >= datetime('now', ?)
+                    ORDER BY id ASC
+                    """,
+                    (user_id, f"-{int(days)} days"),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    """
+                    SELECT id, mode, wpm, raw_wpm, accuracy, consistency,
+                           total_chars, correct_chars, error_chars, created_at
+                    FROM sessions
+                    WHERE user_id = ?
+                    ORDER BY id ASC
+                    """,
+                    (user_id,),
+                ).fetchall()
+
+            all_rows = conn.execute(
+                """
+                SELECT id, wpm, raw_wpm, accuracy, consistency, created_at
+                FROM sessions
+                WHERE user_id = ?
+                ORDER BY id ASC
+                """,
+                (user_id,),
+            ).fetchall()
+
+            older_days = conn.execute(
+                """
+                SELECT COUNT(*) AS cnt, COALESCE(AVG(wpm), 0.0) AS avg_wpm, COALESCE(AVG(accuracy), 0.0) AS avg_acc
+                FROM sessions
+                WHERE user_id = ?
+                  AND datetime(created_at) >= datetime('now', '-30 days')
+                  AND datetime(created_at) < datetime('now', '-7 days')
+                """,
+                (user_id,),
+            ).fetchone()
+
+            recent_days = conn.execute(
+                """
+                SELECT COUNT(*) AS cnt, COALESCE(AVG(wpm), 0.0) AS avg_wpm, COALESCE(AVG(accuracy), 0.0) AS avg_acc
+                FROM sessions
+                WHERE user_id = ?
+                  AND datetime(created_at) >= datetime('now', '-7 days')
+                """,
+                (user_id,),
+            ).fetchone()
+
+        timeline = [dict(r) for r in rows]
+        full = [dict(r) for r in all_rows]
+
+        def summarize(items: list[dict[str, Any]]) -> dict[str, Any]:
+            if not items:
+                return {"count": 0, "avg_wpm": 0.0, "avg_accuracy": 0.0, "avg_consistency": 0.0}
+            n = len(items)
+            return {
+                "count": n,
+                "avg_wpm": round(sum(float(i["wpm"]) for i in items) / n, 1),
+                "avg_accuracy": round(sum(float(i["accuracy"]) for i in items) / n, 1),
+                "avg_consistency": round(sum(float(i["consistency"]) for i in items) / n, 1),
+            }
+
+        total = len(full)
+        window_n = min(30, max(1, total // 2)) if total >= 2 else 0
+        before_sessions = summarize(full[:window_n]) if window_n else summarize([])
+        after_sessions = summarize(full[-window_n:]) if window_n else summarize([])
+
+        return {
+            "timeline": timeline,
+            "session_comparison": {
+                "window_size": window_n,
+                "before": before_sessions,
+                "after": after_sessions,
+                "wpm_delta": round(after_sessions["avg_wpm"] - before_sessions["avg_wpm"], 1) if window_n else 0.0,
+                "accuracy_delta": round(after_sessions["avg_accuracy"] - before_sessions["avg_accuracy"], 1) if window_n else 0.0,
+            },
+            "time_comparison": {
+                "previous_window": {
+                    "label": "8–30 days ago",
+                    "count": int(older_days["cnt"]),
+                    "avg_wpm": round(float(older_days["avg_wpm"]), 1),
+                    "avg_accuracy": round(float(older_days["avg_acc"]), 1),
+                },
+                "recent_window": {
+                    "label": "Last 7 days",
+                    "count": int(recent_days["cnt"]),
+                    "avg_wpm": round(float(recent_days["avg_wpm"]), 1),
+                    "avg_accuracy": round(float(recent_days["avg_acc"]), 1),
+                },
+            },
+        }

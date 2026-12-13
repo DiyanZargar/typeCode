@@ -57,6 +57,8 @@ CREATE TABLE IF NOT EXISTS key_stats (
     errors INTEGER NOT NULL DEFAULT 0,
     hesitation_count INTEGER NOT NULL DEFAULT 0,
     sessions_seen INTEGER NOT NULL DEFAULT 0,
+    baseline_accuracy REAL NOT NULL DEFAULT 100.0,
+    baseline_latency_ms REAL NOT NULL DEFAULT 180.0,
     ema_accuracy REAL NOT NULL DEFAULT 100.0,
     ema_latency_ms REAL NOT NULL DEFAULT 180.0,
     weakness_score REAL NOT NULL DEFAULT 0.0,
@@ -142,6 +144,16 @@ class DatabaseManager:
                 conn.execute("PRAGMA auto_vacuum = INCREMENTAL")
             conn.execute(f"PRAGMA journal_mode = {self.journal_mode}")
             conn.executescript(SCHEMA_SQL)
+            # Safe migration for existing databases missing newer telemetry columns
+            cols = {r["name"] for r in conn.execute("PRAGMA table_info(key_stats)").fetchall()}
+            if "hesitation_count" not in cols:
+                conn.execute("ALTER TABLE key_stats ADD COLUMN hesitation_count INTEGER NOT NULL DEFAULT 0")
+            if "sessions_seen" not in cols:
+                conn.execute("ALTER TABLE key_stats ADD COLUMN sessions_seen INTEGER NOT NULL DEFAULT 0")
+            if "baseline_accuracy" not in cols:
+                conn.execute("ALTER TABLE key_stats ADD COLUMN baseline_accuracy REAL NOT NULL DEFAULT 100.0")
+            if "baseline_latency_ms" not in cols:
+                conn.execute("ALTER TABLE key_stats ADD COLUMN baseline_latency_ms REAL NOT NULL DEFAULT 180.0")
 
     def vacuum_incremental(self, pages: int = 200) -> None:
         """Reclaim freed SQLite pages without blocking."""

@@ -45,8 +45,9 @@ class TelemetryRepository(BaseRepository[dict[str, Any]]):
                 """
                 INSERT INTO key_stats (
                     user_id, key_char, attempts, errors, hesitation_count, sessions_seen,
+                    baseline_accuracy, baseline_latency_ms,
                     ema_accuracy, ema_latency_ms, weakness_score, last_seen_at
-                ) VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, datetime('now'))
+                ) VALUES (?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?, datetime('now'))
                 ON CONFLICT(user_id, key_char) DO UPDATE SET
                     attempts = key_stats.attempts + excluded.attempts,
                     errors = key_stats.errors + excluded.errors,
@@ -63,6 +64,8 @@ class TelemetryRepository(BaseRepository[dict[str, Any]]):
                     attempts_delta,
                     errors_delta,
                     hesitations_delta,
+                    round(ema_accuracy, 3),
+                    round(ema_latency_ms, 2),
                     round(ema_accuracy, 3),
                     round(ema_latency_ms, 2),
                     round(weakness_score, 4),

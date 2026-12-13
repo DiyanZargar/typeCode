@@ -87,3 +87,12 @@ def test_full_learning_loop_end_to_end(client) -> None:
     dash = client.get(f"/api/users/{uid}/dashboard")
     assert dash.status_code == 200
     assert "storage" not in dash.json()
+
+    # Analytics endpoint returns timeline, comparisons, and learned key baselines
+    analytics = client.get(f"/api/users/{uid}/analytics")
+    assert analytics.status_code == 200
+    adata = analytics.json()
+    assert len(adata["timeline"]) == 1
+    assert "session_comparison" in adata
+    assert "time_comparison" in adata
+    assert len(adata["all_key_stats"]) >= 2

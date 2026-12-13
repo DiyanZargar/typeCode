@@ -4,6 +4,7 @@ import { api } from './api.js';
 import { AudioEngine } from './audioEngine.js';
 import { ThemeManager } from './themeManager.js';
 import { renderDashboardView } from './views/dashboardView.js';
+import { renderGraphsView } from './views/graphsView.js';
 import { renderLessonsView } from './views/lessonsView.js';
 import { renderPracticeView } from './views/practiceView.js';
 import { renderSettingsView } from './views/settingsView.js';
@@ -12,6 +13,7 @@ const VIEW_MAP = {
   dashboard: renderDashboardView,
   practice: renderPracticeView,
   lessons: renderLessonsView,
+  graphs: renderGraphsView,
   settings: renderSettingsView,
 };
 
@@ -19,6 +21,7 @@ const TITLE_MAP = {
   dashboard: 'TypeCode',
   practice: 'Playground | TypeCode',
   lessons: 'Lessons | TypeCode',
+  graphs: 'Graphs | TypeCode',
   settings: 'Settings | TypeCode',
 };
 
@@ -60,6 +63,7 @@ class TypeCodeApp {
 
   _buildHash(viewName, params = {}) {
     if (viewName === 'practice') return '#playground';
+    if (viewName === 'graphs') return '#graphs';
     if (viewName === 'settings') return '#settings';
     if (viewName === 'lessons') {
       if (params.lessonId) return `#lessons/${encodeURIComponent(params.lessonId)}`;
@@ -84,6 +88,7 @@ class TypeCodeApp {
     const raw = (window.location.hash || '').replace(/^#/, '');
     if (!raw || raw === 'home') return { view: 'dashboard', params: {} };
     if (raw === 'playground') return { view: 'practice', params: {} };
+    if (raw === 'graphs') return { view: 'graphs', params: {} };
     if (raw === 'settings') return { view: 'settings', params: {} };
     if (raw === 'lessons') return { view: 'lessons', params: {} };
     if (raw.startsWith('lessons/')) {
