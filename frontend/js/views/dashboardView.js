@@ -27,88 +27,80 @@ export async function renderDashboardView(container, ctx) {
       </div>
     </div>
 
-    <!-- Primary Entry: Playground, Lessons & Learn Code -->
+    <!-- Primary 2x2 Entry: Playground, Lessons, Learn Code & Complexities -->
     <div class="mode-launcher-grid">
-      <section class="launcher-card" aria-label="Playground">
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
-            <h2 style="font-size:1.2rem; font-weight:700;">Playground</h2>
+      <section class="launcher-card launcher-tile" aria-label="Playground">
+        <div style="min-inline-size:0;">
+          <div style="display:flex; align-items:center; gap:0.55rem; margin-bottom:0.25rem;">
+            <h2 style="font-size:1.1rem; font-weight:700;">Playground</h2>
             <span class="pill">Auto-Adaptive</span>
           </div>
-          <p style="color:var(--text-muted); font-size:0.88rem;">
-            Distraction-free typing area with time, words, quotes, and code modes that silently adapt to your typing patterns.
+          <p style="color:var(--text-muted); font-size:0.84rem;">
+            Adaptive time, words, quotes, and untimed code modes.
           </p>
         </div>
-        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" id="home-open-playground">Open Playground</button>
-        </div>
+        <button type="button" class="btn btn-primary" id="home-open-playground">Open →</button>
       </section>
 
-      <section class="launcher-card" aria-label="Lessons">
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
-            <h2 style="font-size:1.2rem; font-weight:700;">Lessons</h2>
+      <section class="launcher-card launcher-tile" aria-label="Lessons">
+        <div style="min-inline-size:0;">
+          <div style="display:flex; align-items:center; gap:0.55rem; margin-bottom:0.25rem;">
+            <h2 style="font-size:1.1rem; font-weight:700;">Lessons</h2>
             <span class="pill pill-accent">${lesson_summary.completed} / ${lesson_summary.total}</span>
           </div>
-          <p style="color:var(--text-muted); font-size:0.88rem;">
-            Sequential 10-finger curriculum from index anchors (F &amp; J) through Tab, numbers, symbols, and full fluency.
+          <p style="color:var(--text-muted); font-size:0.84rem;">
+            Sequential 10-finger curriculum from F &amp; J to fluency.
           </p>
         </div>
-        <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
-          ${nextLesson ? `
-            <button type="button" class="btn btn-primary" id="home-continue-lesson" data-lesson-id="${escapeHtml(nextLesson.id)}">
-              ${lesson_summary.completed > 0 ? 'Continue' : 'Start'}
-            </button>
-          ` : ''}
-        </div>
+        ${nextLesson ? `
+          <button type="button" class="btn btn-primary" id="home-continue-lesson" data-lesson-id="${escapeHtml(nextLesson.id)}">
+            ${lesson_summary.completed > 0 ? 'Continue' : 'Start'} →
+          </button>
+        ` : ''}
       </section>
 
-      <section class="launcher-card" aria-label="Learn Code">
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
-            <h2 style="font-size:1.2rem; font-weight:700;">Learn Code</h2>
+      <section class="launcher-card launcher-tile" aria-label="Learn Code">
+        <div style="min-inline-size:0;">
+          <div style="display:flex; align-items:center; gap:0.55rem; margin-bottom:0.25rem;">
+            <h2 style="font-size:1.1rem; font-weight:700;">Learn Code</h2>
             <span class="pill">8 Languages</span>
           </div>
-          <p style="color:var(--text-muted); font-size:0.88rem;">
-            Concept-first Python, JS, TS, React, Java, SQL, Bash &amp; PostgreSQL tracks covering fundamentals and DSA.
+          <p style="color:var(--text-muted); font-size:0.84rem;">
+            Python, JS, TS, React, Java, SQL, Bash, PostgreSQL &amp; DSA.
           </p>
         </div>
-        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" id="home-open-learn-code">Explore Courses</button>
-        </div>
+        <button type="button" class="btn btn-primary" id="home-open-learn-code">Courses →</button>
       </section>
 
-      <section class="launcher-card" aria-label="Complexities">
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
-            <h2 style="font-size:1.2rem; font-weight:700;">Complexities</h2>
+      <section class="launcher-card launcher-tile" aria-label="Complexities">
+        <div style="min-inline-size:0;">
+          <div style="display:flex; align-items:center; gap:0.55rem; margin-bottom:0.25rem;">
+            <h2 style="font-size:1.1rem; font-weight:700;">Complexities</h2>
             <span class="pill pill-accent">DSA &amp; Big-O</span>
           </div>
-          <p style="color:var(--text-muted); font-size:0.88rem;">
-            LeetCode-style DSA problems with pseudocode, time/space intuition, and multi-language solutions to type.
+          <p style="color:var(--text-muted); font-size:0.84rem;">
+            LeetCode patterns with pseudocode &amp; typed solutions.
           </p>
         </div>
-        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary" id="home-open-complexities">Solve DSA</button>
-        </div>
+        <button type="button" class="btn btn-primary" id="home-open-complexities">Solve →</button>
       </section>
     </div>
 
     <div class="dash-grid">
       <!-- Time Spent Rings -->
-      <section class="card span-7" aria-label="Time spent">
+      <section class="card span-5" aria-label="Time spent">
         <div class="card-title">Time Spent</div>
-        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1.25rem;">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem;">
           <div class="rings-row" id="dash-rings"></div>
-          <div style="min-inline-size: 135px;">
-            <div style="font-size:1.7rem; font-weight:700; font-family:var(--font-mono);">${overallFormatted}</div>
-            <div style="font-size:0.8rem; color:var(--text-muted);">Overall practice time</div>
+          <div style="white-space:nowrap;">
+            <div style="font-size:1.45rem; font-weight:700; font-family:var(--font-mono);">${overallFormatted}</div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">Overall practice</div>
           </div>
         </div>
       </section>
 
       <!-- Performance -->
-      <section class="card span-5" aria-label="Performance">
+      <section class="card span-4" aria-label="Performance">
         <div class="card-title">Performance</div>
         <div class="perf-metrics">
           <div class="metric-box">
@@ -116,12 +108,12 @@ export async function renderDashboardView(container, ctx) {
             <div class="metric-value" style="color:var(--accent);">${aggregates.avg_accuracy}%</div>
           </div>
           <div class="metric-box">
-            <div class="metric-label">Keyboard Coverage</div>
+            <div class="metric-label">Coverage</div>
             <div class="metric-value">${weakness.coverage_pct}%</div>
           </div>
           <div class="metric-box">
-            <div class="metric-label">Average Speed</div>
-            <div class="metric-value">${aggregates.avg_wpm} <span style="font-size:0.8rem; color:var(--text-muted);">wpm</span></div>
+            <div class="metric-label">Avg Speed</div>
+            <div class="metric-value">${aggregates.avg_wpm} <span style="font-size:0.76rem; color:var(--text-muted);">wpm</span></div>
           </div>
           <div class="metric-box">
             <div class="metric-label">Key Mastery</div>
@@ -131,7 +123,7 @@ export async function renderDashboardView(container, ctx) {
       </section>
 
       <!-- Speed Bar Chart -->
-      <section class="card span-12" aria-label="Speed">
+      <section class="card span-3" aria-label="Speed">
         <div class="card-title">Speed</div>
         <div id="dash-speed-bars"></div>
       </section>

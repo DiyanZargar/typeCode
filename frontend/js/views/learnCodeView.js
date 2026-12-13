@@ -41,7 +41,7 @@ export async function renderLearnCodeView(container, ctx, params = {}) {
         <span class="pill pill-accent">${languages.length} Languages</span>
       </div>
 
-      <div class="mode-launcher-grid" id="learn-code-languages">
+      <div class="course-cards-grid" id="learn-code-languages">
         ${languages.map((lang) => {
           const total = Math.max(1, lang.total_lessons);
           const pct = Math.min(100, Math.round((lang.completed_count / total) * 100));
