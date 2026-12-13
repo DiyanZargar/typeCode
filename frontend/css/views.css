@@ -300,9 +300,6 @@
 
 .ch.incorrect {
   color: var(--error);
-  background: var(--error-bg);
-  text-decoration: underline wavy var(--error);
-  text-underline-offset: 4px;
 }
 
 .ch.current {
