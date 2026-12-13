@@ -1,0 +1,71 @@
+{
+  "topic": "Lists, Slicing & Comprehensions",
+  "days": "Days 7-10",
+  "lessons": [
+    {
+      "id": "py-011",
+      "title": "List Indexing, Slicing & Copying",
+      "summary": "Read slices without mutating the original list and understand shallow copies.",
+      "code": "items = [10, 20, 30, 40, 50]\nhead = items[:2]\ntail = items[-2:]\nreversed_copy = items[::-1]\nprint(head, tail, reversed_copy)",
+      "walkthrough": [
+        "items[:2] takes indices 0 and 1 without modifying items.",
+        "items[-2:] grabs the last two elements cleanly.",
+        "items[::-1] creates a reversed copy with step -1."
+      ],
+      "ai_concept": "Slicing creates new lists—never mutate a list while iterating over it.",
+      "expected_output": "[10, 20] [40, 50] [50, 40, 30, 20, 10]"
+    },
+    {
+      "id": "py-012",
+      "title": "List Comprehensions & Filtering",
+      "summary": "Transform and filter collections concisely with readable list comprehensions.",
+      "code": "raw_wpm = [38, 0, 52, 61, -5, 49]\nvalid_fast = [w for w in raw_wpm if w >= 45]\ndoubled = [w * 2 for w in valid_fast]\nprint(valid_fast, doubled)",
+      "walkthrough": [
+        "First comprehension filters out invalid and slow samples (< 45).",
+        "Second transforms each valid value in one expressive line.",
+        "Keeps original raw_wpm untouched."
+      ],
+      "ai_concept": "Keep comprehensions to 1 filter + 1 transform; use a loop if logic gets complex.",
+      "expected_output": "[52, 61, 49] [104, 122, 98]"
+    },
+    {
+      "id": "py-013",
+      "title": "Sorting with Custom Key Functions",
+      "summary": "Sort records by any field or multi-criteria rule using sorted(..., key=...).",
+      "code": "players = [(\"Mia\", 58), (\"Kai\", 72), (\"Zoe\", 72)]\nranked = sorted(players, key=lambda p: (-p[1], p[0]))\nprint(ranked)",
+      "walkthrough": [
+        "sorted() returns a new sorted list without mutating players.",
+        "-p[1] sorts score descending (highest first).",
+        "p[0] breaks ties alphabetically by player name."
+      ],
+      "ai_concept": "Tuple keys like (-score, name) express deterministic multi-column sorting clearly.",
+      "expected_output": "[('Kai', 72), ('Zoe', 72), ('Mia', 58)]"
+    },
+    {
+      "id": "py-014",
+      "title": "Order-Preserving Deduplication",
+      "summary": "Remove duplicate items while preserving their original order using a seen set.",
+      "code": "def unique_order(items: list[str]) -> list[str]:\n\tseen = set()\n\tout = []\n\tfor item in items:\n\t\tif item not in seen:\n\t\t\tseen.add(item)\n\t\t\tout.append(item)\n\treturn out\n\nprint(unique_order([\"c\", \"v\", \"c\", \"e\", \"v\"]))",
+      "walkthrough": [
+        "seen is a set providing O(1) membership checks.",
+        "Only unseen items get added to seen and appended to out.",
+        "Preserves exact first-appearance sequence."
+      ],
+      "ai_concept": "Using a set alongside a list turns O(n^2) duplicate checks into linear O(n) speed.",
+      "expected_output": "['c', 'v', 'e']"
+    },
+    {
+      "id": "py-015",
+      "title": "Bounded Stack (Undo History)",
+      "summary": "Implement a simple undo stack capped at a max size using list append and pop.",
+      "code": "history: list[int] = [10, 20, 30]\nhistory.append(40)\nif len(history) > 3:\n\thistory.pop(0)\nlast = history.pop()\nprint(f\"undid={last} remaining={history}\")",
+      "walkthrough": [
+        "append(40) pushes the newest state onto the stack.",
+        "pop(0) trims the oldest state if capacity exceeds 3.",
+        "pop() reverts and returns the most recent state."
+      ],
+      "ai_concept": "Bounding history buffers prevents unbounded memory growth in long-running apps.",
+      "expected_output": "undid=40 remaining=[20, 30]"
+    }
+  ]
+}

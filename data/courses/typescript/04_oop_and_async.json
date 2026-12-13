@@ -1,0 +1,32 @@
+{
+  "topic": "Classes, Interfaces & Async Typing",
+  "days": "Days 17-24",
+  "lessons": [
+    {
+      "id": "ts-007",
+      "title": "Implementing Storage Interfaces",
+      "summary": "Enforce architectural contracts across classes with implements.",
+      "code": "interface Counter {\n\treadonly value: number;\n\tincrement(step?: number): number;\n\tdecrement(step?: number): number;\n}\n\nclass BoundedCounter implements Counter {\n\tprivate _value = 0;\n\tget value(): number { return this._value; }\n\tincrement(step = 1): number {\n\t\tthis._value = Math.min(100, this._value + Math.max(0, step));\n\t\treturn this._value;\n\t}\n\tdecrement(step = 1): number {\n\t\tthis._value = Math.max(0, this._value - Math.max(0, step));\n\t\treturn this._value;\n\t}\n}",
+      "walkthrough": [
+        "Counter interface declares the exact public contract.",
+        "BoundedCounter implements it with private _value clamped 0..100.",
+        "Supports single and multi-step increments safely."
+      ],
+      "ai_concept": "Coding against interfaces lets you swap storage or state engines seamlessly.",
+      "expected_output": "BoundedCounter implements Counter"
+    },
+    {
+      "id": "ts-008",
+      "title": "Typed Async Fetch Helper",
+      "summary": "Return Promise<T> from async API clients with clean error handling.",
+      "code": "async function getJson<T>(url: string): Promise<T> {\n\tconst res = await fetch(url);\n\tif (!res.ok) {\n\t\tthrow new Error(`Request failed: ${res.status}`);\n\t}\n\treturn (await res.json()) as T;\n}",
+      "walkthrough": [
+        "Generic <T> types the returned Promise<T>.",
+        "Throws an explicit Error on non-2xx HTTP statuses.",
+        "Gives full autocomplete on fetched response properties."
+      ],
+      "ai_concept": "Typed API wrappers catch endpoint contract drift early.",
+      "expected_output": "Typed Promise<T>"
+    }
+  ]
+}

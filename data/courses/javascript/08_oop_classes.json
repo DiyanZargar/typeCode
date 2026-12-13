@@ -1,0 +1,19 @@
+{
+  "topic": "Classes, OOP & Private Fields",
+  "days": "Days 23-25",
+  "lessons": [
+    {
+      "id": "js-016",
+      "title": "ES6 Class with Private #value Field",
+      "summary": "Enforce strict encapsulation using private class fields (#) and bounded methods.",
+      "code": "class BoundedCounter {\n\t#value = 0;\n\tconstructor(start = 0) {\n\t\tthis.#value = Math.max(0, Math.min(100, start));\n\t}\n\tinc(step = 1) {\n\t\tthis.#value = Math.min(100, this.#value + Math.max(0, step));\n\t\treturn this.#value;\n\t}\n\tdec(step = 1) {\n\t\tthis.#value = Math.max(0, this.#value - Math.max(0, step));\n\t\treturn this.#value;\n\t}\n\tget value() { return this.#value; }\n}",
+      "walkthrough": [
+        "#value is truly private at runtime—external code cannot mutate it directly.",
+        "inc and dec clamp strictly inside 0..100.",
+        "Getter exposes read-only access via counter.value."
+      ],
+      "ai_concept": "Private #fields guarantee invariants cannot be bypassed from outside the class.",
+      "expected_output": "new BoundedCounter(10).dec(25) -> 0"
+    }
+  ]
+}

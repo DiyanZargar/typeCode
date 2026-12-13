@@ -1,0 +1,71 @@
+{
+  "topic": "Dataclasses, Generators & Modern Python",
+  "days": "Days 26-28",
+  "lessons": [
+    {
+      "id": "py-041",
+      "title": "Dataclasses for Clean Models",
+      "summary": "Eliminate boilerplate __init__ and __repr__ with @dataclass(frozen=True).",
+      "code": "from dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass SessionResult:\n\twpm: float\n\taccuracy: float\n\tpassed: bool\n\nr = SessionResult(wpm=64.5, accuracy=96.2, passed=True)\nprint(r)",
+      "walkthrough": [
+        "@dataclass generates __init__, __repr__, and __eq__ automatically.",
+        "frozen=True makes instances immutable like safe value objects.",
+        "Readable, concise, and fully type-checked."
+      ],
+      "ai_concept": "Immutable dataclasses prevent accidental state mutation across async/multi-step flows.",
+      "expected_output": "SessionResult(wpm=64.5, accuracy=96.2, passed=True)"
+    },
+    {
+      "id": "py-042",
+      "title": "Memory-Efficient Generators (yield)",
+      "summary": "Stream computed items lazily with yield instead of materializing huge lists.",
+      "code": "def chunked(items: list[int], size: int):\n\tfor i in range(0, len(items), max(1, size)):\n\t\tyield items[i : i + size]\n\nfor batch in chunked([1, 2, 3, 4, 5], 2):\n\tprint(batch)",
+      "walkthrough": [
+        "yield pauses execution and emits one slice at a time.",
+        "max(1, size) guards against infinite loop if size <= 0.",
+        "Uses minimal memory regardless of input size."
+      ],
+      "ai_concept": "Generators let you process large streams cleanly in small batches.",
+      "expected_output": "[1, 2], [3, 4], [5]"
+    },
+    {
+      "id": "py-043",
+      "title": "Timing Decorator Pattern",
+      "summary": "Wrap functions cleanly with @wraps to measure execution time without modifying logic.",
+      "code": "import time\nfrom functools import wraps\n\ndef timed(fn):\n\t@wraps(fn)\n\tdef wrapper(*args, **kwargs):\n\t\tstart = time.perf_counter()\n\t\tout = fn(*args, **kwargs)\n\t\tms = (time.perf_counter() - start) * 1000\n\t\tprint(f\"{fn.__name__}: {ms:.2f}ms\")\n\t\treturn out\n\treturn wrapper",
+      "walkthrough": [
+        "@wraps(fn) preserves the original function name and docstring.",
+        "time.perf_counter() gives high-resolution timing.",
+        "Adds observability cleanly without cluttering business logic."
+      ],
+      "ai_concept": "Decorators separate cross-cutting concerns (logging, timing, auth) from core logic.",
+      "expected_output": "Logs function latency in ms"
+    },
+    {
+      "id": "py-044",
+      "title": "Context Managers (@contextmanager)",
+      "summary": "Build custom 'with' blocks to guarantee setup and teardown symmetry.",
+      "code": "from contextlib import contextmanager\n\n@contextmanager\ndef managed_session(name: str):\n\tprint(f\"open {name}\")\n\ttry:\n\t\tyield name\n\tfinally:\n\t\tprint(f\"close {name}\")\n\nwith managed_session(\"db\") as s:\n\tprint(f\"using {s}\")",
+      "walkthrough": [
+        "Code before yield runs on entering the 'with' block.",
+        "try/finally guarantees cleanup runs even if the inner block raises.",
+        "Cleaner and shorter than writing __enter__ and __exit__ classes."
+      ],
+      "ai_concept": "Context managers eliminate forgotten close/unlock bugs.",
+      "expected_output": "open db -> using db -> close db"
+    },
+    {
+      "id": "py-045",
+      "title": "Enum Constants Over Magic Strings",
+      "summary": "Replace error-prone raw strings with explicit Enum values.",
+      "code": "from enum import StrEnum\n\nclass Mode(StrEnum):\n\tTIME = \"time\"\n\tWORDS = \"words\"\n\tCODE = \"code\"\n\ndef describe(mode: Mode) -> str:\n\treturn f\"running:{mode.value}\"\n\nprint(describe(Mode.CODE))",
+      "walkthrough": [
+        "StrEnum behaves as both an Enum and a string.",
+        "Prevents typos like 'coed' vs 'code' at edit time.",
+        "Makes valid options self-documenting."
+      ],
+      "ai_concept": "Enums restrict valid states so invalid variants are impossible to construct.",
+      "expected_output": "running:code"
+    }
+  ]
+}

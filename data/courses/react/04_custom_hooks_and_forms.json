@@ -1,0 +1,32 @@
+{
+  "topic": "Custom Hooks & Performance",
+  "days": "Days 19-24",
+  "lessons": [
+    {
+      "id": "rx-007",
+      "title": "Custom useLocalStorage Hook",
+      "summary": "Extract reusable persistence logic into a clean custom hook.",
+      "code": "import { useEffect, useState } from \"react\";\n\nexport function useLocalStorage(key, initialValue) {\n\tconst [val, setVal] = useState(() => {\n\t\tconst saved = localStorage.getItem(key);\n\t\treturn saved ? JSON.parse(saved) : initialValue;\n\t});\n\tuseEffect(() => {\n\t\tlocalStorage.setItem(key, JSON.stringify(val));\n\t}, [key, val]);\n\treturn [val, setVal];\n}",
+      "walkthrough": [
+        "Lazy initializer function reads localStorage only once on mount.",
+        "Effect syncs changes back to localStorage whenever key or val updates.",
+        "Mirrors useState's familiar [val, setVal] return tuple."
+      ],
+      "ai_concept": "Custom hooks share stateful behavior cleanly without component wrapper hell.",
+      "expected_output": "Persistent [val, setVal] hook"
+    },
+    {
+      "id": "rx-008",
+      "title": "useDebounce Hook for Inputs",
+      "summary": "Delay reactive search queries until typing pauses cleanly.",
+      "code": "import { useEffect, useState } from \"react\";\n\nexport function useDebounce(value, delayMs = 250) {\n\tconst [debounced, setDebounced] = useState(value);\n\tuseEffect(() => {\n\t\tconst id = setTimeout(() => setDebounced(value), delayMs);\n\t\treturn () => clearTimeout(id);\n\t}, [value, delayMs]);\n\treturn debounced;\n}",
+      "walkthrough": [
+        "Schedules a timeout whenever value changes.",
+        "Clears the previous timeout on every new keystroke.",
+        "Updates debounced only after delayMs of quiet."
+      ],
+      "ai_concept": "Keeping debouncing in a tiny hook decouples timing logic from UI markup.",
+      "expected_output": "Smooth debounced input value"
+    }
+  ]
+}

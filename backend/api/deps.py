@@ -12,8 +12,10 @@ from fastapi import Request
 from backend.core.database import DatabaseManager
 from backend.core.theme_registry import ThemeRegistry
 from backend.engines.adaptive_engine import AdaptiveEngine
+from backend.engines.course_engine import CourseRegistry
 from backend.engines.generators import LessonGenerator, WordPracticeGenerator
 from backend.engines.retention_manager import RetentionManager
+from backend.repositories.course_repo import CourseRepository
 from backend.repositories.lesson_repo import LessonRepository
 from backend.repositories.session_repo import SessionRepository
 from backend.repositories.telemetry_repo import TelemetryRepository
@@ -38,9 +40,11 @@ class AppContainer:
     session_repo: SessionRepository
     telemetry_repo: TelemetryRepository
     lesson_repo: LessonRepository
+    course_repo: CourseRepository
     adaptive_engine: AdaptiveEngine
     word_generator: WordPracticeGenerator
     lesson_generator: LessonGenerator
+    course_registry: CourseRegistry
     retention_manager: RetentionManager
 
     @classmethod
@@ -59,6 +63,7 @@ class AppContainer:
         session_repo = SessionRepository(db)
         telemetry_repo = TelemetryRepository(db)
         lesson_repo = LessonRepository(db)
+        course_repo = CourseRepository(db)
 
         adaptive_engine = AdaptiveEngine(telemetry_repo, settings.adaptive)
         word_generator = WordPracticeGenerator(
@@ -72,6 +77,11 @@ class AppContainer:
             words_data=words_data,
             practice_cfg=settings.practice,
             word_generator=word_generator,
+        )
+        course_registry = CourseRegistry(
+            courses_dir=settings.data_dir / "courses",
+            words_data=words_data,
+            practice_cfg=settings.practice,
         )
         retention_manager = RetentionManager(
             db=db,
@@ -99,9 +109,11 @@ class AppContainer:
             session_repo=session_repo,
             telemetry_repo=telemetry_repo,
             lesson_repo=lesson_repo,
+            course_repo=course_repo,
             adaptive_engine=adaptive_engine,
             word_generator=word_generator,
             lesson_generator=lesson_generator,
+            course_registry=course_registry,
             retention_manager=retention_manager,
         )
 

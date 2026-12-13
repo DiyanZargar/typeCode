@@ -42,7 +42,18 @@ def submit_session(payload: SessionSubmit, c: AppContainer = Depends(get_contain
     )
 
     lesson_progress = None
-    if payload.lesson_id:
+    if payload.mode == "learn_code" and payload.course_language and payload.lesson_id:
+        course_lesson = c.course_registry.get_lesson(payload.course_language, payload.lesson_id)
+        if course_lesson:
+            lesson_progress = c.course_repo.record_attempt(
+                user_id=payload.user_id,
+                language_id=payload.course_language,
+                lesson_id=payload.lesson_id,
+                wpm=payload.wpm,
+                accuracy=payload.accuracy,
+                min_accuracy=float(course_lesson.get("min_accuracy", 90.0)),
+            )
+    elif payload.lesson_id:
         lesson = c.lesson_generator.get_lesson(payload.lesson_id)
         if lesson:
             lesson_progress = c.lesson_repo.record_lesson_attempt(

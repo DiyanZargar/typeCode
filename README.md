@@ -2,15 +2,20 @@
 
 **TypeCode** is a minimal, ultra-lightweight, local-first adaptive touch-typing studio built with **Python**, **FastAPI**, **SQLite**, and a **modular vanilla ES6 frontend**.
 
-It combines a distraction-free Monkeytype-style **Playground**, a **600-lesson sequential 10-finger curriculum**, **interactive Progress & Weakness Graphs**, and a deterministic (zero-AI) self-learning engine that detects recurring substitution patterns, key hesitations, and word-level pauses—automatically tailoring your next round.
+It combines a distraction-free Monkeytype-style **Playground** (including untimed `code` snippet mode), a **600-lesson sequential 10-finger curriculum**, a **Learn Code** split-screen multi-language programming curriculum, **interactive Progress & Weakness Graphs**, and a deterministic (zero-AI) self-learning engine that detects recurring substitution patterns, key hesitations, and word-level pauses—automatically tailoring your next round.
 
 ---
 
 ## Key Features
 
 - **Minimal, Sidebar-Free UI**
-  - Lands on a clean **Home** dashboard with **Playground** first and **Lessons** (`Start` / `Continue`) second, plus **Graphs**, Time Spent rings, Speed bar charts, and Accuracy/Coverage stats.
-  - Contextual `← Back` navigation remembers where you came from (e.g., opening Settings from Playground returns to Playground; Back from a Lesson returns to Home) and preserves your route across reloads via URL hash routing (`#home`, `#playground`, `#lessons/lesson-001`, `#graphs`, `#settings`).
+  - Lands on a clean **Home** dashboard with **Playground**, **Lessons** (`Start` / `Continue`), and **Learn Code** cards, plus **Graphs**, Time Spent rings, Speed bar charts, and Accuracy/Coverage stats.
+  - Contextual `← Back` navigation remembers where you came from (e.g., opening Settings from Playground returns to Playground; Back from a Lesson returns to Home) and preserves your route across reloads via URL hash routing (`#home`, `#playground`, `#lessons/lesson-001`, `#learn-code`, `#graphs`, `#settings`).
+- **Playground Code Mode (`time`, `words`, `quote`, `zen`, `code`, `custom`)**
+  - Selecting `code` displays a language selector (`Python`, `JavaScript`, `TypeScript`, `React`, `Java`) and runs **untimed** code snippets while saving WPM, accuracy, and history records.
+- **Learn Code Split-Screen Curriculum (`#learn-code`)**
+  - Dedicated concept-first coding studio covering **Python**, **JavaScript**, **TypeScript**, **React**, and **Java** with modular per-language knowledge bases under `data/courses/<lang>/`.
+  - Features sequentially locked topics (`Topics` list), untimed code typing on the left, and live **How this code works**, **Line-by-line walkthrough**, **AI-Forward Concept**, and **Expected output** panels on the right, progressing from primitives and bounded counters (`0–100`) to data structures, file I/O, OOP, and mini-projects.
 - **Silent Self-Learning Engine (Zero AI)**
   - **Pattern Filtering:** Ignores isolated one-off typos (`1×`) so occasional slips never hijack your practice.
   - **Substitutions, Key Hesitations & Word Pauses:** Tracks recurring character substitutions (e.g., typing `v` instead of `c`, `w` instead of `e`), unusual key hesitation pauses (`> 2.1×` your personal median keystroke latency), and word-level pauses (`word_stats`).
@@ -40,6 +45,7 @@ typecode/
 │   ├── defaults.json              # App, retention, adaptive & practice config
 │   └── settings.py                # Typed settings loader with env overrides
 ├── data/
+│   ├── courses/                   # Modular per-language Learn Code KBs (python, javascript, typescript, react, java)
 │   ├── curriculum_blueprint.json  # Sequential 600-lesson 2->10 finger progression
 │   ├── keyboard_layout.json       # Full ANSI QWERTY geometry & finger assignments
 │   ├── quotes.json                # Curated passages for Quote mode
@@ -53,9 +59,9 @@ typecode/
 ├── backend/
 │   ├── core/                      # BaseRepository, BaseAnalyzer, BaseGenerator, DatabaseManager, ThemeRegistry
 │   ├── models/                    # Pydantic request/response schemas
-│   ├── repositories/              # User, Session, Telemetry (key/confusion/bigram/word), Lesson repos
-│   ├── engines/                   # AdaptiveEngine, WordPracticeGenerator, LessonGenerator, RetentionManager
-│   ├── api/                       # FastAPI routers (users, practice, sessions, lessons, themes, maintenance)
+│   ├── repositories/              # User, Session, Telemetry (key/confusion/bigram/word), Lesson, Course repos
+│   ├── engines/                   # AdaptiveEngine, WordPracticeGenerator, LessonGenerator, CourseRegistry, RetentionManager
+│   ├── api/                       # FastAPI routers (users, practice, sessions, lessons, courses, themes, maintenance)
 │   └── main.py                    # FastAPI app factory + no-store static cache middleware
 ├── frontend/
 │   ├── css/                       # Modular tokens, base layout, components, keyboard & view styles

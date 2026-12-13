@@ -1,0 +1,71 @@
+{
+  "topic": "Object-Oriented Programming (OOP)",
+  "days": "Days 23-25",
+  "lessons": [
+    {
+      "id": "py-036",
+      "title": "Bounded Counter Class (0-100)",
+      "summary": "Encapsulate state and invariant enforcement inside a clean Python class.",
+      "code": "class BoundedCounter:\n\tdef __init__(self, initial: int = 0, low: int = 0, high: int = 100):\n\t\tself.low = low\n\t\tself.high = high\n\t\tself.value = max(low, min(high, initial))\n\n\tdef increment(self, step: int = 1) -> int:\n\t\tself.value = min(self.high, self.value + max(0, step))\n\t\treturn self.value\n\n\tdef decrement(self, step: int = 1) -> int:\n\t\tself.value = max(self.low, self.value - max(0, step))\n\t\treturn self.value",
+      "walkthrough": [
+        "__init__ clamps the starting value immediately inside low..high.",
+        "increment() accepts single or multi-step deltas and caps at 100.",
+        "decrement() never drops below 0 even if step is huge."
+      ],
+      "ai_concept": "Encapsulating state + invariants inside one class guarantees consistency everywhere.",
+      "expected_output": "c = BoundedCounter(5); c.decrement(20) -> 0"
+    },
+    {
+      "id": "py-037",
+      "title": "Inheritance & Method Overriding",
+      "summary": "Share common behavior in a base class and specialize subclasses cleanly.",
+      "code": "class Notifier:\n\tdef send(self, msg: str) -> str:\n\t\treturn f\"[LOG] {msg}\"\n\nclass AlertNotifier(Notifier):\n\tdef send(self, msg: str) -> str:\n\t\treturn f\"[ALERT] {msg.upper()}\"\n\nprint(AlertNotifier().send(\"disk full\"))",
+      "walkthrough": [
+        "AlertNotifier inherits from Notifier.",
+        "Overrides send() while preserving the exact same method signature.",
+        "Callers can treat any Notifier subclass uniformly."
+      ],
+      "ai_concept": "Polymorphic base interfaces let you swap implementations without changing callers.",
+      "expected_output": "[ALERT] DISK FULL"
+    },
+    {
+      "id": "py-038",
+      "title": "Abstract Base Classes (ABC)",
+      "summary": "Enforce required methods across subclasses using Python's abc.ABC.",
+      "code": "from abc import ABC, abstractmethod\n\nclass BaseStorage(ABC):\n\t@abstractmethod\n\tdef save(self, key: str, value: str) -> None:\n\t\tpass\n\nclass MemoryStorage(BaseStorage):\n\tdef __init__(self) -> None:\n\t\tself.data: dict[str, str] = {}\n\n\tdef save(self, key: str, value: str) -> None:\n\t\tself.data[key] = value",
+      "walkthrough": [
+        "BaseStorage cannot be instantiated directly because save() is abstract.",
+        "Any subclass forgetting to implement save() raises TypeError immediately.",
+        "MemoryStorage fulfills the contract cleanly."
+      ],
+      "ai_concept": "Abstract base classes act as enforceable architecture blueprints across large teams.",
+      "expected_output": "MemoryStorage().save('a', '1')"
+    },
+    {
+      "id": "py-039",
+      "title": "Composition Over Deep Inheritance",
+      "summary": "Combine focused helper objects rather than building tangled class hierarchies.",
+      "code": "class TaxCalculator:\n\tdef compute(self, amount: float) -> float:\n\t\treturn round(amount * 0.1, 2)\n\nclass Order:\n\tdef __init__(self, amount: float, tax: TaxCalculator) -> None:\n\t\tself.amount = amount\n\t\tself.tax = tax\n\n\tdef total(self) -> float:\n\t\treturn round(self.amount + self.tax.compute(self.amount), 2)",
+      "walkthrough": [
+        "Order holds a TaxCalculator instance instead of inheriting from it.",
+        "Tax rules can be swapped or mocked cleanly in unit tests.",
+        "Keeps each class small and single-purpose."
+      ],
+      "ai_concept": "Dependency injection + composition makes code effortless to test and refactor.",
+      "expected_output": "Order(50.0, TaxCalculator()).total() -> 55.0"
+    },
+    {
+      "id": "py-040",
+      "title": "Properties & Encapsulated Validation",
+      "summary": "Use @property setters to validate attribute assignments transparently.",
+      "code": "class SpeedProfile:\n\tdef __init__(self, target_wpm: int) -> None:\n\t\tself._target_wpm = 40\n\t\tself.target_wpm = target_wpm\n\n\t@property\n\tdef target_wpm(self) -> int:\n\t\treturn self._target_wpm\n\n\t@target_wpm.setter\n\tdef target_wpm(self, val: int) -> None:\n\t\tself._target_wpm = max(15, min(220, val))",
+      "walkthrough": [
+        "@property exposes _target_wpm cleanly as profile.target_wpm.",
+        "The setter clamps every assignment between 15 and 220.",
+        "Callers get clean attribute syntax with guaranteed safety."
+      ],
+      "ai_concept": "Properties add validation without breaking existing attribute access syntax.",
+      "expected_output": "SpeedProfile(300).target_wpm -> 220"
+    }
+  ]
+}

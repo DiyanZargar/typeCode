@@ -1,0 +1,32 @@
+{
+  "topic": "useEffect, Fetching & Cleanup",
+  "days": "Days 13-18",
+  "lessons": [
+    {
+      "id": "rx-005",
+      "title": "Timer Effect with Cleanup",
+      "summary": "Always return a cleanup function from useEffect to prevent memory leaks.",
+      "code": "import { useEffect, useState } from \"react\";\n\nexport function ElapsedTimer({ running }) {\n\tconst [sec, setSec] = useState(0);\n\tuseEffect(() => {\n\t\tif (!running) return;\n\t\tconst id = setInterval(() => setSec((s) => s + 1), 1000);\n\t\treturn () => clearInterval(id);\n\t}, [running]);\n\treturn <span>{sec}s</span>;\n}",
+      "walkthrough": [
+        "Starts interval only when running is true.",
+        "Cleanup function clears interval on pause or component unmount.",
+        "[running] dependency array restarts effect only when running changes."
+      ],
+      "ai_concept": "Missing useEffect cleanups are a leading cause of duplicate timers and memory leaks.",
+      "expected_output": "Leak-free interval timer"
+    },
+    {
+      "id": "rx-006",
+      "title": "Abortable Fetch in useEffect",
+      "summary": "Use AbortController to cancel stale network requests when props change rapidly.",
+      "code": "import { useEffect, useState } from \"react\";\n\nexport function UserCard({ userId }) {\n\tconst [user, setUser] = useState(null);\n\tuseEffect(() => {\n\t\tconst ctrl = new AbortController();\n\t\tfetch(`/api/users/${userId}`, { signal: ctrl.signal })\n\t\t\t.then((r) => r.json())\n\t\t\t.then(setUser)\n\t\t\t.catch(() => {});\n\t\treturn () => ctrl.abort();\n\t}, [userId]);\n\treturn user ? <h3>{user.name}</h3> : <p>Loading...</p>;\n}",
+      "walkthrough": [
+        "Creates a fresh AbortController per effect run.",
+        "Passes ctrl.signal to fetch so in-flight requests cancel on unmount or ID change.",
+        "Prevents out-of-order responses from overwriting newer state."
+      ],
+      "ai_concept": "AbortController prevents race conditions in async React effects.",
+      "expected_output": "Race-condition-free async fetch"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "topic": "Dictionaries, Sets & Frequency Maps",
+  "days": "Days 11-13",
+  "lessons": [
+    {
+      "id": "py-016",
+      "title": "Safe Dictionary Lookups (.get)",
+      "summary": "Read dictionary values safely with defaults so missing keys never crash with KeyError.",
+      "code": "config = {\"theme\": \"vira-forest\", \"port\": 8080}\nhost = config.get(\"host\", \"127.0.0.1\")\nport = config.get(\"port\", 8000)\nprint(f\"http://{host}:{port}\")",
+      "walkthrough": [
+        "config.get('host', '127.0.0.1') returns the fallback because 'host' is absent.",
+        "config.get('port', 8000) returns the stored 8080.",
+        "Avoids KeyError crashes when optional config keys are omitted."
+      ],
+      "ai_concept": "Defensive .get() lookups make JSON/API parsing resilient against missing fields.",
+      "expected_output": "http://127.0.0.1:8080"
+    },
+    {
+      "id": "py-017",
+      "title": "Frequency Counter Pattern",
+      "summary": "Count occurrences of keys or typos using a dictionary accumulator.",
+      "code": "slips = [\"c->v\", \"e->w\", \"c->v\", \"c->v\", \"e->w\"]\ncounts: dict[str, int] = {}\nfor s in slips:\n\tcounts[s] = counts.get(s, 0) + 1\nprint(counts)",
+      "walkthrough": [
+        "Starts each unseen key at 0 via counts.get(s, 0).",
+        "Increments count by 1 on every occurrence.",
+        "Produces a compact summary table of recurring mistakes."
+      ],
+      "ai_concept": "Frequency maps are the foundation of analytics, caching, and pattern detection without AI.",
+      "expected_output": "{'c->v': 3, 'e->w': 2}"
+    },
+    {
+      "id": "py-018",
+      "title": "Grouping Items by Category",
+      "summary": "Group flat records into bucketed lists keyed by category.",
+      "code": "items = [(\"py\", \"lists\"), (\"js\", \"dom\"), (\"py\", \"oop\")]\ngrouped: dict[str, list[str]] = {}\nfor lang, topic in items:\n\tgrouped.setdefault(lang, []).append(topic)\nprint(grouped)",
+      "walkthrough": [
+        "setdefault(lang, []) creates an empty list only the first time lang appears.",
+        ".append(topic) adds each topic to its language bucket.",
+        "Transforms flat rows into structured lookups."
+      ],
+      "ai_concept": "Indexing flat data into grouped dicts avoids repeated nested filtering loops.",
+      "expected_output": "{'py': ['lists', 'oop'], 'js': ['dom']}"
+    },
+    {
+      "id": "py-019",
+      "title": "Set Operations (Diff & Intersection)",
+      "summary": "Compare two sets of permissions or keys instantly using union, intersection, and difference.",
+      "code": "required = {\"f\", \"j\", \"d\", \"k\"}\npracticed = {\"f\", \"j\", \"a\"}\nmissing = required - practiced\nshared = required & practiced\nprint(f\"missing={sorted(missing)} shared={sorted(shared)}\")",
+      "walkthrough": [
+        "required - practiced finds keys you have not practiced yet.",
+        "required & practiced finds keys common to both sets.",
+        "sorted() produces deterministic output from unordered sets."
+      ],
+      "ai_concept": "Set math expresses permission diffs and validation rules in one readable line.",
+      "expected_output": "missing=['d', 'k'] shared=['f', 'j']"
+    },
+    {
+      "id": "py-020",
+      "title": "Dict Comprehension & Inversion",
+      "summary": "Build or filter dictionaries dynamically with dict comprehensions.",
+      "code": "key_acc = {\"a\": 98.0, \"c\": 81.5, \"w\": 86.0, \"f\": 99.0}\nweak_only = {k: v for k, v in key_acc.items() if v < 90.0}\nprint(weak_only)",
+      "walkthrough": [
+        ".items() yields (key, value) pairs.",
+        "Only pairs where accuracy < 90.0 are kept.",
+        "Creates a clean filtered mapping without mutating key_acc."
+      ],
+      "ai_concept": "Pure transformations make state changes predictable and easy to unit test.",
+      "expected_output": "{'c': 81.5, 'w': 86.0}"
+    }
+  ]
+}

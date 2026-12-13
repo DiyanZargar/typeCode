@@ -1,0 +1,32 @@
+{
+  "topic": "Primitives, Methods & Bounded Counters",
+  "days": "Days 1-5",
+  "lessons": [
+    {
+      "id": "java-001",
+      "title": "Bounded Counter Class (0 to 100)",
+      "summary": "Encapsulate an integer field clamped strictly between 0 and 100 using private state.",
+      "code": "public class BoundedCounter {\n\tprivate int value = 0;\n\n\tpublic int increment(int step) {\n\t\tvalue = Math.min(100, value + Math.max(0, step));\n\t\treturn value;\n\t}\n\n\tpublic int decrement(int step) {\n\t\tvalue = Math.max(0, value - Math.max(0, step));\n\t\treturn value;\n\t}\n}",
+      "walkthrough": [
+        "private int value protects the field from external negative writes.",
+        "Math.min(100, ...) caps multi-step increments at 100.",
+        "Math.max(0, ...) guarantees decrement never drops below 0."
+      ],
+      "ai_concept": "Private fields with guarded mutators enforce invariants across every caller.",
+      "expected_output": "Clamped 0..100 Java counter"
+    },
+    {
+      "id": "java-002",
+      "title": "Loops & Running Average",
+      "summary": "Iterate cleanly with enhanced for-each loops and guard against division by zero.",
+      "code": "public class StatsHelper {\n\tpublic static double average(int[] values) {\n\t\tif (values == null || values.length == 0) return 0.0;\n\t\tlong sum = 0;\n\t\tfor (int v : values) sum += v;\n\t\treturn (double) sum / values.length;\n\t}\n}",
+      "walkthrough": [
+        "Checks null and empty array before dividing.",
+        "Uses long sum to avoid integer overflow on large arrays.",
+        "Casts sum to double for floating-point division."
+      ],
+      "ai_concept": "Using long for intermediate sums avoids silent 32-bit int overflow bugs.",
+      "expected_output": "average([40, 60]) -> 50.0"
+    }
+  ]
+}

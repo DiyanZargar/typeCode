@@ -8,6 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
+from backend.api.courses import router as courses_router
 from backend.api.deps import AppContainer
 from backend.api.lessons import router as lessons_router
 from backend.api.practice import router as practice_router
@@ -45,6 +46,7 @@ def create_app(
         practice_router,
         sessions_router,
         lessons_router,
+        courses_router,
         themes_router,
         maintenance_router,
     ):

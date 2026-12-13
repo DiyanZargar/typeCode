@@ -27,16 +27,16 @@ export async function renderDashboardView(container, ctx) {
       </div>
     </div>
 
-    <!-- Primary Entry: Playground (1st) & Lessons (2nd) -->
+    <!-- Primary Entry: Playground, Lessons & Learn Code -->
     <div class="mode-launcher-grid">
       <section class="launcher-card" aria-label="Playground">
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
-            <h2 style="font-size:1.25rem; font-weight:700;">Playground</h2>
+            <h2 style="font-size:1.2rem; font-weight:700;">Playground</h2>
             <span class="pill">Auto-Adaptive</span>
           </div>
-          <p style="color:var(--text-muted); font-size:0.9rem;">
-            Clean distraction-free typing area. Every round silently learns your recurring slips and key hesitation pauses to shape the next test.
+          <p style="color:var(--text-muted); font-size:0.88rem;">
+            Distraction-free typing area with time, words, quotes, and code modes that silently adapt to your typing patterns.
           </p>
         </div>
         <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
@@ -47,11 +47,11 @@ export async function renderDashboardView(container, ctx) {
       <section class="launcher-card" aria-label="Lessons">
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
-            <h2 style="font-size:1.25rem; font-weight:700;">Lessons</h2>
+            <h2 style="font-size:1.2rem; font-weight:700;">Lessons</h2>
             <span class="pill pill-accent">${lesson_summary.completed} / ${lesson_summary.total}</span>
           </div>
-          <p style="color:var(--text-muted); font-size:0.9rem;">
-            10-finger guided curriculum from 2 index fingers (F &amp; J) through Tab, Backspace, numbers, pipelines, and full fluency.
+          <p style="color:var(--text-muted); font-size:0.88rem;">
+            Sequential 10-finger curriculum from index anchors (F &amp; J) through Tab, numbers, symbols, and full fluency.
           </p>
         </div>
         <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
@@ -60,6 +60,21 @@ export async function renderDashboardView(container, ctx) {
               ${lesson_summary.completed > 0 ? 'Continue' : 'Start'}
             </button>
           ` : ''}
+        </div>
+      </section>
+
+      <section class="launcher-card" aria-label="Learn Code">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
+            <h2 style="font-size:1.2rem; font-weight:700;">Learn Code</h2>
+            <span class="pill">5 Languages</span>
+          </div>
+          <p style="color:var(--text-muted); font-size:0.88rem;">
+            Concept-first Python, JavaScript, TypeScript, React, and Java tracks with live walkthroughs and projects.
+          </p>
+        </div>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" id="home-open-learn-code">Explore Courses</button>
         </div>
       </section>
     </div>
@@ -139,6 +154,9 @@ export async function renderDashboardView(container, ctx) {
 
   container.querySelector('#home-open-playground').addEventListener('click', () => {
     ctx.navigate('practice');
+  });
+  container.querySelector('#home-open-learn-code').addEventListener('click', () => {
+    ctx.navigate('learnCode');
   });
   container.querySelector('#home-open-graphs').addEventListener('click', () => {
     ctx.navigate('graphs');

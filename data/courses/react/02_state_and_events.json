@@ -1,0 +1,32 @@
+{
+  "topic": "useState & Bounded State Updates",
+  "days": "Days 6-12",
+  "lessons": [
+    {
+      "id": "rx-003",
+      "title": "Bounded Counter Component (0-100)",
+      "summary": "Use functional state updates setCount(prev => ...) clamped strictly between 0 and 100.",
+      "code": "import { useState } from \"react\";\n\nexport function BoundedCounter() {\n\tconst [count, setCount] = useState(0);\n\tconst step = (delta) => {\n\t\tsetCount((prev) => Math.max(0, Math.min(100, prev + delta)));\n\t};\n\treturn (\n\t\t<div>\n\t\t\t<button onClick={() => step(-1)}>-1</button>\n\t\t\t<span>{count}</span>\n\t\t\t<button onClick={() => step(1)}>+1</button>\n\t\t\t<button onClick={() => step(10)}>+10</button>\n\t\t</div>\n\t);\n}",
+      "walkthrough": [
+        "Functional updater (prev => ...) avoids stale closure bugs on rapid clicks.",
+        "Clamps every update strictly between 0 and 100.",
+        "One shared step() helper powers -1, +1, and +10 buttons."
+      ],
+      "ai_concept": "Always use prev => ... when the next React state depends on the previous value.",
+      "expected_output": "Interactive 0..100 counter"
+    },
+    {
+      "id": "rx-004",
+      "title": "Immutable Array State Updates",
+      "summary": "Add, toggle, and remove items from React state arrays without mutating in place.",
+      "code": "function toggleTask(tasks, targetId) {\n\treturn tasks.map((t) =>\n\t\tt.id === targetId ? { ...t, done: !t.done } : t\n\t);\n}\n\nfunction removeTask(tasks, targetId) {\n\treturn tasks.filter((t) => t.id !== targetId);\n}",
+      "walkthrough": [
+        "map() creates a new array with only the target task object cloned.",
+        "filter() returns a new array excluding the deleted item.",
+        "React detects reference change immediately and re-renders cleanly."
+      ],
+      "ai_concept": "Never call .push() or .splice() directly on React state arrays.",
+      "expected_output": "Clean immutable CRUD helpers"
+    }
+  ]
+}

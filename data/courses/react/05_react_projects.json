@@ -1,0 +1,34 @@
+{
+  "topic": "React Mini-Projects",
+  "days": "Days 25-30",
+  "lessons": [
+    {
+      "id": "rx-009",
+      "title": "Project: Controlled Form with Validation",
+      "summary": "Manage controlled inputs, inline validation errors, and clean submit handling.",
+      "is_project": true,
+      "code": "import { useState } from \"react\";\n\nexport function ProfileForm({ onSave }) {\n\tconst [name, setName] = useState(\"\");\n\tconst [error, setError] = useState(\"\");\n\tconst submit = (e) => {\n\t\te.preventDefault();\n\t\tconst clean = name.trim();\n\t\tif (clean.length < 2) return setError(\"Enter at least 2 chars\");\n\t\tsetError(\"\");\n\t\tonSave(clean);\n\t};\n\treturn (\n\t\t<form onSubmit={submit}>\n\t\t\t<input value={name} onChange={(e) => setName(e.target.value)} />\n\t\t\t{error && <span>{error}</span>}\n\t\t\t<button type=\"submit\">Save</button>\n\t\t</form>\n\t);\n}",
+      "walkthrough": [
+        "e.preventDefault() stops full browser page reload.",
+        "Trims input and validates length before calling onSave.",
+        "Renders inline error feedback cleanly when invalid."
+      ],
+      "ai_concept": "Always validate and sanitize form values inside submit handlers before lifting state.",
+      "expected_output": "Validated controlled React form"
+    },
+    {
+      "id": "rx-010",
+      "title": "Project: useReducer Bounded Counter",
+      "summary": "Model complex state transitions (+1, -1, +N, reset) cleanly with useReducer.",
+      "is_project": true,
+      "code": "import { useReducer } from \"react\";\n\nfunction counterReducer(state, action) {\n\tswitch (action.type) {\n\t\tcase \"INC\": return Math.min(100, state + (action.step ?? 1));\n\t\tcase \"DEC\": return Math.max(0, state - (action.step ?? 1));\n\t\tcase \"RESET\": return 0;\n\t\tdefault: return state;\n\t}\n}\n\nexport function StepWidget() {\n\tconst [val, dispatch] = useReducer(counterReducer, 0);\n\treturn <button onClick={() => dispatch({ type: \"INC\", step: 5 })}>{val}</button>;\n}",
+      "walkthrough": [
+        "counterReducer is a pure function easy to unit test outside React.",
+        "Enforces 0..100 bounds across single and multi-step actions.",
+        "dispatch sends declarative action objects from UI events."
+      ],
+      "ai_concept": "useReducer separates state-transition rules from JSX rendering.",
+      "expected_output": "Declarative 0..100 reducer widget"
+    }
+  ]
+}

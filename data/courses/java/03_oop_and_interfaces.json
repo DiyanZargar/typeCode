@@ -1,0 +1,32 @@
+{
+  "topic": "OOP, Interfaces & Records",
+  "days": "Days 13-19",
+  "lessons": [
+    {
+      "id": "java-005",
+      "title": "Java Records for Immutable Models",
+      "summary": "Define concise immutable data carriers with Java 16+ record syntax.",
+      "code": "public record SessionRecord(double wpm, double accuracy, boolean passed) {\n\tpublic SessionRecord {\n\t\tif (accuracy < 0 || accuracy > 100) {\n\t\t\tthrow new IllegalArgumentException(\"Invalid accuracy\");\n\t\t}\n\t}\n}",
+      "walkthrough": [
+        "record generates constructor, getters, equals, hashCode, and toString.",
+        "Compact constructor validates accuracy before storing.",
+        "Immutable by design—safe to pass across threads."
+      ],
+      "ai_concept": "Records with compact constructors enforce domain invariants cleanly.",
+      "expected_output": "Immutable validated SessionRecord"
+    },
+    {
+      "id": "java-006",
+      "title": "Interfaces & Polymorphic Dispatch",
+      "summary": "Define clean behavior contracts with interfaces for swappable implementations.",
+      "code": "public interface Storage {\n\tvoid save(String key, String value);\n\tString load(String key);\n}\n\npublic class InMemoryStorage implements Storage {\n\tprivate final java.util.Map<String, String> map = new java.util.HashMap<>();\n\tpublic void save(String key, String value) { map.put(key, value); }\n\tpublic String load(String key) { return map.getOrDefault(key, \"\"); }\n}",
+      "walkthrough": [
+        "Storage interface decouples callers from where data lives.",
+        "InMemoryStorage can be swapped for SQLite/File storage later.",
+        "getOrDefault avoids returning null strings."
+      ],
+      "ai_concept": "Interface-driven design lets you test logic in memory without touching disk.",
+      "expected_output": "Swappable Storage contract"
+    }
+  ]
+}

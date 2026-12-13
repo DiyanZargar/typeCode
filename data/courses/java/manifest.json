@@ -1,0 +1,8 @@
+{
+  "id": "java",
+  "name": "Java",
+  "order": 5,
+  "badge": "JV",
+  "estimated_days": 30,
+  "tagline": "Strong typing, bounded classes, ArrayList/HashMap, interfaces, streams, files, and projects."
+}

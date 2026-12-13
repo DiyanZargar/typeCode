@@ -1,0 +1,32 @@
+{
+  "topic": "Objects, Maps & Sets",
+  "days": "Days 11-13",
+  "lessons": [
+    {
+      "id": "js-009",
+      "title": "Destructuring & Spread Updates",
+      "summary": "Extract fields cleanly and produce updated shallow copies with object spread.",
+      "code": "const profile = { name: \"Diyan\", wpm: 58, theme: \"vira-forest\" };\nconst { name, ...rest } = profile;\nconst updated = { ...rest, name, wpm: 64 };\nconsole.log(updated);",
+      "walkthrough": [
+        "Destructuring pulls name out while ...rest captures remaining properties.",
+        "Object spread creates a fresh object with wpm updated to 64.",
+        "Original profile remains unmodified."
+      ],
+      "ai_concept": "Immutable object updates are essential for predictable state management.",
+      "expected_output": "{ wpm: 64, theme: 'vira-forest', name: 'Diyan' }"
+    },
+    {
+      "id": "js-010",
+      "title": "Counting Frequencies with Map",
+      "summary": "Use ES6 Map for clean key-value frequency tracking with any key type.",
+      "code": "const events = [\"c->v\", \"e->w\", \"c->v\", \"c->v\"];\nconst freq = new Map();\nfor (const ev of events) {\n\tfreq.set(ev, (freq.get(ev) ?? 0) + 1);\n}\nconsole.log(Object.fromEntries(freq));",
+      "walkthrough": [
+        "Map avoids prototype-key collisions (like 'constructor' or 'toString').",
+        "freq.get(ev) ?? 0 initializes unseen keys safely.",
+        "Object.fromEntries converts the Map cleanly for JSON serialization."
+      ],
+      "ai_concept": "Use Map instead of plain objects when keys come from dynamic user input.",
+      "expected_output": "{ 'c->v': 3, 'e->w': 1 }"
+    }
+  ]
+}

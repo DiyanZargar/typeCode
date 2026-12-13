@@ -1,0 +1,8 @@
+{
+  "id": "typescript",
+  "name": "TypeScript",
+  "order": 3,
+  "badge": "TS",
+  "estimated_days": 30,
+  "tagline": "Strict types, interfaces, discriminated unions, generics, type guards, and typed projects."
+}

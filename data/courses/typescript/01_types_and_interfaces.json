@@ -1,0 +1,32 @@
+{
+  "topic": "Primitives, Interfaces & Bounded State",
+  "days": "Days 1-4",
+  "lessons": [
+    {
+      "id": "ts-001",
+      "title": "Typed Variables & Bounded Counter (0-100)",
+      "summary": "Enforce numeric parameter and return types on a bounded increment/decrement helper.",
+      "code": "function clamp(value: number, min: number = 0, max: number = 100): number {\n\treturn Math.max(min, Math.min(max, value));\n}\n\nfunction stepScore(current: number, delta: number): number {\n\treturn clamp(current + delta);\n}\n\nconst result: number = stepScore(3, -10);\nconsole.log(result);",
+      "walkthrough": [
+        "Explicit ': number' annotations guarantee strings cannot sneak into math.",
+        "Default bounds min=0 and max=100 enforce safe range.",
+        "stepScore(3, -10) returns 0 cleanly."
+      ],
+      "ai_concept": "Strict parameter types catch mismatches at compile time before running a single line.",
+      "expected_output": "0"
+    },
+    {
+      "id": "ts-002",
+      "title": "Interfaces & Readonly Properties",
+      "summary": "Define immutable object contracts with interface and readonly.",
+      "code": "interface TypingSession {\n\treadonly id: number;\n\twpm: number;\n\taccuracy: number;\n\tmode: \"time\" | \"words\" | \"code\";\n}\n\nfunction isPassing(s: TypingSession): boolean {\n\treturn s.accuracy >= 94.0;\n}",
+      "walkthrough": [
+        "readonly prevents accidental mutation of session id.",
+        "Union literal type restricts mode strictly to valid options.",
+        "isPassing accepts any object matching the TypingSession shape."
+      ],
+      "ai_concept": "Interfaces document data shapes clearly for both teammates and AI tools.",
+      "expected_output": "Type-safe session check"
+    }
+  ]
+}

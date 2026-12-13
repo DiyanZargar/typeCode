@@ -1,4 +1,4 @@
-/** Minimal Monkeytype-style Playground that automatically adapts to recurring typing patterns & pauses. */
+/** Minimal Monkeytype-style Playground with untimed Code mode + Auto-Adaptive Words/Time modes. */
 
 import { api } from '../api.js';
 import { escapeHtml, mountTypingWidget } from '../typingWidget.js';
@@ -7,11 +7,13 @@ export async function renderPracticeView(container, ctx, params = {}) {
   const cfg = ctx.config;
   const timePresets = cfg.practice.time_presets || [15, 30, 60, 120];
   const wordPresets = cfg.practice.word_presets || [15, 30, 50, 100];
+  const codeLangs = cfg.code_languages || [{ id: 'python', name: 'Python' }];
 
   const state = {
     mode: params.mode || 'time',
     duration: params.duration || cfg.practice.default_duration_seconds || 30,
     wordCount: params.wordCount || cfg.practice.default_word_count || 30,
+    language: params.language || codeLangs[0]?.id || 'python',
     includePunctuation: Boolean(params.includePunctuation),
     includeNumbers: Boolean(params.includeNumbers),
     focusKeys: Array.isArray(params.focusKeys) ? params.focusKeys : [],
@@ -22,7 +24,7 @@ export async function renderPracticeView(container, ctx, params = {}) {
   container.innerHTML = `
     <div class="playground-shell">
       <div class="mt-toolbar" role="toolbar" aria-label="Playground options">
-        <div class="mt-group">
+        <div class="mt-group" id="mt-modifiers-group">
           <button type="button" class="mt-opt" data-toggle="punct" aria-pressed="${state.includePunctuation}">@ punctuation</button>
           <button type="button" class="mt-opt" data-toggle="nums" aria-pressed="${state.includeNumbers}"># numbers</button>
         </div>
@@ -31,6 +33,7 @@ export async function renderPracticeView(container, ctx, params = {}) {
           <button type="button" class="mt-opt" data-mode="time" aria-pressed="${state.mode === 'time'}">time</button>
           <button type="button" class="mt-opt" data-mode="words" aria-pressed="${state.mode === 'words'}">words</button>
           <button type="button" class="mt-opt" data-mode="quote" aria-pressed="${state.mode === 'quote'}">quote</button>
+          <button type="button" class="mt-opt" data-mode="code" aria-pressed="${state.mode === 'code'}">code</button>
           <button type="button" class="mt-opt" data-mode="zen" aria-pressed="${state.mode === 'zen'}">zen</button>
           <button type="button" class="mt-opt" data-mode="custom" aria-pressed="${state.mode === 'custom'}">custom</button>
         </div>
@@ -52,6 +55,7 @@ export async function renderPracticeView(container, ctx, params = {}) {
     </div>
   `;
 
+  const modifiersGroup = container.querySelector('#mt-modifiers-group');
   const subPresetsEl = container.querySelector('#mt-sub-presets');
   const customPanel = container.querySelector('#practice-custom-panel');
   const widgetMount = container.querySelector('#practice-widget-mount');
@@ -67,6 +71,11 @@ export async function renderPracticeView(container, ctx, params = {}) {
       subPresetsEl.innerHTML = wordPresets
         .map((cnt) => `<button type="button" class="mt-opt" data-sub="${cnt}" aria-pressed="${state.wordCount === cnt}">${cnt}</button>`)
         .join('');
+    } else if (state.mode === 'code') {
+      subPresetsEl.style.display = 'inline-flex';
+      subPresetsEl.innerHTML = codeLangs
+        .map((lang) => `<button type="button" class="mt-opt" data-lang="${escapeHtml(lang.id)}" aria-pressed="${state.language === lang.id}">${escapeHtml(lang.name)}</button>`)
+        .join('');
     } else {
       subPresetsEl.style.display = 'none';
       subPresetsEl.innerHTML = '';
@@ -81,12 +90,21 @@ export async function renderPracticeView(container, ctx, params = {}) {
         loadPrompt();
       });
     });
+
+    subPresetsEl.querySelectorAll('[data-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.language = btn.dataset.lang;
+        renderSubPresets();
+        loadPrompt();
+      });
+    });
   }
 
   function updateToolbarStates() {
     container.querySelectorAll('[data-mode]').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.mode === state.mode));
     });
+    modifiersGroup.style.display = state.mode === 'code' ? 'none' : 'inline-flex';
     container.querySelector('[data-toggle="punct"]').setAttribute('aria-pressed', String(state.includePunctuation));
     container.querySelector('[data-toggle="nums"]').setAttribute('aria-pressed', String(state.includeNumbers));
     customPanel.style.display = state.mode === 'custom' ? 'block' : 'none';
@@ -105,6 +123,7 @@ export async function renderPracticeView(container, ctx, params = {}) {
       word_count: reqCount,
       include_punctuation: state.includePunctuation,
       include_numbers: state.includeNumbers,
+      language: state.mode === 'code' ? state.language : null,
       focus_keys: state.focusKeys,
       custom_text: state.mode === 'custom' ? state.customText || 'type your custom text here to begin' : null,
     });
@@ -112,10 +131,10 @@ export async function renderPracticeView(container, ctx, params = {}) {
     state.activeWidget = mountTypingWidget(widgetMount, {
       userId: ctx.userId,
       mode: state.mode,
-      subMode: state.mode === 'time' ? `${state.duration}s` : `${state.wordCount}w`,
+      subMode: state.mode === 'time' ? `${state.duration}s` : state.mode === 'code' ? state.language : `${state.wordCount}w`,
       promptData: resp.prompt,
       durationLimit: state.mode === 'time' ? state.duration : 0,
-      boxed: false,
+      boxed: state.mode === 'code',
       storagePrefKey: 'typecode_playground_kb',
       defaultShowKeyboard: false,
       keyboardLayout: cfg.keyboard_layout,

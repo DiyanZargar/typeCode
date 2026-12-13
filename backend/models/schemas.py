@@ -53,9 +53,10 @@ class WordStatInput(BaseModel):
 
 class SessionSubmit(BaseModel):
     user_id: int = Field(..., ge=1)
-    mode: Literal["time", "words", "quote", "zen", "custom", "adaptive", "lesson"]
+    mode: Literal["time", "words", "quote", "code", "zen", "custom", "adaptive", "lesson", "learn_code"]
     sub_mode: str = Field(default="standard", max_length=40)
     lesson_id: str | None = Field(default=None, max_length=64)
+    course_language: str | None = Field(default=None, max_length=32)
     duration_seconds: float = Field(..., gt=0.1, le=7200.0)
     wpm: float = Field(..., ge=0.0, le=350.0)
     raw_wpm: float = Field(..., ge=0.0, le=400.0)
@@ -74,10 +75,11 @@ class SessionSubmit(BaseModel):
 
 class PracticeRequest(BaseModel):
     user_id: int = Field(default=1, ge=1)
-    mode: Literal["time", "words", "quote", "zen", "custom"] = "time"
+    mode: Literal["time", "words", "quote", "code", "zen", "custom"] = "time"
     word_count: int = Field(default=30, ge=5, le=300)
     include_punctuation: bool = False
     include_numbers: bool = False
+    language: str | None = Field(default=None, max_length=32)
     focus_keys: list[str] = Field(default_factory=list)
     custom_text: str | None = Field(default=None, max_length=4000)
 

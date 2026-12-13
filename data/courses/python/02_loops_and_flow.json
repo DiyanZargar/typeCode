@@ -1,0 +1,71 @@
+{
+  "topic": "Loops, Accumulators & Flow Control",
+  "days": "Days 4-6",
+  "lessons": [
+    {
+      "id": "py-006",
+      "title": "For Loops & Range Stepping",
+      "summary": "Iterate over numeric ranges with custom step sizes to generate clean sequences.",
+      "code": "evens = []\nfor num in range(0, 11, 2):\n\tevens.append(num * num)\nprint(evens)",
+      "walkthrough": [
+        "range(0, 11, 2) yields 0, 2, 4, 6, 8, 10.",
+        "Each number is squared and appended to evens.",
+        "range stop value (11) is exclusive in Python."
+      ],
+      "ai_concept": "Know off-by-one boundary rules in range(start, stop) to spot subtle loop bugs.",
+      "expected_output": "[0, 4, 16, 36, 64, 100]"
+    },
+    {
+      "id": "py-007",
+      "title": "While Loops & Safe Termination",
+      "summary": "Use while loops with an explicit max-attempts guard so loops never run forever.",
+      "code": "retries = 0\nconnected = False\nwhile not connected and retries < 3:\n\tretries += 1\n\tconnected = retries == 2\nprint(f\"connected={connected} retries={retries}\")",
+      "walkthrough": [
+        "Loop runs only while disconnected AND retries remain below 3.",
+        "Every iteration increments retries to guarantee termination.",
+        "Stops immediately once connected becomes True on attempt 2."
+      ],
+      "ai_concept": "Bounded retry conditions prevent infinite loops and runaway API bills.",
+      "expected_output": "connected=True retries=2"
+    },
+    {
+      "id": "py-008",
+      "title": "Enumerate & Zip Paired Iteration",
+      "summary": "Track both index and value cleanly with enumerate(), and pair two lists with zip().",
+      "code": "names = [\"Ada\", \"Lin\", \"Sam\"]\nscores = [92, 88, 95]\nfor idx, (name, score) in enumerate(zip(names, scores), start=1):\n\tprint(f\"{idx}. {name}: {score}\")",
+      "walkthrough": [
+        "zip(names, scores) pairs items at matching positions.",
+        "enumerate(..., start=1) gives 1-based numbering automatically.",
+        "Tuple unpacking extracts name and score inline."
+      ],
+      "ai_concept": "Prefer enumerate() and zip() over manual index counters (i += 1) to eliminate index errors.",
+      "expected_output": "1. Ada: 92 ..."
+    },
+    {
+      "id": "py-009",
+      "title": "Break, Continue & Search Logic",
+      "summary": "Skip invalid entries with continue and stop searching early with break.",
+      "code": "logs = [\"\", \"INFO ok\", \"ERROR disk\", \"INFO done\"]\nfirst_err = None\nfor line in logs:\n\tif not line:\n\t\tcontinue\n\tif line.startswith(\"ERROR\"):\n\t\tfirst_err = line\n\t\tbreak\nprint(first_err)",
+      "walkthrough": [
+        "Empty strings are skipped immediately using continue.",
+        "First matching ERROR line is captured and break exits the loop early.",
+        "Avoids scanning remaining lines unnecessarily."
+      ],
+      "ai_concept": "Early exit on match keeps search routines O(k) instead of scanning full datasets.",
+      "expected_output": "ERROR disk"
+    },
+    {
+      "id": "py-010",
+      "title": "Running Totals & Moving Averages",
+      "summary": "Compute running sums, min, max, and average in a single pass over data.",
+      "code": "samples = [42, 48, 55, 51, 60]\ntotal = 0\npeak = samples[0]\nfor val in samples:\n\ttotal += val\n\tif val > peak:\n\t\tpeak = val\nprint(f\"avg={total / len(samples):.1f} peak={peak}\")",
+      "walkthrough": [
+        "Initialize peak from the first item rather than 0 (handles negative numbers too).",
+        "Single loop computes both sum and peak without extra memory.",
+        ":.1f formats the average to one decimal place."
+      ],
+      "ai_concept": "Streaming single-pass aggregations scale cleanly to large datasets.",
+      "expected_output": "avg=51.2 peak=60"
+    }
+  ]
+}

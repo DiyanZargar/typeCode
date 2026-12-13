@@ -1,0 +1,45 @@
+{
+  "topic": "Variables, Numbers & Bounded Counters",
+  "days": "Days 1-3",
+  "lessons": [
+    {
+      "id": "js-001",
+      "title": "const, let & Template Literals",
+      "summary": "Default to const for immutable bindings and use let only when values must be reassigned.",
+      "code": "const unitPrice = 24.5;\nlet quantity = 2;\nquantity += 1;\nconst total = Number((unitPrice * quantity).toFixed(2));\nconsole.log(`Total: $${total}`);",
+      "walkthrough": [
+        "const prevents accidental reassignment of unitPrice.",
+        "let allows quantity to increment cleanly.",
+        "Number(...toFixed(2)) converts formatted decimal back to a safe number."
+      ],
+      "ai_concept": "Defaulting to const eliminates whole classes of accidental mutation bugs.",
+      "expected_output": "Total: $73.5"
+    },
+    {
+      "id": "js-002",
+      "title": "Strict Equality & Nullish Coalescing",
+      "summary": "Always use === and ?? so falsy values like 0 or '' are never overwritten accidentally.",
+      "code": "function getLimit(userLimit) {\n\tconst limit = userLimit ?? 30;\n\treturn limit === 0 ? 1 : limit;\n}\nconsole.log(getLimit(0), getLimit(null));",
+      "walkthrough": [
+        "?? falls back to 30 ONLY for null or undefined (unlike || which overwrites 0).",
+        "=== checks both value and type without coercion.",
+        "Ensures 0 maps safely to minimum 1."
+      ],
+      "ai_concept": "Prefer ?? over || for numeric defaults where 0 is a valid input.",
+      "expected_output": "1 30"
+    },
+    {
+      "id": "js-003",
+      "title": "Bounded Counter (0 to 100)",
+      "summary": "Clamp increment and decrement operations strictly between 0 and 100.",
+      "code": "function clamp(val, min = 0, max = 100) {\n\treturn Math.max(min, Math.min(max, val));\n}\n\nfunction step(current, delta) {\n\treturn clamp(current + delta);\n}\n\nconsole.log(step(4, -10), step(95, 12));",
+      "walkthrough": [
+        "Math.min(max, val) enforces the upper ceiling of 100.",
+        "Math.max(min, ...) enforces the floor of 0.",
+        "Works identically for single (+1/-1) and multi-step deltas."
+      ],
+      "ai_concept": "Pure clamping helpers keep UI sliders, counters, and scores inside valid ranges.",
+      "expected_output": "0 100"
+    }
+  ]
+}

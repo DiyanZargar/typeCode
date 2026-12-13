@@ -1,0 +1,8 @@
+{
+  "id": "javascript",
+  "name": "JavaScript",
+  "order": 2,
+  "badge": "JS",
+  "estimated_days": 30,
+  "tagline": "Modern ES6+, bounded state, arrays, Maps/Sets, closures, async/fetch, DOM, and projects."
+}

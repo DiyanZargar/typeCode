@@ -1,0 +1,32 @@
+{
+  "topic": "Components, Props & JSX",
+  "days": "Days 1-5",
+  "lessons": [
+    {
+      "id": "rx-001",
+      "title": "Stateless Card Component & Props",
+      "summary": "Pass typed props cleanly into a reusable JSX functional component.",
+      "code": "export function StatBadge({ label, value }) {\n\treturn (\n\t\t<div className=\"stat-badge\">\n\t\t\t<span className=\"stat-label\">{label}</span>\n\t\t\t<strong className=\"stat-value\">{value}</strong>\n\t\t</div>\n\t);\n}",
+      "walkthrough": [
+        "Destructures label and value directly from props.",
+        "Purely derives UI from props with zero side effects.",
+        "Reusable across dashboards, headers, and results."
+      ],
+      "ai_concept": "Keep presentational components pure and stateless whenever possible.",
+      "expected_output": "Renders labeled stat badge"
+    },
+    {
+      "id": "rx-002",
+      "title": "Conditional Rendering & Keyed Lists",
+      "summary": "Render lists with stable unique IDs (never array indices when items reorder).",
+      "code": "export function LessonList({ lessons }) {\n\tif (lessons.length === 0) {\n\t\treturn <p>No lessons yet.</p>;\n\t}\n\treturn (\n\t\t<ul>\n\t\t\t{lessons.map((item) => (\n\t\t\t\t<li key={item.id}>{item.title}</li>\n\t\t\t))}\n\t\t</ul>\n\t);\n}",
+      "walkthrough": [
+        "Early return handles the empty state cleanly.",
+        "key={item.id} lets React reconcile list changes accurately.",
+        "Renders each lesson title semantically inside <ul>."
+      ],
+      "ai_concept": "Stable item.id keys prevent subtle input-state bugs during list filtering or sorting.",
+      "expected_output": "Semantic list with empty fallback"
+    }
+  ]
+}

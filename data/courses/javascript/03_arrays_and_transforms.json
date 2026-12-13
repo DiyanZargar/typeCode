@@ -1,0 +1,45 @@
+{
+  "topic": "Arrays, Map, Filter & Reduce",
+  "days": "Days 7-10",
+  "lessons": [
+    {
+      "id": "js-006",
+      "title": "Immutable filter() & map() Pipelines",
+      "summary": "Transform arrays cleanly without mutating the source array.",
+      "code": "const scores = [42, 68, 91, 55, 78];\nconst high = scores\n\t.filter((s) => s >= 60)\n\t.map((s) => `${s}%`);\nconsole.log(high);",
+      "walkthrough": [
+        "filter() keeps only passing scores >= 60.",
+        "map() formats each number into a percentage string.",
+        "Original scores array remains completely untouched."
+      ],
+      "ai_concept": "Immutable array chaining prevents subtle UI state bugs in modern web apps.",
+      "expected_output": "['68%', '91%', '78%']"
+    },
+    {
+      "id": "js-007",
+      "title": "Aggregating Totals with reduce()",
+      "summary": "Collapse a list of items into a single sum or summary object.",
+      "code": "const cart = [\n\t{ name: \"Keycaps\", price: 35, qty: 1 },\n\t{ name: \"Switches\", price: 22, qty: 2 },\n];\nconst total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);\nconsole.log(total);",
+      "walkthrough": [
+        "reduce starts accumulator sum at 0.",
+        "Adds price * qty for every cart entry.",
+        "Handles empty carts safely by returning initial value 0."
+      ],
+      "ai_concept": "Always supply an initial value to reduce() to prevent crashes on empty arrays.",
+      "expected_output": "79"
+    },
+    {
+      "id": "js-008",
+      "title": "Non-Mutating Sort with toSorted()",
+      "summary": "Sort numbers properly with a comparator without mutating the original array.",
+      "code": "const wpms = [52, 71, 48, 65];\nconst desc = [...wpms].sort((a, b) => b - a);\nconsole.log(desc, wpms);",
+      "walkthrough": [
+        "Spread [...wpms] clones the array so sort() doesn't mutate wpms.",
+        "(a, b) => b - a sorts numerically descending (default JS sort is alphabetical!).",
+        "Preserves wpms in original insertion order."
+      ],
+      "ai_concept": "Always pass a numeric comparator to .sort()—default JS sort treats 100 as less than 20.",
+      "expected_output": "[71, 65, 52, 48] [52, 71, 48, 65]"
+    }
+  ]
+}

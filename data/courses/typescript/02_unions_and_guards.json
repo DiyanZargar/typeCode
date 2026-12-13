@@ -1,0 +1,32 @@
+{
+  "topic": "Unions, Narrowing & Type Guards",
+  "days": "Days 5-9",
+  "lessons": [
+    {
+      "id": "ts-003",
+      "title": "Discriminated Unions for API Results",
+      "summary": "Model success and error states cleanly so you can never read data when an error occurred.",
+      "code": "type ApiResult<T> =\n\t| { ok: true; data: T }\n\t| { ok: false; error: string };\n\nfunction unwrap<T>(res: ApiResult<T>): T {\n\tif (!res.ok) throw new Error(res.error);\n\treturn res.data;\n}",
+      "walkthrough": [
+        "ok acts as the discriminant tag between success and failure.",
+        "Checking !res.ok narrows the type to { ok: false; error: string }.",
+        "After the guard, TypeScript knows res.data is guaranteed to exist."
+      ],
+      "ai_concept": "Discriminated unions eliminate impossible states like { data: null, error: null }.",
+      "expected_output": "Exhaustive type narrowing"
+    },
+    {
+      "id": "ts-004",
+      "title": "Custom Type Predicate (is)",
+      "summary": "Validate unknown JSON inputs safely with a custom 'value is T' guard.",
+      "code": "interface UserPayload {\n\tname: string;\n\tage: number;\n}\n\nfunction isUserPayload(raw: unknown): raw is UserPayload {\n\treturn (\n\t\ttypeof raw === \"object\" &&\n\t\traw !== null &&\n\t\ttypeof (raw as UserPayload).name === \"string\" &&\n\t\ttypeof (raw as UserPayload).age === \"number\"\n\t);\n}",
+      "walkthrough": [
+        "Accepts unknown instead of unsafe any.",
+        "Verifies object shape and primitive field types at runtime.",
+        "Narrows raw to UserPayload anywhere the guard returns true."
+      ],
+      "ai_concept": "Never trust JSON.parse as typed—narrow unknown inputs at runtime boundaries.",
+      "expected_output": "Runtime-safe type narrowing"
+    }
+  ]
+}

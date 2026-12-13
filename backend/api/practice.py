@@ -16,6 +16,10 @@ def generate_practice(payload: PracticeRequest, c: AppContainer = Depends(get_co
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 
+    if payload.mode == "code":
+        generated = c.course_registry.generate_playground_snippet(language_id=payload.language)
+        return {"prompt": generated}
+
     weakness_profile = c.adaptive_engine.analyze(payload.user_id)
     generated = c.word_generator.generate(
         mode=payload.mode,
@@ -35,4 +39,8 @@ def get_practice_config(c: AppContainer = Depends(get_container)) -> dict:
         "app": c.settings.app,
         "practice": c.settings.practice,
         "keyboard_layout": c.keyboard_layout,
+        "code_languages": [
+            {"id": lang["id"], "name": lang["name"], "badge": lang.get("badge", "")}
+            for lang in c.course_registry.list_languages()
+        ],
     }

@@ -5,6 +5,7 @@ import { AudioEngine } from './audioEngine.js';
 import { ThemeManager } from './themeManager.js';
 import { renderDashboardView } from './views/dashboardView.js';
 import { renderGraphsView } from './views/graphsView.js';
+import { renderLearnCodeView } from './views/learnCodeView.js';
 import { renderLessonsView } from './views/lessonsView.js';
 import { renderPracticeView } from './views/practiceView.js';
 import { renderSettingsView } from './views/settingsView.js';
@@ -13,6 +14,7 @@ const VIEW_MAP = {
   dashboard: renderDashboardView,
   practice: renderPracticeView,
   lessons: renderLessonsView,
+  learnCode: renderLearnCodeView,
   graphs: renderGraphsView,
   settings: renderSettingsView,
 };
@@ -21,6 +23,7 @@ const TITLE_MAP = {
   dashboard: 'TypeCode',
   practice: 'Playground | TypeCode',
   lessons: 'Lessons | TypeCode',
+  learnCode: 'Learn Code | TypeCode',
   graphs: 'Graphs | TypeCode',
   settings: 'Settings | TypeCode',
 };
@@ -65,6 +68,13 @@ class TypeCodeApp {
     if (viewName === 'practice') return '#playground';
     if (viewName === 'graphs') return '#graphs';
     if (viewName === 'settings') return '#settings';
+    if (viewName === 'learnCode') {
+      if (params.language && params.lessonId) {
+        return `#learn-code/${encodeURIComponent(params.language)}/${encodeURIComponent(params.lessonId)}`;
+      }
+      if (params.language) return `#learn-code/${encodeURIComponent(params.language)}`;
+      return '#learn-code';
+    }
     if (viewName === 'lessons') {
       if (params.lessonId) return `#lessons/${encodeURIComponent(params.lessonId)}`;
       if (params.stageId) return `#lessons/${encodeURIComponent(params.stageId)}`;
@@ -95,6 +105,13 @@ class TypeCodeApp {
       const target = decodeURIComponent(raw.slice('lessons/'.length));
       if (target.startsWith('lesson-')) return { view: 'lessons', params: { lessonId: target } };
       return { view: 'lessons', params: {} };
+    }
+    if (raw === 'learn-code') return { view: 'learnCode', params: {} };
+    if (raw.startsWith('learn-code/')) {
+      const parts = raw.slice('learn-code/'.length).split('/').filter(Boolean).map(decodeURIComponent);
+      if (parts.length >= 2) return { view: 'learnCode', params: { language: parts[0], lessonId: parts[1] } };
+      if (parts.length === 1) return { view: 'learnCode', params: { language: parts[0] } };
+      return { view: 'learnCode', params: {} };
     }
     return { view: 'dashboard', params: {} };
   }

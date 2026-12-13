@@ -1,0 +1,76 @@
+{
+  "topic": "Mini-Projects & Capstone Scripts",
+  "days": "Days 29-30",
+  "lessons": [
+    {
+      "id": "py-046",
+      "title": "Project: Interactive Calculator Script",
+      "summary": "Combine a dispatch map, error guards, and history log into a clean calculator engine.",
+      "is_project": true,
+      "code": "OPS = {\n\t\"+\": lambda a, b: a + b,\n\t\"-\": lambda a, b: a - b,\n\t\"*\": lambda a, b: a * b,\n\t\"/\": lambda a, b: a / b if b != 0 else float(\"nan\"),\n}\n\ndef run_calc(a: float, op: str, b: float) -> float:\n\tfn = OPS.get(op)\n\tif fn is None:\n\t\traise ValueError(f\"Unknown operator: {op}\")\n\treturn round(fn(a, b), 4)\n\nprint(run_calc(15, \"*\", 4), run_calc(10, \"/\", 3))",
+      "walkthrough": [
+        "OPS maps operator symbols directly to functions (no long if/elif chain).",
+        "Checks for unknown operators and zero division gracefully.",
+        "Returns clean rounded results ready for display."
+      ],
+      "ai_concept": "Lookup tables (dispatch dicts) are cleaner and easier to extend than branching chains.",
+      "expected_output": "60 3.3333"
+    },
+    {
+      "id": "py-047",
+      "title": "Project: Bounded Counter with History & Undo",
+      "summary": "Build a complete 0-100 counter supporting +1, -1, multi-step jumps, and undo.",
+      "is_project": true,
+      "code": "class SmartCounter:\n\tdef __init__(self) -> None:\n\t\tself.value = 0\n\t\tself.history: list[int] = []\n\n\tdef _apply(self, next_val: int) -> int:\n\t\tself.history.append(self.value)\n\t\tself.value = max(0, min(100, next_val))\n\t\treturn self.value\n\n\tdef inc(self, n: int = 1) -> int:\n\t\treturn self._apply(self.value + max(0, n))\n\n\tdef dec(self, n: int = 1) -> int:\n\t\treturn self._apply(self.value - max(0, n))\n\n\tdef undo(self) -> int:\n\t\tif self.history:\n\t\t\tself.value = self.history.pop()\n\t\treturn self.value",
+      "walkthrough": [
+        "All mutations pass through _apply() so history and 0..100 bounds are always synced.",
+        "inc(n) and dec(n) support single-step and multi-step increments cleanly.",
+        "undo() safely restores the previous value without crashing when empty."
+      ],
+      "ai_concept": "Centralizing state transitions in one private helper (_apply) eliminates duplicate clamping.",
+      "expected_output": "inc(40) -> 40, dec(99) -> 0, undo() -> 40"
+    },
+    {
+      "id": "py-048",
+      "title": "Project: Persistent JSON Task Manager",
+      "summary": "Create a clean task manager that adds, completes, and saves tasks to JSON.",
+      "is_project": true,
+      "code": "import json\nfrom pathlib import Path\n\nclass TaskStore:\n\tdef __init__(self, path: Path) -> None:\n\t\tself.path = path\n\t\tself.tasks: list[dict] = json.loads(path.read_text()) if path.exists() else []\n\n\tdef add(self, title: str) -> None:\n\t\tself.tasks.append({\"title\": title.strip(), \"done\": False})\n\t\tself.path.write_text(json.dumps(self.tasks, indent=2))\n\n\tdef complete(self, index: int) -> None:\n\t\tif 0 <= index < len(self.tasks):\n\t\t\tself.tasks[index][\"done\"] = True\n\t\t\tself.path.write_text(json.dumps(self.tasks, indent=2))",
+      "walkthrough": [
+        "Loads existing tasks from JSON on startup or defaults to empty list.",
+        "add() trims titles and persists immediately.",
+        "complete() checks index bounds before updating status."
+      ],
+      "ai_concept": "Bounds-checking user indices prevents IndexError bugs in CLI/API tools.",
+      "expected_output": "Persists tasks cleanly to JSON"
+    },
+    {
+      "id": "py-049",
+      "title": "Project: Sliding-Window Rate Limiter",
+      "summary": "Limit requests per user inside a time window using a deque.",
+      "is_project": true,
+      "code": "from collections import deque\n\nclass RateLimiter:\n\tdef __init__(self, limit: int, window_sec: float) -> None:\n\t\tself.limit = limit\n\t\tself.window_sec = window_sec\n\t\tself.hits: deque[float] = deque()\n\n\tdef allow(self, now: float) -> bool:\n\t\twhile self.hits and now - self.hits[0] >= self.window_sec:\n\t\t\tself.hits.popleft()\n\t\tif len(self.hits) >= self.limit:\n\t\t\treturn False\n\t\tself.hits.append(now)\n\t\treturn True",
+      "walkthrough": [
+        "Evicts expired timestamps from the left of the deque in O(1).",
+        "Denies requests if active window count reaches self.limit.",
+        "Accepting 'now' as an argument makes it deterministic and easy to test."
+      ],
+      "ai_concept": "Injecting timestamps (now) instead of calling time.time() inside makes tests instant and deterministic.",
+      "expected_output": "allow(0.0) -> True ... False when limit exceeded"
+    },
+    {
+      "id": "py-050",
+      "title": "Project: Compact Expense Summary Engine",
+      "summary": "Aggregate expenses by category and compute budget remaining cleanly.",
+      "is_project": true,
+      "code": "def summarize_expenses(entries: list[tuple[str, float]], budget: float) -> dict:\n\tby_cat: dict[str, float] = {}\n\ttotal = 0.0\n\tfor cat, amt in entries:\n\t\tif amt <= 0:\n\t\t\tcontinue\n\t\tby_cat[cat] = round(by_cat.get(cat, 0.0) + amt, 2)\n\t\ttotal += amt\n\treturn {\n\t\t\"total\": round(total, 2),\n\t\t\"remaining\": round(max(0.0, budget - total), 2),\n\t\t\"categories\": by_cat,\n\t}",
+      "walkthrough": [
+        "Skips invalid non-positive amounts with continue.",
+        "Accumulates per-category totals cleanly in by_cat.",
+        "Clamps remaining budget at 0.0 so it never displays confusing negatives."
+      ],
+      "ai_concept": "Returning structured summary dicts separates calculation logic from UI rendering.",
+      "expected_output": "{'total': ..., 'remaining': ..., 'categories': {...}}"
+    }
+  ]
+}

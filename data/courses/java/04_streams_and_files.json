@@ -1,0 +1,32 @@
+{
+  "topic": "Streams, Exceptions & File NIO",
+  "days": "Days 20-25",
+  "lessons": [
+    {
+      "id": "java-007",
+      "title": "Streams Filter & Map Pipeline",
+      "summary": "Process collections declaratively with Java Streams.",
+      "code": "import java.util.*;\n\npublic class StreamStats {\n\tpublic static List<String> topNames(List<String> names) {\n\t\treturn names.stream()\n\t\t\t.filter(n -> n != null && !n.isBlank())\n\t\t\t.map(String::trim)\n\t\t\t.sorted()\n\t\t\t.toList();\n\t}\n}",
+      "walkthrough": [
+        "Filters out null or blank strings safely.",
+        "Trims whitespace using method reference String::trim.",
+        "Returns an unmodifiable sorted List."
+      ],
+      "ai_concept": "Declarative stream pipelines express intent clearly without mutating inputs.",
+      "expected_output": "Clean sorted list"
+    },
+    {
+      "id": "java-008",
+      "title": "Safe File I/O with java.nio.file",
+      "summary": "Read and write UTF-8 files cleanly using Files.writeString and Files.readString.",
+      "code": "import java.io.IOException;\nimport java.nio.file.*;\n\npublic class FileHelper {\n\tpublic static void saveText(Path path, String text) throws IOException {\n\t\tFiles.createDirectories(path.getParent());\n\t\tFiles.writeString(path, text);\n\t}\n}",
+      "walkthrough": [
+        "Path is OS-independent across Linux, macOS, and Windows.",
+        "Files.createDirectories creates missing parent folders safely.",
+        "Files.writeString defaults to UTF-8 and closes the file automatically."
+      ],
+      "ai_concept": "Modern NIO Files APIs avoid manual BufferedWriter close boilerplate.",
+      "expected_output": "Writes UTF-8 text safely"
+    }
+  ]
+}

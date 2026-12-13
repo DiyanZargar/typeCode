@@ -1,0 +1,8 @@
+{
+  "id": "react",
+  "name": "React",
+  "order": 4,
+  "badge": "RX",
+  "estimated_days": 30,
+  "tagline": "Components, JSX, useState bounded counters, useEffect cleanup, custom hooks, forms, and apps."
+}

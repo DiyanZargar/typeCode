@@ -10,6 +10,7 @@ export function mountTypingWidget(rootEl, {
   mode,
   subMode = 'standard',
   lessonId = null,
+  courseLanguage = null,
   nextLessonId = null,
   minAccuracy = 94.0,
   promptData,
@@ -180,6 +181,7 @@ export function mountTypingWidget(rootEl, {
         mode,
         sub_mode: subMode,
         lesson_id: lessonId,
+        course_language: courseLanguage,
         duration_seconds: summary.duration_seconds,
         wpm: summary.wpm,
         raw_wpm: summary.rawWpm,
@@ -197,8 +199,9 @@ export function mountTypingWidget(rootEl, {
       });
 
       const passedLesson = Boolean(resp.lesson_progress?.completed);
+      const starsCount = Number(resp.lesson_progress?.stars ?? (passedLesson ? 3 : 0));
       const lessonBadge = resp.lesson_progress
-        ? `<div class="results-meta-item"><span class="results-hero-label">${passedLesson ? 'cleared' : `need ${minAccuracy}%`}</span><span class="results-meta-val" style="color:${passedLesson ? 'var(--warning)' : 'var(--error)'};">${passedLesson ? `${'★'.repeat(resp.lesson_progress.stars)}${'☆'.repeat(3 - resp.lesson_progress.stars)}` : 'locked'}</span></div>`
+        ? `<div class="results-meta-item"><span class="results-hero-label">${passedLesson ? 'cleared' : `need ${minAccuracy}%`}</span><span class="results-meta-val" style="color:${passedLesson ? 'var(--warning)' : 'var(--error)'};">${passedLesson ? `${'★'.repeat(starsCount)}${'☆'.repeat(3 - starsCount)}` : 'locked'}</span></div>`
         : '';
 
       const canAdvanceLesson = Boolean(lessonId && nextLessonId && onNextLesson && passedLesson);

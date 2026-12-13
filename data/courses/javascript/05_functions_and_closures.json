@@ -1,0 +1,32 @@
+{
+  "topic": "Functions, Closures & Debounce",
+  "days": "Days 14-16",
+  "lessons": [
+    {
+      "id": "js-011",
+      "title": "Closure-Based Bounded Counter",
+      "summary": "Encapsulate private state inside a factory function returning controlled methods.",
+      "code": "function createCounter(initial = 0) {\n\tlet value = Math.max(0, Math.min(100, initial));\n\treturn {\n\t\tinc: (n = 1) => (value = Math.min(100, value + Math.max(0, n))),\n\t\tdec: (n = 1) => (value = Math.max(0, value - Math.max(0, n))),\n\t\tget: () => value,\n\t};\n}\nconst c = createCounter(5);\nconsole.log(c.dec(20), c.inc(15), c.get());",
+      "walkthrough": [
+        "value lives privately in closure scope—no external code can corrupt it.",
+        "inc and dec clamp strictly inside 0..100.",
+        "get() exposes read-only access to the current count."
+      ],
+      "ai_concept": "Factory closures give you true private state without needing class boilerplate.",
+      "expected_output": "0 15 15"
+    },
+    {
+      "id": "js-012",
+      "title": "Debounce Utility from Scratch",
+      "summary": "Delay expensive callbacks until the user pauses typing for a given millisecond window.",
+      "code": "function debounce(fn, waitMs = 250) {\n\tlet timerId = null;\n\treturn (...args) => {\n\t\tclearTimeout(timerId);\n\t\ttimerId = setTimeout(() => fn(...args), waitMs);\n\t};\n}",
+      "walkthrough": [
+        "Captures timerId inside closure across calls.",
+        "Cancels any pending timer whenever invoked again before waitMs.",
+        "Forwards latest arguments cleanly with rest/spread."
+      ],
+      "ai_concept": "Debouncing protects search inputs and API endpoints from wasteful request floods.",
+      "expected_output": "Runs fn once after waitMs idle"
+    }
+  ]
+}

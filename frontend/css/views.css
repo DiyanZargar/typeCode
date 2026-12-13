@@ -17,15 +17,68 @@
 
 .mode-launcher-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.15rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.05rem;
   margin-bottom: 1.25rem;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   .mode-launcher-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* Split-Screen Learn Code Studio */
+.learn-code-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.95fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .learn-code-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.concept-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.2rem 1.3rem;
+}
+
+.concept-list {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
+.concept-callout {
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-md);
+  border-inline-start: 3px solid var(--accent);
+  background: color-mix(in oklab, var(--accent) 8%, var(--bg-alt));
+  font-size: 0.85rem;
+}
+
+.concept-output {
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-alt);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  white-space: pre-wrap;
 }
 
 .launcher-card {

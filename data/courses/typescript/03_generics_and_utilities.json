@@ -1,0 +1,32 @@
+{
+  "topic": "Generics & Utility Types",
+  "days": "Days 10-16",
+  "lessons": [
+    {
+      "id": "ts-005",
+      "title": "Generic Repository / Cache Class",
+      "summary": "Write reusable type-safe containers parameterized by <T>.",
+      "code": "class KeyedStore<T> {\n\tprivate items = new Map<string, T>();\n\n\tset(key: string, value: T): void {\n\t\tthis.items.set(key, value);\n\t}\n\n\tget(key: string): T | undefined {\n\t\treturn this.items.get(key);\n\t}\n}",
+      "walkthrough": [
+        "<T> lets the caller lock KeyedStore to any type (User, Session, etc.).",
+        "private hides the underlying Map from direct mutation.",
+        "get() explicitly returns T | undefined so callers handle misses."
+      ],
+      "ai_concept": "Generics prevent duplicating container code across different domain models.",
+      "expected_output": "Type-safe KeyedStore<T>"
+    },
+    {
+      "id": "ts-006",
+      "title": "Partial, Pick & Record Utility Types",
+      "summary": "Derive update DTOs and lookup maps directly from base interfaces.",
+      "code": "interface Profile {\n\tid: number;\n\tname: string;\n\ttheme: string;\n}\n\ntype ProfilePatch = Partial<Pick<Profile, \"name\" | \"theme\">>;\n\nfunction applyPatch(p: Profile, patch: ProfilePatch): Profile {\n\treturn { ...p, ...patch };\n}",
+      "walkthrough": [
+        "Pick selects only editable fields (excluding immutable id).",
+        "Partial makes both fields optional for PATCH requests.",
+        "applyPatch merges cleanly while preserving full Profile typing."
+      ],
+      "ai_concept": "Deriving DTO types from source models keeps schemas synchronized automatically.",
+      "expected_output": "Type-safe partial update"
+    }
+  ]
+}

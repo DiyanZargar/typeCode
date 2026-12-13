@@ -1,0 +1,32 @@
+{
+  "topic": "Loops, Conditionals & Control Flow",
+  "days": "Days 4-6",
+  "lessons": [
+    {
+      "id": "js-004",
+      "title": "for...of Loops & Early Return",
+      "summary": "Iterate cleanly over arrays with for...of and return immediately on first match.",
+      "code": "function findFirstSlow(latencies, limitMs) {\n\tfor (const ms of latencies) {\n\t\tif (ms > limitMs) return ms;\n\t}\n\treturn null;\n}\nconsole.log(findFirstSlow([140, 180, 420, 160], 300));",
+      "walkthrough": [
+        "for...of reads element values directly without index boilerplate.",
+        "Returns immediately upon finding the first latency over limitMs.",
+        "Returns null explicitly when nothing exceeds the threshold."
+      ],
+      "ai_concept": "Returning null on miss makes empty results unambiguous to callers.",
+      "expected_output": "420"
+    },
+    {
+      "id": "js-005",
+      "title": "Guard Clauses & Switch Alternatives",
+      "summary": "Use object maps instead of verbose switch statements with fallthrough risks.",
+      "code": "const ROLE_LIMITS = { admin: 100, editor: 50, viewer: 10 };\n\nfunction getQuota(role) {\n\tif (!role) return 0;\n\treturn ROLE_LIMITS[role] ?? 5;\n}\nconsole.log(getQuota(\"editor\"), getQuota(\"guest\"));",
+      "walkthrough": [
+        "Object map eliminates switch/break boilerplate.",
+        "Early guard handles empty/missing role strings.",
+        "Nullish coalescing provides a safe default quota."
+      ],
+      "ai_concept": "Table-driven lookups are easier to audit and extend than multi-branch switch blocks.",
+      "expected_output": "50 5"
+    }
+  ]
+}

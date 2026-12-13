@@ -1,0 +1,71 @@
+{
+  "topic": "Error Handling & Input Validation",
+  "days": "Days 17-19",
+  "lessons": [
+    {
+      "id": "py-026",
+      "title": "Catching Specific Exceptions",
+      "summary": "Handle parsing errors with specific exception types instead of bare except blocks.",
+      "code": "def parse_positive(raw: str) -> int | None:\n\ttry:\n\t\tnum = int(raw.strip())\n\texcept ValueError:\n\t\treturn None\n\treturn num if num > 0 else None\n\nprint(parse_positive(\" 42 \"), parse_positive(\"abc\"))",
+      "walkthrough": [
+        "Only ValueError is caught so real programming bugs still surface.",
+        "Strips whitespace before int() conversion.",
+        "Returns None cleanly when input is non-numeric or <= 0."
+      ],
+      "ai_concept": "Never use bare 'except:'—catching specific exceptions avoids hiding bugs.",
+      "expected_output": "42 None"
+    },
+    {
+      "id": "py-027",
+      "title": "Custom Domain Exceptions",
+      "summary": "Raise descriptive custom exceptions when business invariants are violated.",
+      "code": "class InsufficientFundsError(Exception):\n\tpass\n\ndef withdraw(balance: float, amount: float) -> float:\n\tif amount <= 0:\n\t\traise ValueError(\"amount must be positive\")\n\tif amount > balance:\n\t\traise InsufficientFundsError(\"balance too low\")\n\treturn round(balance - amount, 2)",
+      "walkthrough": [
+        "Custom exception communicates domain intent clearly.",
+        "Negative or zero withdrawals fail fast with ValueError.",
+        "Valid withdrawal returns updated rounded balance."
+      ],
+      "ai_concept": "Fail-fast validation at boundaries stops corrupted state from propagating.",
+      "expected_output": "withdraw(100.0, 25.5) -> 74.5"
+    },
+    {
+      "id": "py-028",
+      "title": "Try / Else / Finally Lifecycle",
+      "summary": "Separate error handling, success path (else), and guaranteed cleanup (finally).",
+      "code": "def read_number(raw: str) -> float:\n\tstatus = \"done\"\n\ttry:\n\t\tval = float(raw)\n\texcept ValueError:\n\t\tval = 0.0\n\telse:\n\t\tval = round(val, 2)\n\tfinally:\n\t\tstatus = \"cleaned\"\n\treturn val\n\nprint(read_number(\"3.14159\"))",
+      "walkthrough": [
+        "else runs ONLY when no exception occurred in try.",
+        "finally runs unconditionally, ideal for closing locks or temp resources.",
+        "Keeps the happy-path logic clean inside else."
+      ],
+      "ai_concept": "Explicit resource cleanup blocks prevent leaks under partial failure.",
+      "expected_output": "3.14"
+    },
+    {
+      "id": "py-029",
+      "title": "Validating Dictionaries Safely",
+      "summary": "Verify required keys and value ranges before processing incoming payloads.",
+      "code": "def validate_user(payload: dict) -> list[str]:\n\terrors: list[str] = []\n\tname = str(payload.get(\"name\", \"\")).strip()\n\tage = payload.get(\"age\")\n\tif len(name) < 2:\n\t\terrors.append(\"name too short\")\n\tif not isinstance(age, int) or not (0 <= age <= 120):\n\t\terrors.append(\"invalid age\")\n\treturn errors",
+      "walkthrough": [
+        "Collects all field errors rather than failing on only the first field.",
+        "Checks isinstance(age, int) and range 0..120.",
+        "Returns an empty list when the payload is valid."
+      ],
+      "ai_concept": "Schema validation at API boundaries is the backbone of secure software.",
+      "expected_output": "validate_user({'name': 'A', 'age': -1}) -> ['name too short', 'invalid age']"
+    },
+    {
+      "id": "py-030",
+      "title": "Safe Division Calculator Guard",
+      "summary": "Build a clean arithmetic dispatcher that handles unknown operators and zero division.",
+      "code": "def calculate(a: float, op: str, b: float) -> float:\n\tif op == \"+\":\n\t\treturn a + b\n\tif op == \"-\":\n\t\treturn a - b\n\tif op == \"*\":\n\t\treturn a * b\n\tif op == \"/\":\n\t\tif b == 0:\n\t\t\traise ZeroDivisionError(\"cannot divide by zero\")\n\t\treturn a / b\n\traise ValueError(f\"unsupported op: {op}\")",
+      "walkthrough": [
+        "Supports +, -, *, and / cleanly with early returns.",
+        "Explicitly checks b == 0 before dividing.",
+        "Rejects unknown operators with a clear ValueError."
+      ],
+      "ai_concept": "Never silently swallow unsupported commands—raise an explicit error.",
+      "expected_output": "calculate(12, '/', 3) -> 4.0"
+    }
+  ]
+}

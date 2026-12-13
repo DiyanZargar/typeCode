@@ -1,0 +1,32 @@
+{
+  "topic": "Collections: List, Map & Set",
+  "days": "Days 6-12",
+  "lessons": [
+    {
+      "id": "java-003",
+      "title": "Frequency Map with getOrDefault",
+      "summary": "Count occurrences cleanly using HashMap and getOrDefault.",
+      "code": "import java.util.*;\n\npublic class SlipCounter {\n\tpublic static Map<String, Integer> count(List<String> slips) {\n\t\tMap<String, Integer> freq = new HashMap<>();\n\t\tfor (String s : slips) {\n\t\t\tfreq.put(s, freq.getOrDefault(s, 0) + 1);\n\t\t}\n\t\treturn freq;\n\t}\n}",
+      "walkthrough": [
+        "Program against the Map and List interfaces rather than concrete classes.",
+        "getOrDefault(s, 0) avoids null-pointer checks on unseen keys.",
+        "Builds a compact frequency table in O(n)."
+      ],
+      "ai_concept": "Declaring interface types (Map, List) keeps APIs flexible across implementations.",
+      "expected_output": "{c->v=3, e->w=1}"
+    },
+    {
+      "id": "java-004",
+      "title": "Filtering & Deduplicating with Set",
+      "summary": "Preserve insertion order while deduplicating using LinkedHashSet.",
+      "code": "import java.util.*;\n\npublic class Deduper {\n\tpublic static List<String> unique(List<String> items) {\n\t\treturn new ArrayList<>(new LinkedHashSet<>(items));\n\t}\n}",
+      "walkthrough": [
+        "LinkedHashSet removes duplicates while keeping original order.",
+        "Wraps back into an ArrayList for indexed access.",
+        "Concise standard-library solution with zero manual loops."
+      ],
+      "ai_concept": "Knowing standard collection semantics saves dozens of lines of custom code.",
+      "expected_output": "Unique ordered list"
+    }
+  ]
+}

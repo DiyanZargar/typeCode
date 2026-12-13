@@ -1,0 +1,19 @@
+{
+  "topic": "Storage, Serialization & State Persistence",
+  "days": "Days 20-22",
+  "lessons": [
+    {
+      "id": "js-015",
+      "title": "LocalStorage State Helper",
+      "summary": "Build a namespaced storage adapter for reading and writing JSON preferences.",
+      "code": "const store = {\n\tsave(key, value) {\n\t\tlocalStorage.setItem(key, JSON.stringify(value));\n\t},\n\tload(key, fallback) {\n\t\tconst raw = localStorage.getItem(key);\n\t\treturn raw ? JSON.parse(raw) : fallback;\n\t},\n};",
+      "walkthrough": [
+        "Centralizes JSON.stringify and JSON.parse in one helper.",
+        "Returns fallback cleanly when the key does not exist yet.",
+        "Avoids scattering raw localStorage calls across components."
+      ],
+      "ai_concept": "Abstracting browser storage behind a tiny adapter makes testing and migration easy.",
+      "expected_output": "Persists structured preferences"
+    }
+  ]
+}

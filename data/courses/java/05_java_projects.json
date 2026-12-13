@@ -1,0 +1,34 @@
+{
+  "topic": "Java Mini-Projects",
+  "days": "Days 26-30",
+  "lessons": [
+    {
+      "id": "java-009",
+      "title": "Project: Java Calculator Dispatcher",
+      "summary": "Use switch expressions and explicit validation for safe arithmetic.",
+      "is_project": true,
+      "code": "public class Calculator {\n\tpublic static double eval(double a, char op, double b) {\n\t\treturn switch (op) {\n\t\t\tcase '+' -> a + b;\n\t\t\tcase '-' -> a - b;\n\t\t\tcase '*' -> a * b;\n\t\t\tcase '/' -> {\n\t\t\t\tif (b == 0.0) throw new IllegalArgumentException(\"Zero divide\");\n\t\t\t\tyield a / b;\n\t\t\t}\n\t\t\tdefault -> throw new IllegalArgumentException(\"Bad op: \" + op);\n\t\t};\n\t}\n}",
+      "walkthrough": [
+        "Arrow switch expressions eliminate fall-through bugs.",
+        "Explicit zero-division check throws clear IllegalArgumentException.",
+        "Exhaustive default handles unsupported operators safely."
+      ],
+      "ai_concept": "Modern Java switch expressions return values cleanly without break statements.",
+      "expected_output": "Calculator.eval(15, '*', 3) -> 45.0"
+    },
+    {
+      "id": "java-010",
+      "title": "Project: Bounded Stack with History",
+      "summary": "Build a 0-100 counter that records previous values in an ArrayDeque for undo.",
+      "is_project": true,
+      "code": "import java.util.ArrayDeque;\n\npublic class UndoCounter {\n\tprivate int value = 0;\n\tprivate final ArrayDeque<Integer> history = new ArrayDeque<>();\n\n\tpublic int step(int delta) {\n\t\thistory.push(value);\n\t\tvalue = Math.max(0, Math.min(100, value + delta));\n\t\treturn value;\n\t}\n\n\tpublic int undo() {\n\t\tif (!history.isEmpty()) value = history.pop();\n\t\treturn value;\n\t}\n}",
+      "walkthrough": [
+        "ArrayDeque is Java's preferred fast stack implementation.",
+        "step() records current value before clamping next value into 0..100.",
+        "undo() safely checks !history.isEmpty() before popping."
+      ],
+      "ai_concept": "Recording state snapshots before mutation gives clean undo/rollback behavior.",
+      "expected_output": "Bounded 0..100 counter with undo()"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "topic": "Async/Await, Promises & Fetch",
+  "days": "Days 26-28",
+  "lessons": [
+    {
+      "id": "js-017",
+      "title": "Resilient Fetch JSON Client",
+      "summary": "Check response.ok explicitly because fetch() only rejects on network failures, not HTTP 404/500.",
+      "code": "async function fetchJson(url) {\n\tconst resp = await fetch(url);\n\tif (!resp.ok) {\n\t\tthrow new Error(`HTTP ${resp.status}`);\n\t}\n\treturn resp.json();\n}",
+      "walkthrough": [
+        "await fetch(url) waits for HTTP headers.",
+        "Checks !resp.ok so HTTP 4xx/5xx errors throw cleanly instead of failing silently.",
+        "Parses and returns JSON body."
+      ],
+      "ai_concept": "Forgetting to check resp.ok is one of the most common async JS bugs.",
+      "expected_output": "Returns parsed JSON or throws HTTP status error"
+    },
+    {
+      "id": "js-018",
+      "title": "Parallel Requests with Promise.all",
+      "summary": "Fetch independent endpoints concurrently instead of awaiting them sequentially.",
+      "code": "async function loadDashboard(userId) {\n\tconst [user, stats] = await Promise.all([\n\t\tfetchJson(`/api/users/${userId}`),\n\t\tfetchJson(`/api/stats/${userId}`),\n\t]);\n\treturn { user, stats };\n}",
+      "walkthrough": [
+        "Starts both network calls simultaneously.",
+        "Array destructuring unpacks both results in order.",
+        "Cuts total page-load latency in half compared to sequential awaits."
+      ],
+      "ai_concept": "Always parallelize independent async I/O with Promise.all.",
+      "expected_output": "{ user, stats }"
+    }
+  ]
+}

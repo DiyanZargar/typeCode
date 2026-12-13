@@ -1,0 +1,71 @@
+{
+  "topic": "Functions, Scope & Closures",
+  "days": "Days 14-16",
+  "lessons": [
+    {
+      "id": "py-021",
+      "title": "Pure Functions & Type Hints",
+      "summary": "Write pure functions whose output depends solely on their arguments.",
+      "code": "def compute_wpm(correct_chars: int, seconds: float) -> float:\n\tif seconds <= 0:\n\t\treturn 0.0\n\tminutes = seconds / 60.0\n\treturn round((correct_chars / 5.0) / minutes, 1)\n\nprint(compute_wpm(250, 50.0))",
+      "walkthrough": [
+        "Type annotations clarify expected inputs and return type.",
+        "Division-by-zero is prevented with an explicit guard.",
+        "Pure calculation makes testing trivial with zero external state."
+      ],
+      "ai_concept": "Type hints serve as machine-checked contracts for both your IDE and AI coding assistants.",
+      "expected_output": "60.0"
+    },
+    {
+      "id": "py-022",
+      "title": "Avoiding Mutable Default Arguments",
+      "summary": "Never use [] or {} as default function parameters; use None instead.",
+      "code": "def add_tag(tag: str, tags: list[str] | None = None) -> list[str]:\n\tresult = list(tags) if tags is not None else []\n\tif tag not in result:\n\t\tresult.append(tag)\n\treturn result\n\nprint(add_tag(\"python\"))",
+      "walkthrough": [
+        "Using None avoids Python's famous shared-default-list pitfall.",
+        "list(tags) copies input instead of mutating the caller's list.",
+        "Returns a fresh list containing the new tag."
+      ],
+      "ai_concept": "Catching mutable default bugs is one of the highest-value Python code review checks.",
+      "expected_output": "['python']"
+    },
+    {
+      "id": "py-023",
+      "title": "Closures for Bounded Stateful Counters",
+      "summary": "Return inner functions that remember bounded state without global variables.",
+      "code": "def make_counter(start: int = 0, limit: int = 100):\n\tval = max(0, min(limit, start))\n\tdef update(delta: int) -> int:\n\t\tnonlocal val\n\t\tval = max(0, min(limit, val + delta))\n\t\treturn val\n\treturn update\n\nc = make_counter(5)\nprint(c(-10), c(25), c(90))",
+      "walkthrough": [
+        "make_counter encapsulates val inside the closure scope.",
+        "nonlocal lets update modify val safely between calls.",
+        "Every call stays strictly inside 0..100."
+      ],
+      "ai_concept": "Closures encapsulate state cleanly when a full class would be overkill.",
+      "expected_output": "0 25 100"
+    },
+    {
+      "id": "py-024",
+      "title": "Higher-Order Functions & Callbacks",
+      "summary": "Pass functions as arguments to build reusable pipelines and filters.",
+      "code": "from typing import Callable\n\ndef apply_pipeline(val: float, steps: list[Callable[[float], float]]) -> float:\n\tfor fn in steps:\n\t\tval = fn(val)\n\treturn val\n\nout = apply_pipeline(10.0, [lambda x: x * 1.5, lambda x: x - 3.0])\nprint(out)",
+      "walkthrough": [
+        "Callable[[float], float] documents the exact function signature.",
+        "apply_pipeline threads val sequentially through each step.",
+        "Easy to extend by adding another transform function."
+      ],
+      "ai_concept": "Composable function pipelines replace rigid if/elif branching.",
+      "expected_output": "12.0"
+    },
+    {
+      "id": "py-025",
+      "title": "Simple Recursion with Base Case",
+      "summary": "Solve nested tree/folder problems cleanly using recursion with an explicit base case.",
+      "code": "def sum_nested(node: int | list) -> int:\n\tif isinstance(node, int):\n\t\treturn node\n\treturn sum(sum_nested(child) for child in node)\n\nprint(sum_nested([1, [2, 3], [4, [5]]]))",
+      "walkthrough": [
+        "Base case: if node is an int, return it directly.",
+        "Recursive case: sum the result of calling sum_nested on each child.",
+        "Handles arbitrary nesting depth cleanly."
+      ],
+      "ai_concept": "Always verify the base case and shrinking input when reviewing recursive code.",
+      "expected_output": "15"
+    }
+  ]
+}

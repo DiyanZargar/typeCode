@@ -1,0 +1,32 @@
+{
+  "topic": "Error Handling & Defensive Parsing",
+  "days": "Days 17-19",
+  "lessons": [
+    {
+      "id": "js-013",
+      "title": "Safe JSON.parse Wrapper",
+      "summary": "Prevent malformed JSON strings from crashing your client app.",
+      "code": "function safeJsonParse(raw, fallback = null) {\n\ttry {\n\t\treturn JSON.parse(raw);\n\t} catch {\n\t\treturn fallback;\n\t}\n}\nconsole.log(safeJsonParse('{\"ok\":true}'), safeJsonParse(\"bad\"));",
+      "walkthrough": [
+        "Wraps JSON.parse in try/catch.",
+        "Returns a predictable fallback value when parsing fails.",
+        "Essential when reading localStorage or untrusted text."
+      ],
+      "ai_concept": "Always wrap JSON.parse on persisted client storage so corrupted entries recover gracefully.",
+      "expected_output": "{ ok: true } null"
+    },
+    {
+      "id": "js-014",
+      "title": "Input Validation & Error Objects",
+      "summary": "Throw descriptive Error instances when invalid arguments are passed.",
+      "code": "function divide(a, b) {\n\tif (typeof a !== \"number\" || typeof b !== \"number\") {\n\t\tthrow new TypeError(\"Expected numeric inputs\");\n\t}\n\tif (b === 0) throw new RangeError(\"Division by zero\");\n\treturn a / b;\n}",
+      "walkthrough": [
+        "Uses TypeError for wrong types and RangeError for invalid numeric domain.",
+        "Fails early before computing.",
+        "Makes debugging stack traces immediate."
+      ],
+      "ai_concept": "Specific Error subclasses help callers distinguish retryable vs bug errors.",
+      "expected_output": "divide(10, 2) -> 5"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "topic": "File Management, Pathlib & JSON",
+  "days": "Days 20-22",
+  "lessons": [
+    {
+      "id": "py-031",
+      "title": "Cross-Platform Paths with Pathlib",
+      "summary": "Build OS-independent file paths with pathlib.Path instead of fragile string concatenation.",
+      "code": "from pathlib import Path\n\nbase_dir = Path(\"storage\")\nlog_path = base_dir / \"logs\" / \"app.txt\"\nlog_path.parent.mkdir(parents=True, exist_ok=True)\nlog_path.write_text(\"started\\n\", encoding=\"utf-8\")\nprint(log_path.name)",
+      "walkthrough": [
+        "Path('storage') / 'logs' joins segments cleanly on macOS, Linux, and Windows.",
+        "mkdir(parents=True, exist_ok=True) creates missing directories safely.",
+        "Always specify encoding='utf-8' when reading or writing text."
+      ],
+      "ai_concept": "pathlib.Path eliminates platform path-separator bugs automatically.",
+      "expected_output": "app.txt"
+    },
+    {
+      "id": "py-032",
+      "title": "Reading & Filtering Log Files",
+      "summary": "Stream a text file line by line with a context manager (with open).",
+      "code": "from pathlib import Path\n\ndef count_errors(path: Path) -> int:\n\tif not path.exists():\n\t\treturn 0\n\tcount = 0\n\twith path.open(\"r\", encoding=\"utf-8\") as fh:\n\t\tfor line in fh:\n\t\t\tif \"ERROR\" in line:\n\t\t\t\tcount += 1\n\treturn count",
+      "walkthrough": [
+        "Checks path.exists() before opening.",
+        "with open(...) guarantees the file closes even if an error occurs.",
+        "Iterating 'for line in fh' streams large files without loading everything into RAM."
+      ],
+      "ai_concept": "Streaming files line by line keeps memory O(1) even on gigabyte logs.",
+      "expected_output": "count_errors(Path('app.log')) -> int"
+    },
+    {
+      "id": "py-033",
+      "title": "Saving & Loading JSON Configs",
+      "summary": "Serialize Python dictionaries to formatted JSON files and parse them back.",
+      "code": "import json\nfrom pathlib import Path\n\ndef save_json(path: Path, data: dict) -> None:\n\tpath.parent.mkdir(parents=True, exist_ok=True)\n\twith path.open(\"w\", encoding=\"utf-8\") as fh:\n\t\tjson.dump(data, fh, indent=2)\n\ndef load_json(path: Path) -> dict:\n\twith path.open(\"r\", encoding=\"utf-8\") as fh:\n\t\treturn json.load(fh)",
+      "walkthrough": [
+        "json.dump(..., indent=2) formats JSON cleanly for human editing.",
+        "Parent directory is ensured before writing.",
+        "json.load parses the file directly back into Python types."
+      ],
+      "ai_concept": "Separating config data into JSON files keeps application logic clean and configurable.",
+      "expected_output": "Writes and reads formatted JSON"
+    },
+    {
+      "id": "py-034",
+      "title": "Parsing CSV Rows into Records",
+      "summary": "Read structured CSV files using csv.DictReader for column-name access.",
+      "code": "import csv\nfrom io import StringIO\n\nraw = \"name,wpm\\nAda,72\\nLin,65\\n\"\nreader = csv.DictReader(StringIO(raw))\nfast = [r[\"name\"] for r in reader if int(r[\"wpm\"]) >= 70]\nprint(fast)",
+      "walkthrough": [
+        "csv.DictReader maps each row to a dict keyed by header column names.",
+        "StringIO wraps an in-memory string like a file object for testing.",
+        "Explicitly converts string cell r['wpm'] to int before comparing."
+      ],
+      "ai_concept": "Always cast CSV string fields explicitly before performing numeric comparisons.",
+      "expected_output": "['Ada']"
+    },
+    {
+      "id": "py-035",
+      "title": "Atomic File Writes (Safe Persistence)",
+      "summary": "Write to a temporary file and rename it so crashes never leave half-written data.",
+      "code": "from pathlib import Path\n\ndef write_atomic(target: Path, content: str) -> None:\n\ttmp = target.with_suffix(\".tmp\")\n\ttmp.write_text(content, encoding=\"utf-8\")\n\ttmp.replace(target)",
+      "walkthrough": [
+        "Writes complete content to a sibling .tmp file first.",
+        "tmp.replace(target) atomically swaps the file on POSIX systems.",
+        "Protects config or state files from corruption during power loss."
+      ],
+      "ai_concept": "Atomic write-then-rename is standard practice for reliable local storage.",
+      "expected_output": "Safely updates target file"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "topic": "Typed Projects & State Machines",
+  "days": "Days 25-30",
+  "lessons": [
+    {
+      "id": "ts-009",
+      "title": "Project: Typed Calculator Dispatcher",
+      "summary": "Combine union operator types, Record mapping, and zero-division guards.",
+      "is_project": true,
+      "code": "type Operator = \"+\" | \"-\" | \"*\" | \"/\";\n\nconst OPS: Record<Operator, (a: number, b: number) => number> = {\n\t\"+\": (a, b) => a + b,\n\t\"-\": (a, b) => a - b,\n\t\"*\": (a, b) => a * b,\n\t\"/\": (a, b) => {\n\t\tif (b === 0) throw new Error(\"Zero division\");\n\t\treturn a / b;\n\t},\n};\n\nexport function calculate(a: number, op: Operator, b: number): number {\n\treturn Number(OPS[op](a, b).toFixed(4));\n}",
+      "walkthrough": [
+        "Record<Operator, ...> forces every operator in the union to be implemented.",
+        "Missing an operator causes an immediate TypeScript compile error.",
+        "Explicitly guards against dividing by zero."
+      ],
+      "ai_concept": "Record<Union, Handler> ensures exhaustive handling of every command variant.",
+      "expected_output": "calculate(9, '*', 7) -> 63"
+    },
+    {
+      "id": "ts-010",
+      "title": "Project: Exhaustive State Reducer",
+      "summary": "Use never exhaustiveness checks so every action variant is guaranteed handled.",
+      "is_project": true,
+      "code": "type Action =\n\t| { type: \"INC\"; step: number }\n\t| { type: \"DEC\"; step: number }\n\t| { type: \"RESET\" };\n\nfunction reducer(count: number, action: Action): number {\n\tswitch (action.type) {\n\t\tcase \"INC\": return Math.min(100, count + action.step);\n\t\tcase \"DEC\": return Math.max(0, count - action.step);\n\t\tcase \"RESET\": return 0;\n\t\tdefault: {\n\t\t\tconst _exhaustive: never = action;\n\t\t\treturn _exhaustive;\n\t\t}\n\t}\n}",
+      "walkthrough": [
+        "Each Action variant carries only its required payload.",
+        "INC and DEC clamp strictly between 0 and 100.",
+        "Assigning default to 'never' fails compilation if a new Action is added later."
+      ],
+      "ai_concept": "Exhaustive reducers are the gold standard for predictable UI/business state machines.",
+      "expected_output": "Type-safe 0..100 state transitions"
+    }
+  ]
+}
