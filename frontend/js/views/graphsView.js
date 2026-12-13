@@ -275,19 +275,24 @@ export async function renderGraphsView(container, ctx, params = {}) {
     const keyByChar = new Map(all_key_stats.map((k) => [k.key_char, k]));
     if (focusedKey && !keyByChar.has(focusedKey)) focusedKey = null;
 
-    // Top 5 priority pills only (no huge ugly list!)
-    const topPills = (weak_keys.length ? weak_keys : all_key_stats).slice(0, 5);
+    // All detected weak keys (or practiced keys) for the scalable dropdown selector
+    const dropdownKeys = (weak_keys.length ? weak_keys : all_key_stats).slice(0, 40);
+    const wordList = (hesitated_words || []).slice(0, 30);
+    const wordByText = new Map(wordList.map((w) => [w.word, w]));
 
-    const focusedStat = focusedKey ? keyByChar.get(focusedKey) : null;
-    const focusedConfs = focusedKey
-      ? confusion_pairs.filter((cp) => cp.expected_char === focusedKey || cp.typed_char === focusedKey)
+    const focusedStat = focusedKey && !focusedKey.startsWith('word:') ? keyByChar.get(focusedKey) : null;
+    const focusedWordObj = focusedKey && focusedKey.startsWith('word:') ? wordByText.get(focusedKey.slice(5)) : null;
+
+    const activeChar = focusedStat ? focusedStat.key_char : null;
+    const focusedConfs = activeChar
+      ? confusion_pairs.filter((cp) => cp.expected_char === activeChar || cp.typed_char === activeChar)
       : confusion_pairs.slice(0, 4);
-    const focusedBigrams = focusedKey
-      ? weak_bigrams.filter((bg) => bg.bigram.includes(focusedKey)).slice(0, 4)
+    const focusedBigrams = activeChar
+      ? weak_bigrams.filter((bg) => bg.bigram.includes(activeChar)).slice(0, 4)
       : [];
-    const focusedWords = focusedKey
-      ? (hesitated_words || []).filter((w) => w.word.includes(focusedKey.toLowerCase())).slice(0, 4)
-      : (hesitated_words || []).slice(0, 4);
+    const focusedWords = activeChar
+      ? wordList.filter((w) => w.word.includes(activeChar.toLowerCase())).slice(0, 4)
+      : wordList.slice(0, 4);
 
     container.innerHTML = `
       <div class="dash-header">
@@ -380,25 +385,44 @@ export async function renderGraphsView(container, ctx, params = {}) {
         </section>
       </div>
 
-      <!-- Section 3: Visual Keyboard Heatmap + Interactive Weakness Explorer (No Ugly Giant Lists!) -->
+      <!-- Section 3: Visual Keyboard Heatmap + Scalable Weakness Dropdown (Zero UI Bloat!) -->
       <section class="card">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.85rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
           <div>
             <div class="card-title" style="margin-bottom:0.15rem;">Weakness Map &amp; Improvement</div>
             <p style="font-size:0.82rem; color:var(--text-muted);">
-              Click any highlighted key on the keyboard or top focus pill below to inspect how that specific weakness is improving.
+              Choose any weakness from the dropdown or click a key on the keyboard to inspect its progress.
             </p>
           </div>
-          ${focusedKey ? `<button type="button" class="btn btn-primary btn-sm" id="btn-practice-key" data-key="${escapeHtml(focusedKey)}">Practice '${escapeHtml(focusedKey)}'</button>` : ''}
-        </div>
 
-        <div class="focus-pills-row">
-          <button type="button" class="focus-pill" data-focus-key="" aria-pressed="${focusedKey === null}">All Weaknesses</button>
-          ${topPills.map((k) => {
-            const conf = confusion_pairs.find((cp) => cp.expected_char === k.key_char);
-            const label = conf ? `'${k.key_char}' → '${conf.typed_char}'` : `'${k.key_char}' (${Math.round(k.ema_accuracy)}%)`;
-            return `<button type="button" class="focus-pill" data-focus-key="${escapeHtml(k.key_char)}" aria-pressed="${focusedKey === k.key_char}">${escapeHtml(label)}</button>`;
-          }).join('')}
+          <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <label for="weakness-focus-select" class="visually-hidden">Filter weakness graph</label>
+            <select id="weakness-focus-select" class="select" style="inline-size:auto; min-inline-size:210px; padding:0.4rem 0.7rem; font-size:0.85rem;">
+              <option value="" ${focusedKey === null ? 'selected' : ''}>All Weaknesses (Overview)</option>
+              ${dropdownKeys.length ? `
+                <optgroup label="Keys &amp; Substitutions">
+                  ${dropdownKeys.map((k) => {
+                    const conf = confusion_pairs.find((cp) => cp.expected_char === k.key_char);
+                    const lbl = conf
+                      ? `Key '${k.key_char}' → '${conf.typed_char}' (${conf.error_count}×)`
+                      : `Key '${k.key_char === ' ' ? 'Space' : k.key_char}' (${Math.round(k.ema_accuracy)}% • ${Math.round(k.ema_latency_ms)}ms)`;
+                    return `<option value="${escapeHtml(k.key_char)}" ${focusedKey === k.key_char ? 'selected' : ''}>${escapeHtml(lbl)}</option>`;
+                  }).join('')}
+                </optgroup>
+              ` : ''}
+              ${wordList.length ? `
+                <optgroup label="Words with Pauses">
+                  ${wordList.map((w) => {
+                    const val = `word:${w.word}`;
+                    return `<option value="${escapeHtml(val)}" ${focusedKey === val ? 'selected' : ''}>Word "${escapeHtml(w.word)}" (${w.pause_count} pauses • ${Math.round(w.ema_latency_ms)}ms)</option>`;
+                  }).join('')}
+                </optgroup>
+              ` : ''}
+            </select>
+
+            ${focusedStat ? `<button type="button" class="btn btn-primary btn-sm" id="btn-practice-key" data-key="${escapeHtml(focusedStat.key_char)}">Practice '${escapeHtml(focusedStat.key_char)}'</button>` : ''}
+            ${focusedWordObj ? `<button type="button" class="btn btn-primary btn-sm" id="btn-practice-key" data-key="${escapeHtml(focusedWordObj.word.split('').join(','))}">Practice Word</button>` : ''}
+          </div>
         </div>
 
         <div class="dash-grid" style="align-items:center;">
@@ -415,12 +439,20 @@ export async function renderGraphsView(container, ctx, params = {}) {
                 </span>
               </div>
               ${buildSingleKeyHistorySvg(focusedStat.key_char, timeline, focusedStat)}
+            ` : focusedWordObj ? `
+              <div style="margin-bottom:0.5rem;">
+                <strong>Word "${escapeHtml(focusedWordObj.word)}" Key Breakdown</strong>
+                <span style="font-size:0.82rem; color:var(--text-muted); margin-left:0.5rem;">
+                  ${focusedWordObj.pause_count} pauses • ${Math.round(focusedWordObj.baseline_latency_ms)} → ${Math.round(focusedWordObj.ema_latency_ms)} ms
+                </span>
+              </div>
+              ${buildKeyImprovementBars(Array.from(new Set(focusedWordObj.word.split(''))).map((ch) => keyByChar.get(ch)).filter(Boolean))}
             ` : `
               <div style="margin-bottom:0.5rem;">
                 <strong>Baseline vs Current Accuracy on Top Weak Keys</strong>
                 <span style="font-size:0.82rem; color:var(--text-muted); margin-left:0.5rem;">Gray = start • Highlighted = now</span>
               </div>
-              ${buildKeyImprovementBars(topPills)}
+              ${buildKeyImprovementBars(dropdownKeys)}
             `}
           </div>
         </div>
@@ -456,7 +488,7 @@ export async function renderGraphsView(container, ctx, params = {}) {
     kb.render(container.querySelector('#graphs-heatmap-mount'), {
       handMode: 'off',
       heatmapStats: all_key_stats,
-      selectedKey: focusedKey,
+      selectedKey: activeChar,
       onKeyClick: (ch, st) => {
         if (!st) {
           ctx.toast(`No typing data yet for '${ch === ' ' ? 'Space' : ch}'`);
@@ -475,17 +507,16 @@ export async function renderGraphsView(container, ctx, params = {}) {
       });
     });
 
-    container.querySelectorAll('[data-focus-key]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        focusedKey = btn.dataset.focusKey || null;
-        load();
-      });
+    container.querySelector('#weakness-focus-select').addEventListener('change', (e) => {
+      focusedKey = e.target.value || null;
+      load();
     });
 
     const practiceBtn = container.querySelector('#btn-practice-key');
     if (practiceBtn) {
       practiceBtn.addEventListener('click', () => {
-        ctx.navigate('practice', { mode: 'words', focusKeys: [practiceBtn.dataset.key] });
+        const keys = practiceBtn.dataset.key.split(',').filter(Boolean);
+        ctx.navigate('practice', { mode: 'words', focusKeys: keys });
       });
     }
 
