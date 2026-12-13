@@ -6,7 +6,7 @@ from pathlib import Path
 
 from backend.core.database import DatabaseManager
 from backend.engines.adaptive_engine import AdaptiveEngine
-from backend.models.schemas import BigramStatInput, ConfusionPairInput, KeyStatInput, SessionSubmit
+from backend.models.schemas import BigramStatInput, ConfusionPairInput, KeyStatInput, SessionSubmit, WordStatInput
 from backend.repositories.telemetry_repo import TelemetryRepository
 from backend.repositories.user_repo import UserRepository
 from config.settings import load_settings
@@ -50,6 +50,10 @@ def test_one_off_typo_ignored_while_patterns_and_pauses_are_learned(tmp_path: Pa
         bigram_stats=[
             BigramStatInput(bigram="cv", attempts=8, errors=4, avg_latency_ms=340.0),
         ],
+        word_stats=[
+            WordStatInput(word="covet", attempts=2, pauses=3, errors=1, avg_latency_ms=410.0),
+            WordStatInput(word="quick", attempts=1, pauses=1, errors=0, avg_latency_ms=330.0),
+        ],
     )
 
     analysis = engine.ingest_session(submission)
@@ -62,3 +66,7 @@ def test_one_off_typo_ignored_while_patterns_and_pauses_are_learned(tmp_path: Pa
     assert "o" not in weak_chars
     assert all(cp["expected_char"] != "o" for cp in analysis["confusion_pairs"])
     assert analysis["confusion_pairs"][0]["expected_char"] == "c"
+    # Recurring word pause on 'covet' is detected; one-off pause on 'quick' is filtered out
+    hesitated = [w["word"] for w in analysis["hesitated_words"]]
+    assert "covet" in hesitated
+    assert "quick" not in hesitated

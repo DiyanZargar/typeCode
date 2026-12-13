@@ -163,10 +163,68 @@ class TelemetryRepository(BaseRepository[dict[str, Any]]):
         """Reset all weakness telemetry for a user."""
         removed = 0
         with self.db.connect() as conn:
-            for tbl in ("key_stats", "confusion_pairs", "bigram_stats"):
+            for tbl in ("key_stats", "confusion_pairs", "bigram_stats", "word_stats"):
                 cur = conn.execute(f"DELETE FROM {tbl} WHERE user_id = ?", (user_id,))
                 removed += int(cur.rowcount)
         return removed
+
+    def get_word_stats(self, user_id: int, limit: int = 40) -> list[dict[str, Any]]:
+        with self.db.connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT * FROM word_stats
+                WHERE user_id = ?
+                ORDER BY weakness_score DESC, pause_count DESC, error_count DESC
+                LIMIT ?
+                """,
+                (user_id, limit),
+            ).fetchall()
+            return [self._map_row(r) for r in rows]
+
+    def get_word_stat_map(self, user_id: int) -> dict[str, dict[str, Any]]:
+        with self.db.connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM word_stats WHERE user_id = ?",
+                (user_id,),
+            ).fetchall()
+            return {r["word"]: self._map_row(r) for r in rows}
+
+    def upsert_word_stat(
+        self,
+        user_id: int,
+        word: str,
+        attempts_delta: int,
+        pause_delta: int,
+        error_delta: int,
+        ema_latency_ms: float,
+        weakness_score: float,
+    ) -> None:
+        with self.db.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO word_stats (
+                    user_id, word, attempts, pause_count, error_count,
+                    baseline_latency_ms, ema_latency_ms, weakness_score, last_seen_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+                ON CONFLICT(user_id, word) DO UPDATE SET
+                    attempts = word_stats.attempts + excluded.attempts,
+                    pause_count = word_stats.pause_count + excluded.pause_count,
+                    error_count = word_stats.error_count + excluded.error_count,
+                    ema_latency_ms = excluded.ema_latency_ms,
+                    weakness_score = excluded.weakness_score,
+                    last_seen_at = datetime('now')
+                """,
+                (
+                    user_id,
+                    word,
+                    attempts_delta,
+                    pause_delta,
+                    error_delta,
+                    round(ema_latency_ms, 2),
+                    round(ema_latency_ms, 2),
+                    round(weakness_score, 4),
+                ),
+            )
 
     def prune_capped_tables(
         self,
@@ -238,4 +296,20 @@ class TelemetryRepository(BaseRepository[dict[str, Any]]):
                 (user_id, user_id, max_key_stats),
             )
             deleted["key_stats"] += int(cur.rowcount)
+
+            # 5. Enforce hard cap on word_stats (100 compact rows per user)
+            cur = conn.execute(
+                """
+                DELETE FROM word_stats
+                WHERE user_id = ?
+                  AND rowid NOT IN (
+                    SELECT rowid FROM word_stats
+                    WHERE user_id = ?
+                    ORDER BY weakness_score DESC, pause_count DESC
+                    LIMIT 100
+                  )
+                """,
+                (user_id, user_id),
+            )
+            deleted["word_stats"] = int(cur.rowcount)
         return deleted

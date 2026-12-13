@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS sessions (
     correct_chars INTEGER NOT NULL,
     error_chars INTEGER NOT NULL,
     weak_keys_targeted TEXT NOT NULL DEFAULT '[]',
+    pattern_snapshot TEXT NOT NULL DEFAULT '{}',
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
@@ -86,6 +87,20 @@ CREATE TABLE IF NOT EXISTS bigram_stats (
     weakness_score REAL NOT NULL DEFAULT 0.0,
     last_seen_at TEXT NOT NULL DEFAULT (datetime('now')),
     PRIMARY KEY (user_id, bigram),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS word_stats (
+    user_id INTEGER NOT NULL,
+    word TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    pause_count INTEGER NOT NULL DEFAULT 0,
+    error_count INTEGER NOT NULL DEFAULT 0,
+    baseline_latency_ms REAL NOT NULL DEFAULT 180.0,
+    ema_latency_ms REAL NOT NULL DEFAULT 180.0,
+    weakness_score REAL NOT NULL DEFAULT 0.0,
+    last_seen_at TEXT NOT NULL DEFAULT (datetime('now')),
+    PRIMARY KEY (user_id, word),
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
@@ -154,6 +169,9 @@ class DatabaseManager:
                 conn.execute("ALTER TABLE key_stats ADD COLUMN baseline_accuracy REAL NOT NULL DEFAULT 100.0")
             if "baseline_latency_ms" not in cols:
                 conn.execute("ALTER TABLE key_stats ADD COLUMN baseline_latency_ms REAL NOT NULL DEFAULT 180.0")
+            sess_cols = {r["name"] for r in conn.execute("PRAGMA table_info(sessions)").fetchall()}
+            if "pattern_snapshot" not in sess_cols:
+                conn.execute("ALTER TABLE sessions ADD COLUMN pattern_snapshot TEXT NOT NULL DEFAULT '{}'")
 
     def vacuum_incremental(self, pages: int = 200) -> None:
         """Reclaim freed SQLite pages without blocking."""
@@ -179,6 +197,7 @@ class DatabaseManager:
             "key_stats",
             "confusion_pairs",
             "bigram_stats",
+            "word_stats",
             "lesson_progress",
         ]
         counts: dict[str, int] = {}

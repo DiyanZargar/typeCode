@@ -193,6 +193,7 @@ export function mountTypingWidget(rootEl, {
         key_stats: summary.key_stats,
         confusion_pairs: summary.confusion_pairs,
         bigram_stats: summary.bigram_stats,
+        word_stats: summary.word_stats || [],
       });
 
       const passedLesson = Boolean(resp.lesson_progress?.completed);

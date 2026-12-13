@@ -78,6 +78,7 @@ def get_user_analytics(
         "all_key_stats": weakness["all_key_stats"],
         "confusion_pairs": weakness["confusion_pairs"],
         "weak_bigrams": weakness["weak_bigrams"],
+        "hesitated_words": weakness["hesitated_words"],
     }
 
 

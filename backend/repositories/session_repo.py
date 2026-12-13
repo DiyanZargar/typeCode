@@ -18,6 +18,10 @@ class SessionRepository(BaseRepository[dict[str, Any]]):
             item["weak_keys_targeted"] = json.loads(item.get("weak_keys_targeted") or "[]")
         except json.JSONDecodeError:
             item["weak_keys_targeted"] = []
+        try:
+            item["pattern_snapshot"] = json.loads(item.get("pattern_snapshot") or "{}")
+        except json.JSONDecodeError:
+            item["pattern_snapshot"] = {}
         return item
 
     def create(
@@ -35,6 +39,7 @@ class SessionRepository(BaseRepository[dict[str, Any]]):
         correct_chars: int,
         error_chars: int,
         weak_keys_targeted: list[str],
+        pattern_snapshot: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         with self.db.connect() as conn:
             cursor = conn.execute(
@@ -42,8 +47,9 @@ class SessionRepository(BaseRepository[dict[str, Any]]):
                 INSERT INTO sessions (
                     user_id, mode, sub_mode, lesson_id, duration_seconds,
                     wpm, raw_wpm, accuracy, consistency,
-                    total_chars, correct_chars, error_chars, weak_keys_targeted
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    total_chars, correct_chars, error_chars,
+                    weak_keys_targeted, pattern_snapshot
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     user_id,
@@ -59,6 +65,7 @@ class SessionRepository(BaseRepository[dict[str, Any]]):
                     correct_chars,
                     error_chars,
                     json.dumps(weak_keys_targeted),
+                    json.dumps(pattern_snapshot or {}),
                 ),
             )
             session_id = int(cursor.lastrowid)
@@ -199,7 +206,7 @@ class SessionRepository(BaseRepository[dict[str, Any]]):
                 rows = conn.execute(
                     """
                     SELECT id, mode, wpm, raw_wpm, accuracy, consistency,
-                           total_chars, correct_chars, error_chars, created_at
+                           total_chars, correct_chars, error_chars, pattern_snapshot, created_at
                     FROM sessions
                     WHERE user_id = ? AND datetime(created_at) >= datetime('now', ?)
                     ORDER BY id ASC
@@ -210,7 +217,7 @@ class SessionRepository(BaseRepository[dict[str, Any]]):
                 rows = conn.execute(
                     """
                     SELECT id, mode, wpm, raw_wpm, accuracy, consistency,
-                           total_chars, correct_chars, error_chars, created_at
+                           total_chars, correct_chars, error_chars, pattern_snapshot, created_at
                     FROM sessions
                     WHERE user_id = ?
                     ORDER BY id ASC
@@ -249,7 +256,14 @@ class SessionRepository(BaseRepository[dict[str, Any]]):
                 (user_id,),
             ).fetchone()
 
-        timeline = [dict(r) for r in rows]
+        timeline = []
+        for r in rows:
+            d = dict(r)
+            try:
+                d["pattern_snapshot"] = json.loads(d.get("pattern_snapshot") or "{}")
+            except json.JSONDecodeError:
+                d["pattern_snapshot"] = {}
+            timeline.append(d)
         full = [dict(r) for r in all_rows]
 
         def summarize(items: list[dict[str, Any]]) -> dict[str, Any]:

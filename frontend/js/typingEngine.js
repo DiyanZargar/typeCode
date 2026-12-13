@@ -116,7 +116,7 @@ export class TypingSessionEngine {
       this.confusionCounts.set(confKey, (this.confusionCounts.get(confKey) || 0) + 1);
     }
 
-    this.keyEvents.push({ expected, latencyMs, isCorrect });
+    this.keyEvents.push({ expected, latencyMs, isCorrect, cursor: this.cursor });
 
     if (
       this.prevExpectedChar !== null &&
@@ -261,6 +261,51 @@ export class TypingSessionEngine {
       avg_latency_ms: Math.round((st.totalLatencyMs / Math.max(1, st.attempts)) * 10) / 10,
     }));
 
+    // Compute per-word hesitation pauses & error counts
+    const wordRanges = [];
+    let wStart = null;
+    for (let i = 0; i <= this.chars.length; i += 1) {
+      const ch = this.chars[i];
+      const isSep = ch === undefined || ch === ' ' || ch === '\n' || ch === '\t';
+      if (!isSep && wStart === null) {
+        wStart = i;
+      } else if (isSep && wStart !== null) {
+        const wStr = this.chars.slice(wStart, i).join('').replace(/[^a-zA-Z0-9'-]/g, '').toLowerCase();
+        if (wStr.length >= 2) {
+          wordRanges.push({ start: wStart, end: i - 1, word: wStr });
+        }
+        wStart = null;
+      }
+    }
+
+    const wordAgg = new Map();
+    for (const wr of wordRanges) {
+      const evs = this.keyEvents.filter((e, idx) => idx > 0 && e.cursor >= wr.start && e.cursor <= wr.end);
+      if (evs.length === 0) continue;
+      const pauses = evs.filter((e) => e.latencyMs > hesitationThreshold).length;
+      const errors = evs.filter((e) => !e.isCorrect).length;
+      const avgLat = evs.reduce((sum, e) => sum + e.latencyMs, 0) / evs.length;
+      // Only send words that had pauses, errors, or high avg latency to keep payload light
+      if (pauses > 0 || errors > 0 || avgLat > medianLatencyMs * 1.45) {
+        const prev = wordAgg.get(wr.word) || { attempts: 0, pauses: 0, errors: 0, totalLat: 0 };
+        prev.attempts += 1;
+        prev.pauses += pauses;
+        prev.errors += errors;
+        prev.totalLat += avgLat;
+        wordAgg.set(wr.word, prev);
+      }
+    }
+
+    const wordStats = Array.from(wordAgg.entries())
+      .map(([word, st]) => ({
+        word,
+        attempts: st.attempts,
+        pauses: st.pauses,
+        errors: st.errors,
+        avg_latency_ms: Math.round((st.totalLat / Math.max(1, st.attempts)) * 10) / 10,
+      }))
+      .slice(0, 25);
+
     const summary = {
       ...m,
       duration_seconds: Math.max(0.5, m.elapsedSec),
@@ -271,6 +316,7 @@ export class TypingSessionEngine {
       key_stats: keyStats,
       confusion_pairs: confusionPairs,
       bigram_stats: bigramStats,
+      word_stats: wordStats,
     };
     this.onComplete(summary);
     return summary;

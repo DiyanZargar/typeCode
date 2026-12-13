@@ -14,6 +14,7 @@ export async function renderPracticeView(container, ctx, params = {}) {
     wordCount: params.wordCount || cfg.practice.default_word_count || 30,
     includePunctuation: Boolean(params.includePunctuation),
     includeNumbers: Boolean(params.includeNumbers),
+    focusKeys: Array.isArray(params.focusKeys) ? params.focusKeys : [],
     customText: params.customText || '',
     activeWidget: null,
   };
@@ -104,6 +105,7 @@ export async function renderPracticeView(container, ctx, params = {}) {
       word_count: reqCount,
       include_punctuation: state.includePunctuation,
       include_numbers: state.includeNumbers,
+      focus_keys: state.focusKeys,
       custom_text: state.mode === 'custom' ? state.customText || 'type your custom text here to begin' : null,
     });
 

@@ -16,6 +16,7 @@ def submit_session(payload: SessionSubmit, c: AppContainer = Depends(get_contain
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
 
+    pattern_snapshot = c.adaptive_engine.build_session_snapshot(payload)
     session_row = c.session_repo.create(
         user_id=payload.user_id,
         mode=payload.mode,
@@ -30,6 +31,7 @@ def submit_session(payload: SessionSubmit, c: AppContainer = Depends(get_contain
         correct_chars=payload.correct_chars,
         error_chars=payload.error_chars,
         weak_keys_targeted=payload.weak_keys_targeted,
+        pattern_snapshot=pattern_snapshot,
     )
 
     c.user_repo.record_session_summary(

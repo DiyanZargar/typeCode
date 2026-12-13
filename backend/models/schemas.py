@@ -43,6 +43,14 @@ class BigramStatInput(BaseModel):
     avg_latency_ms: float = Field(..., ge=0.0, le=10000.0)
 
 
+class WordStatInput(BaseModel):
+    word: str = Field(..., min_length=1, max_length=32)
+    attempts: int = Field(..., ge=1)
+    pauses: int = Field(default=0, ge=0)
+    errors: int = Field(default=0, ge=0)
+    avg_latency_ms: float = Field(..., ge=0.0, le=10000.0)
+
+
 class SessionSubmit(BaseModel):
     user_id: int = Field(..., ge=1)
     mode: Literal["time", "words", "quote", "zen", "custom", "adaptive", "lesson"]
@@ -61,6 +69,7 @@ class SessionSubmit(BaseModel):
     key_stats: list[KeyStatInput] = Field(default_factory=list)
     confusion_pairs: list[ConfusionPairInput] = Field(default_factory=list)
     bigram_stats: list[BigramStatInput] = Field(default_factory=list)
+    word_stats: list[WordStatInput] = Field(default_factory=list)
 
 
 class PracticeRequest(BaseModel):

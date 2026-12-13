@@ -68,6 +68,7 @@ class AdaptiveEngine(BaseAnalyzer):
         """Update compact SQLite aggregates with session accuracy, hesitations, and substitutions."""
         existing_keys = self.repo.get_key_stat_map(submission.user_id)
         existing_bigrams = self.repo.get_bigram_stat_map(submission.user_id)
+        existing_words = self.repo.get_word_stat_map(submission.user_id)
 
         for cp in submission.confusion_pairs:
             if cp.expected_char == cp.typed_char:
@@ -159,7 +160,67 @@ class AdaptiveEngine(BaseAnalyzer):
                 weakness_score=bg_weakness,
             )
 
+        for ws in submission.word_stats:
+            clean_word = ws.word.strip().lower()
+            if len(clean_word) < 2:
+                continue
+            session_lat = min(self.max_clamp_ms, max(60.0, ws.avg_latency_ms))
+            prev_w = existing_words.get(clean_word)
+            if prev_w:
+                total_attempts = int(prev_w["attempts"]) + ws.attempts
+                total_pauses = int(prev_w["pause_count"]) + ws.pauses
+                total_errors = int(prev_w["error_count"]) + ws.errors
+                ema_lat = (self.alpha * session_lat) + ((1.0 - self.alpha) * float(prev_w["ema_latency_ms"]))
+            else:
+                total_attempts = ws.attempts
+                total_pauses = ws.pauses
+                total_errors = ws.errors
+                ema_lat = session_lat
+
+            word_acc = max(0.0, 100.0 - (total_errors / max(1, total_attempts)) * 30.0)
+            w_score = self._compute_pattern_weakness(
+                attempts=total_attempts,
+                errors=total_errors,
+                hesitations=total_pauses,
+                ema_accuracy=word_acc,
+                ema_latency_ms=ema_lat,
+                confusion_hits=total_errors,
+            )
+            self.repo.upsert_word_stat(
+                user_id=submission.user_id,
+                word=clean_word,
+                attempts_delta=ws.attempts,
+                pause_delta=ws.pauses,
+                error_delta=ws.errors,
+                ema_latency_ms=ema_lat,
+                weakness_score=w_score,
+            )
+
         return self.analyze(submission.user_id)
+
+    @staticmethod
+    def build_session_snapshot(submission: SessionSubmit) -> dict[str, Any]:
+        """Create a compact per-key summary for historical weakness graphing."""
+        snapshot: dict[str, Any] = {}
+        for ks in submission.key_stats:
+            acc = round(max(0.0, min(100.0, ((ks.attempts - ks.errors) / ks.attempts) * 100.0)), 1)
+            lat = round(ks.avg_latency_ms)
+            if ks.errors > 0 or ks.hesitations > 0 or ks.key_char in submission.weak_keys_targeted or ks.attempts >= 3:
+                snapshot[ks.key_char] = {
+                    "acc": acc,
+                    "lat": lat,
+                    "err": ks.errors,
+                    "hes": ks.hesitations,
+                }
+        # Bound snapshot size to top 24 keys per session
+        if len(snapshot) > 24:
+            ranked = sorted(
+                snapshot.items(),
+                key=lambda kv: (kv[1]["err"] * 3 + kv[1]["hes"] * 2, kv[1]["lat"]),
+                reverse=True,
+            )[:24]
+            snapshot = dict(ranked)
+        return snapshot
 
     def analyze(self, user_id: int) -> dict[str, Any]:
         """Return confirmed recurring patterns (never single-typo noise) for silent adaptation."""
@@ -181,6 +242,11 @@ class AdaptiveEngine(BaseAnalyzer):
             if float(b["weakness_score"]) >= 0.14
         ][:12]
 
+        hesitated_words = [
+            w for w in self.repo.get_word_stats(user_id, limit=30)
+            if int(w["pause_count"]) >= 2 or int(w["error_count"]) >= 2 or float(w["weakness_score"]) >= 0.14
+        ][:15]
+
         stat_by_key = {row["key_char"]: row for row in key_stats}
         practiced = sum(1 for ch in CORE_COVERAGE_KEYS if ch in stat_by_key and int(stat_by_key[ch]["attempts"]) >= 3)
         mastered = sum(
@@ -198,6 +264,7 @@ class AdaptiveEngine(BaseAnalyzer):
             "all_key_stats": key_stats,
             "confusion_pairs": recurring_confusions,
             "weak_bigrams": bigrams,
+            "hesitated_words": hesitated_words,
             "coverage_pct": round((practiced / len(CORE_COVERAGE_KEYS)) * 100.0, 1),
             "mastery_pct": round((mastered / len(CORE_COVERAGE_KEYS)) * 100.0, 1),
             "recommended_focus_keys": recommended_focus[:8],
