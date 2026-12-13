@@ -77,11 +77,33 @@ typecode/
 
 ## Quick Start
 
-```bash
-# 1. Install dependencies
-uv sync
+### Option 1: Automatic Startup Service (Recommended)
 
-# 2. Run the local server
+Run once after cloning to install dependencies and enable **TypeCode** to start automatically on boot/login:
+
+```bash
+./scripts/setup.sh
+```
+
+Then open **http://127.0.0.1:8080** anytime—no manual terminal launch needed.
+
+Manage the background service anytime:
+
+```bash
+# Linux (systemd) or macOS (launchd)
+./scripts/service.sh status
+./scripts/service.sh disable   # Stop and disable startup launch
+./scripts/service.sh enable    # Re-enable and start on boot
+
+# Or directly on Linux with systemd:
+sudo systemctl enable --now typecode
+sudo systemctl disable --now typecode
+```
+
+### Option 2: Manual Foreground Run
+
+```bash
+uv sync
 uv run python run.py
 ```
 

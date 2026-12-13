@@ -10,7 +10,9 @@ wheels/
 # Virtual environments
 .venv/
 
-# Local SQLite database files
+# Local SQLite database & service runtime files
 storage/*.db
 storage/*.db-wal
 storage/*.db-shm
+storage/*.log
+storage/.autostart_disabled
