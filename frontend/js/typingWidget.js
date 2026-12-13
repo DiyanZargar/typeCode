@@ -343,7 +343,13 @@ export function mountTypingWidget(rootEl, {
   });
 
   inputEl.addEventListener('keyup', (e) => {
-    if (e.key === 'Tab') tabDown = false;
+    if (e.key === 'Tab') {
+      tabDown = false;
+      return;
+    }
+    if (audio && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      audio.playRelease(e.code);
+    }
   });
 
   rootEl.querySelector('[data-act="toggle-kb"]').addEventListener('click', (e) => {
