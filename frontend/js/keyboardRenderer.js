@@ -2,6 +2,20 @@
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+// Resting fingertip coordinates in Left Hand SVG space (and mirrored X = 592 - x for Right Hand)
+const FINGER_REST_TIPS = {
+  'left-pinky': { x: 102, y: 108 },
+  'left-ring': { x: 144, y: 78 },
+  'left-middle': { x: 186, y: 62 },
+  'left-index': { x: 228, y: 72 },
+  'left-thumb': { x: 270, y: 148 },
+  'right-thumb': { x: 322, y: 148 },
+  'right-index': { x: 364, y: 72 },
+  'right-middle': { x: 406, y: 62 },
+  'right-ring': { x: 448, y: 78 },
+  'right-pinky': { x: 490, y: 108 },
+};
+
 // Anatomically contoured Left Hand in 640x280 space (fingertips aligned over A=98, S=142, D=186, F=230, Space=268)
 const LEFT_HAND_SILHOUETTE = `
   M 92 280
@@ -56,15 +70,18 @@ export class KeyboardRenderer {
   constructor(layoutConfig) {
     this.layout = layoutConfig;
     this.keyEls = new Map();
+    this.codeToFinger = new Map();
     this.charLookup = new Map();
     this.fingerEls = new Map();
     this.handMode = 'both';
+    this._svgEl = null;
     this._buildLookup();
   }
 
   _buildLookup() {
     for (const row of this.layout.rows || []) {
       for (const keyDef of row) {
+        this.codeToFinger.set(keyDef.code, keyDef.finger);
         if (!keyDef.modifier) {
           if (keyDef.code === 'Space') {
             this.charLookup.set(' ', { keyDef, requiresShift: false });
@@ -203,13 +220,43 @@ export class KeyboardRenderer {
     wrap.appendChild(grid);
 
     if (handMode && handMode !== 'off') {
-      wrap.appendChild(this._createHandsSvg(handMode));
+      this._svgEl = this._createHandsSvg(handMode);
+      wrap.appendChild(this._svgEl);
     } else {
+      this._svgEl = null;
       this.fingerEls.clear();
     }
 
     stage.appendChild(wrap);
     container.appendChild(stage);
+  }
+
+  _resolveFingerId(finger) {
+    if (finger === 'thumb') {
+      return this.handMode === 'left' ? 'left-thumb' : 'right-thumb';
+    }
+    return finger;
+  }
+
+  _reachFingerToKey(fingerId, fingerEl, keyEl, isRightMirrored) {
+    if (!this._svgEl || !fingerEl || !keyEl) return;
+    const rest = FINGER_REST_TIPS[fingerId];
+    const svgRect = this._svgEl.getBoundingClientRect();
+    const keyRect = keyEl.getBoundingClientRect();
+    if (!rest || svgRect.width <= 0 || svgRect.height <= 0) return;
+
+    const targetX = ((keyRect.left + keyRect.width / 2 - svgRect.left) / svgRect.width) * 640;
+    const targetY = ((keyRect.top + keyRect.height / 2 - svgRect.top) / svgRect.height) * 280;
+
+    // Clamped natural finger reach in SVG units
+    const rawDx = Math.max(-44, Math.min(44, targetX - rest.x));
+    const rawDy = Math.max(-42, Math.min(42, targetY - rest.y));
+    // Right-hand group is mirrored horizontally via scale(-1, 1), so negate local X
+    const localDx = isRightMirrored ? -rawDx : rawDx;
+
+    fingerEl.style.setProperty('--reach-x', `${localDx.toFixed(1)}px`);
+    fingerEl.style.setProperty('--reach-y', `${rawDy.toFixed(1)}px`);
+    fingerEl.style.transform = `translate(${localDx.toFixed(1)}px, ${rawDy.toFixed(1)}px)`;
   }
 
   highlightExpected(expectedChar) {
@@ -218,6 +265,9 @@ export class KeyboardRenderer {
     }
     for (const el of this.fingerEls.values()) {
       el.classList.remove('is-active-finger');
+      el.style.transform = '';
+      el.style.removeProperty('--reach-x');
+      el.style.removeProperty('--reach-y');
     }
     if (!expectedChar) return;
 
@@ -227,12 +277,12 @@ export class KeyboardRenderer {
     const targetEl = this.keyEls.get(info.keyDef.code);
     if (targetEl) targetEl.classList.add('is-next');
 
-    let fingerId = info.keyDef.finger;
-    if (fingerId === 'thumb') {
-      fingerId = this.handMode === 'left' ? 'left-thumb' : 'right-thumb';
-    }
+    const fingerId = this._resolveFingerId(info.keyDef.finger);
     const fingerEl = this.fingerEls.get(fingerId);
-    if (fingerEl) fingerEl.classList.add('is-active-finger');
+    if (fingerEl) {
+      fingerEl.classList.add('is-active-finger');
+      this._reachFingerToKey(fingerId, fingerEl, targetEl, fingerId.startsWith('right-'));
+    }
 
     if (info.requiresShift) {
       const fingerMeta = this.layout.fingers?.[info.keyDef.finger];
@@ -242,15 +292,29 @@ export class KeyboardRenderer {
       const shiftEl = this.keyEls.get(shiftCode);
       if (shiftEl) shiftEl.classList.add('is-shift-needed');
       const shiftFingerEl = this.fingerEls.get(shiftFingerId);
-      if (shiftFingerEl) shiftFingerEl.classList.add('is-active-finger');
+      if (shiftFingerEl) {
+        shiftFingerEl.classList.add('is-active-finger');
+        this._reachFingerToKey(shiftFingerId, shiftFingerEl, shiftEl, shiftFingerId.startsWith('right-'));
+      }
     }
   }
 
   flashKey({ code, isCorrect }) {
     const el = this.keyEls.get(code);
-    if (!el) return;
-    const cls = isCorrect ? 'is-pressed' : 'is-error-flash';
-    el.classList.add(cls);
-    window.setTimeout(() => el.classList.remove(cls), 130);
+    if (el) {
+      const cls = isCorrect ? 'is-pressed' : 'is-error-flash';
+      el.classList.add(cls);
+      window.setTimeout(() => el.classList.remove(cls), 130);
+    }
+
+    const rawFinger = this.codeToFinger.get(code);
+    if (rawFinger) {
+      const fingerId = this._resolveFingerId(rawFinger);
+      const fingerEl = this.fingerEls.get(fingerId);
+      if (fingerEl) {
+        fingerEl.classList.add('is-tapping');
+        window.setTimeout(() => fingerEl.classList.remove('is-tapping'), 110);
+      }
+    }
   }
 }
