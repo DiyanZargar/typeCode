@@ -1,0 +1,214 @@
+{
+  "topic": "Graphs (BFS, DFS & Union-Find)",
+  "problems": [
+    {
+      "id": "lc-200",
+      "number": 200,
+      "title": "Number of Islands",
+      "difficulty": "Medium",
+      "time_complexity": "O(R * C)",
+      "space_complexity": "O(R * C)",
+      "statement": "Count connected clusters of '1' land cells in an m x n binary matrix.",
+      "examples": ["Three separate land components -> 3"],
+      "constraints": ["1 <= R, C <= 300"],
+      "pseudocode": ["scan grid; on '1' increment islands and flood-fill sinking adjacent '1' to '0'"],
+      "intuition": "In-place flood fill eliminates extra visited memory.",
+      "solutions": {
+        "python": "def num_islands(grid: list[list[str]]) -> int:\n    R, C = len(grid), len(grid[0])\n    def sink(r: int, c: int) -> None:\n        if r < 0 or c < 0 or r >= R or c >= C or grid[r][c] != '1': return\n        grid[r][c] = '0'; sink(r+1,c); sink(r-1,c); sink(r,c+1); sink(r,c-1)\n    cnt = 0\n    for r in range(R):\n        for c in range(C):\n            if grid[r][c] == '1': cnt += 1; sink(r, c)\n    return cnt",
+        "javascript": "function numIslands(g) {\n  const R = g.length, C = g[0].length;\n  const sink = (r, c) => { if (r<0||c<0||r>=R||c>=C||g[r][c]!=='1') return; g[r][c]='0'; sink(r+1,c); sink(r-1,c); sink(r,c+1); sink(r,c-1); };\n  let ans = 0; for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (g[r][c] === '1') { ans++; sink(r, c); }\n  return ans;\n}",
+        "typescript": "function numIslands(g: string[][]): number {\n  const R = g.length, C = g[0].length;\n  const sink = (r: number, c: number) => { if (r<0||c<0||r>=R||c>=C||g[r][c]!=='1') return; g[r][c]='0'; sink(r+1,c); sink(r-1,c); sink(r,c+1); sink(r,c-1); };\n  let ans = 0; for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (g[r][c] === '1') { ans++; sink(r, c); }\n  return ans;\n}",
+        "java": "class Solution {\n    public int numIslands(char[][] g) {\n        int ans = 0; for (int r = 0; r < g.length; r++) for (int c = 0; c < g[0].length; c++) if (g[r][c] == '1') { ans++; sink(g, r, c); }\n        return ans;\n    }\n    private void sink(char[][] g, int r, int c) { if (r<0||c<0||r>=g.length||c>=g[0].length||g[r][c]!='1') return; g[r][c]='0'; sink(g,r+1,c); sink(g,r-1,c); sink(g,r,c+1); sink(g,r,c-1); }\n}"
+      }
+    },
+    {
+      "id": "lc-695",
+      "number": 695,
+      "title": "Max Area of Island",
+      "difficulty": "Medium",
+      "time_complexity": "O(R * C)",
+      "space_complexity": "O(R * C)",
+      "statement": "Return the largest connected land island area in a binary grid (0 if none).",
+      "examples": ["Max island component of 6 ones -> 6"],
+      "constraints": ["1 <= R, C <= 50"],
+      "pseudocode": ["DFS returning 1 + sum of 4-neighbor areas while zeroing visited land"],
+      "intuition": "Accumulating submerged area directly from DFS calls tracks global max cleanly.",
+      "solutions": {
+        "python": "def max_area_of_island(grid: list[list[int]]) -> int:\n    R, C = len(grid), len(grid[0])\n    def area(r: int, c: int) -> int:\n        if r < 0 or c < 0 or r >= R or c >= C or grid[r][c] == 0: return 0\n        grid[r][c] = 0\n        return 1 + area(r+1,c) + area(r-1,c) + area(r,c+1) + area(r,c-1)\n    return max((area(r, c) for r in range(R) for c in range(C)), default=0)",
+        "javascript": "function maxAreaOfIsland(g) {\n  const R = g.length, C = g[0].length;\n  const area = (r, c) => (r<0||c<0||r>=R||c>=C||!g[r][c]) ? 0 : (g[r][c]=0, 1 + area(r+1,c) + area(r-1,c) + area(r,c+1) + area(r,c-1));\n  let best = 0; for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) best = Math.max(best, area(r, c)); return best;\n}",
+        "typescript": "function maxAreaOfIsland(g: number[][]): number {\n  const R = g.length, C = g[0].length;\n  const area = (r: number, c: number): number => (r<0||c<0||r>=R||c>=C||!g[r][c]) ? 0 : (g[r][c]=0, 1 + area(r+1,c) + area(r-1,c) + area(r,c+1) + area(r,c-1));\n  let best = 0; for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) best = Math.max(best, area(r, c)); return best;\n}",
+        "java": "class Solution {\n    public int maxAreaOfIsland(int[][] g) {\n        int best = 0; for (int r = 0; r < g.length; r++) for (int c = 0; c < g[0].length; c++) best = Math.max(best, area(g, r, c)); return best;\n    }\n    private int area(int[][] g, int r, int c) { if (r<0||c<0||r>=g.length||c>=g[0].length||g[r][c]==0) return 0; g[r][c]=0; return 1 + area(g,r+1,c) + area(g,r-1,c) + area(g,r,c+1) + area(g,r,c-1); }\n}"
+      }
+    },
+    {
+      "id": "lc-133",
+      "number": 133,
+      "title": "Clone Graph",
+      "difficulty": "Medium",
+      "time_complexity": "O(V + E)",
+      "space_complexity": "O(V)",
+      "statement": "Deep-clone a connected undirected graph avoiding infinite loops on cycles.",
+      "examples": ["4-node cycle graph cloned with new instances"],
+      "constraints": ["0 <= nodes <= 100"],
+      "pseudocode": ["map old->clone; DFS: return clones[node] if present else create, map, and clone neighbors"],
+      "intuition": "Mapping node BEFORE recursing neighbors breaks undirected cycles automatically.",
+      "solutions": {
+        "python": "def clone_graph(node):\n    if not node: return None\n    clones = {}\n    def dfs(n):\n        if n in clones: return clones[n]\n        cp = clones[n] = Node(n.val)\n        cp.neighbors = [dfs(nb) for nb in n.neighbors]\n        return cp\n    return dfs(node)",
+        "javascript": "function cloneGraph(node) {\n  if (!node) return null; const clones = new Map();\n  const dfs = (n) => { if (clones.has(n)) return clones.get(n); const cp = { val: n.val, neighbors: [] }; clones.set(n, cp); cp.neighbors = n.neighbors.map(dfs); return cp; };\n  return dfs(node);\n}",
+        "typescript": "function cloneGraph(node: _Node | null): _Node | null {\n  if (!node) return null; const clones = new Map<_Node, _Node>();\n  const dfs = (n: _Node): _Node => { const ex = clones.get(n); if (ex) return ex; const cp = new _Node(n.val); clones.set(n, cp); cp.neighbors = n.neighbors.map(dfs); return cp; };\n  return dfs(node);\n}",
+        "java": "import java.util.*;\nclass Solution {\n    private final Map<Node, Node> m = new HashMap<>();\n    public Node cloneGraph(Node n) {\n        if (n == null) return null; if (m.containsKey(n)) return m.get(n);\n        Node cp = new Node(n.val); m.put(n, cp); for (Node nb : n.neighbors) cp.neighbors.add(cloneGraph(nb)); return cp;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-994",
+      "number": 994,
+      "title": "Rotting Oranges (Multi-Source BFS)",
+      "difficulty": "Medium",
+      "time_complexity": "O(R * C)",
+      "space_complexity": "O(R * C)",
+      "statement": "Compute minimum minutes until all fresh oranges (1) rot from initial rotten oranges (2), or -1 if unreachable.",
+      "examples": ["[[2,1,1],[1,1,0],[0,1,1]] -> 4 minutes"],
+      "constraints": ["1 <= R, C <= 10"],
+      "pseudocode": ["seed BFS queue with ALL rotten cells simultaneously; count fresh oranges; decrement fresh wave-by-wave"],
+      "intuition": "Multi-source BFS spreads rot synchronously layer by layer for exact minimum elapsed minutes.",
+      "solutions": {
+        "python": "from collections import deque\ndef oranges_rotting(grid: list[list[int]]) -> int:\n    R, C = len(grid), len(grid[0]); q, fresh, mins = deque(), 0, 0\n    for r in range(R):\n        for c in range(C):\n            if grid[r][c] == 2: q.append((r, c))\n            elif grid[r][c] == 1: fresh += 1\n    while q and fresh > 0:\n        for _ in range(len(q)):\n            r, c = q.popleft()\n            for nr, nc in ((r+1,c),(r-1,c),(r,c+1),(r,c-1)):\n                if 0 <= nr < R and 0 <= nc < C and grid[nr][nc] == 1:\n                    grid[nr][nc] = 2; fresh -= 1; q.append((nr, nc))\n        mins += 1\n    return mins if fresh == 0 else -1",
+        "javascript": "function orangesRotting(g) {\n  const R = g.length, C = g[0].length, q = []; let fresh = 0, mins = 0, h = 0;\n  for (let r=0;r<R;r++) for (let c=0;c<C;c++) if (g[r][c]===2) q.push([r,c]); else if (g[r][c]===1) fresh++;\n  while (h < q.length && fresh > 0) {\n    const sz = q.length - h; mins++;\n    for (let i=0;i<sz;i++) { const [r,c] = q[h++]; for (const [nr,nc] of [[r+1,c],[r-1,c],[r,c+1],[r,c-1]]) if (nr>=0&&nc>=0&&nr<R&&nc<C&&g[nr][nc]===1) { g[nr][nc]=2; fresh--; q.push([nr,nc]); } }\n  }\n  return fresh === 0 ? mins : -1;\n}",
+        "typescript": "function orangesRotting(g: number[][]): number {\n  const R = g.length, C = g[0].length, q: [number, number][] = []; let fresh = 0, mins = 0, h = 0;\n  for (let r=0;r<R;r++) for (let c=0;c<C;c++) if (g[r][c]===2) q.push([r,c]); else if (g[r][c]===1) fresh++;\n  while (h < q.length && fresh > 0) {\n    const sz = q.length - h; mins++;\n    for (let i=0;i<sz;i++) { const [r,c] = q[h++]; for (const [nr,nc] of [[r+1,c],[r-1,c],[r,c+1],[r,c-1]]) if (nr>=0&&nc>=0&&nr<R&&nc<C&&g[nr][nc]===1) { g[nr][nc]=2; fresh--; q.push([nr,nc]); } }\n  }\n  return fresh === 0 ? mins : -1;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int orangesRotting(int[][] g) {\n        int R = g.length, C = g[0].length, fresh = 0, mins = 0; Deque<int[]> q = new ArrayDeque<>();\n        for (int r=0;r<R;r++) for (int c=0;c<C;c++) if (g[r][c]==2) q.offer(new int[]{r,c}); else if (g[r][c]==1) fresh++;\n        int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};\n        while (!q.isEmpty() && fresh > 0) {\n            mins++; for (int sz = q.size(); sz > 0; sz--) { int[] p = q.poll(); for (int[] d : dirs) { int nr=p[0]+d[0], nc=p[1]+d[1]; if (nr>=0&&nc>=0&&nr<R&&nc<C&&g[nr][nc]==1) { g[nr][nc]=2; fresh--; q.offer(new int[]{nr,nc}); } } }\n        }\n        return fresh == 0 ? mins : -1;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-417",
+      "number": 417,
+      "title": "Pacific Atlantic Water Flow",
+      "difficulty": "Medium",
+      "time_complexity": "O(R * C)",
+      "space_complexity": "O(R * C)",
+      "statement": "Find cells from which rain flows downhill (<=) to both Pacific (top/left) and Atlantic (bottom/right) oceans.",
+      "examples": ["Intersection of uphill-reachable coastal DFS sets"],
+      "constraints": ["1 <= R, C <= 200"],
+      "pseudocode": ["DFS uphill from Pacific borders and Atlantic borders separately; return intersection"],
+      "intuition": "Reversing flow uphill from both oceans cuts O((R*C)^2) per-cell simulations down to O(R*C).",
+      "solutions": {
+        "python": "def pacific_atlantic(h: list[list[int]]) -> list[list[int]]:\n    R, C = len(h), len(h[0]); pac, atl = set(), set()\n    def dfs(r: int, c: int, vis: set, prev: int) -> None:\n        if r < 0 or c < 0 or r >= R or c >= C or (r, c) in vis or h[r][c] < prev: return\n        vis.add((r, c))\n        for nr, nc in ((r+1,c),(r-1,c),(r,c+1),(r,c-1)): dfs(nr, nc, vis, h[r][c])\n    for r in range(R): dfs(r, 0, pac, h[r][0]); dfs(r, C - 1, atl, h[r][C - 1])\n    for c in range(C): dfs(0, c, pac, h[0][c]); dfs(R - 1, c, atl, h[R - 1][c])\n    return [list(p) for p in pac & atl]",
+        "javascript": "function pacificAtlantic(h) {\n  const R = h.length, C = h[0].length, pac = new Set(), atl = new Set();\n  const dfs = (r, c, v, prev) => { const k = `${r},${c}`; if (r<0||c<0||r>=R||c>=C||v.has(k)||h[r][c]<prev) return; v.add(k); dfs(r+1,c,v,h[r][c]); dfs(r-1,c,v,h[r][c]); dfs(r,c+1,v,h[r][c]); dfs(r,c-1,v,h[r][c]); };\n  for (let r=0;r<R;r++) { dfs(r,0,pac,0); dfs(r,C-1,atl,0); } for (let c=0;c<C;c++) { dfs(0,c,pac,0); dfs(R-1,c,atl,0); }\n  return [...pac].filter((k) => atl.has(k)).map((k) => k.split(',').map(Number));\n}",
+        "typescript": "function pacificAtlantic(h: number[][]): number[][] {\n  const R = h.length, C = h[0].length, pac = new Set<string>(), atl = new Set<string>();\n  const dfs = (r: number, c: number, v: Set<string>, prev: number) => { const k = `${r},${c}`; if (r<0||c<0||r>=R||c>=C||v.has(k)||h[r][c]<prev) return; v.add(k); dfs(r+1,c,v,h[r][c]); dfs(r-1,c,v,h[r][c]); dfs(r,c+1,v,h[r][c]); dfs(r,c-1,v,h[r][c]); };\n  for (let r=0;r<R;r++) { dfs(r,0,pac,0); dfs(r,C-1,atl,0); } for (let c=0;c<C;c++) { dfs(0,c,pac,0); dfs(R-1,c,atl,0); }\n  return [...pac].filter((k) => atl.has(k)).map((k) => k.split(',').map(Number));\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public List<List<Integer>> pacificAtlantic(int[][] h) {\n        int R = h.length, C = h[0].length; boolean[][] p = new boolean[R][C], a = new boolean[R][C];\n        for (int r=0;r<R;r++) { dfs(h,r,0,p,0); dfs(h,r,C-1,a,0); } for (int c=0;c<C;c++) { dfs(h,0,c,p,0); dfs(h,R-1,c,a,0); }\n        List<List<Integer>> res = new ArrayList<>();\n        for (int r=0;r<R;r++) for (int c=0;c<C;c++) if (p[r][c] && a[r][c]) res.add(List.of(r, c)); return res;\n    }\n    private void dfs(int[][] h, int r, int c, boolean[][] v, int prev) { if (r<0||c<0||r>=h.length||c>=h[0].length||v[r][c]||h[r][c]<prev) return; v[r][c]=true; dfs(h,r+1,c,v,h[r][c]); dfs(h,r-1,c,v,h[r][c]); dfs(h,r,c+1,v,h[r][c]); dfs(h,r,c-1,v,h[r][c]); }\n}"
+      }
+    },
+    {
+      "id": "lc-130",
+      "number": 130,
+      "title": "Surrounded Regions",
+      "difficulty": "Medium",
+      "time_complexity": "O(R * C)",
+      "space_complexity": "O(R * C)",
+      "statement": "Capture all 'O' regions completely surrounded by 'X' (turning non-border-connected 'O' into 'X').",
+      "examples": ["Border 'O' stay 'O'; enclosed 'O' flip to 'X'"],
+      "constraints": ["Modify board in-place."],
+      "pseudocode": ["DFS from border 'O' cells marking safe '#' tokens; sweep grid turning remaining 'O'->'X' and '#'->'O'"],
+      "intuition": "Invert the check: find border-safe 'O's rather than testing enclosure from inside.",
+      "solutions": {
+        "python": "def solve_surrounded(board: list[list[str]]) -> None:\n    R, C = len(board), len(board[0])\n    def safe(r: int, c: int) -> None:\n        if 0 <= r < R and 0 <= c < C and board[r][c] == 'O':\n            board[r][c] = '#'\n            for nr, nc in ((r+1,c),(r-1,c),(r,c+1),(r,c-1)): safe(nr, nc)\n    for r in range(R): safe(r, 0); safe(r, C - 1)\n    for c in range(C): safe(0, c); safe(R - 1, c)\n    for r in range(R):\n        for c in range(C):\n            board[r][c] = 'O' if board[r][c] == '#' else 'X'",
+        "javascript": "function solve(b) {\n  const R = b.length, C = b[0].length;\n  const safe = (r, c) => { if (r>=0&&c>=0&&r<R&&c<C&&b[r][c]==='O') { b[r][c]='#'; safe(r+1,c); safe(r-1,c); safe(r,c+1); safe(r,c-1); } };\n  for (let r=0;r<R;r++) { safe(r,0); safe(r,C-1); } for (let c=0;c<C;c++) { safe(0,c); safe(R-1,c); }\n  for (let r=0;r<R;r++) for (let c=0;c<C;c++) b[r][c] = b[r][c] === '#' ? 'O' : 'X';\n}",
+        "typescript": "function solve(b: string[][]): void {\n  const R = b.length, C = b[0].length;\n  const safe = (r: number, c: number) => { if (r>=0&&c>=0&&r<R&&c<C&&b[r][c]==='O') { b[r][c]='#'; safe(r+1,c); safe(r-1,c); safe(r,c+1); safe(r,c-1); } };\n  for (let r=0;r<R;r++) { safe(r,0); safe(r,C-1); } for (let c=0;c<C;c++) { safe(0,c); safe(R-1,c); }\n  for (let r=0;r<R;r++) for (let c=0;c<C;c++) b[r][c] = b[r][c] === '#' ? 'O' : 'X';\n}",
+        "java": "class Solution {\n    public void solve(char[][] b) {\n        int R = b.length, C = b[0].length;\n        for (int r=0;r<R;r++) { safe(b,r,0); safe(b,r,C-1); } for (int c=0;c<C;c++) { safe(b,0,c); safe(b,R-1,c); }\n        for (int r=0;r<R;r++) for (int c=0;c<C;c++) b[r][c] = (b[r][c] == '#') ? 'O' : 'X';\n    }\n    private void safe(char[][] b, int r, int c) { if (r>=0&&c>=0&&r<b.length&&c<b[0].length&&b[r][c]=='O') { b[r][c]='#'; safe(b,r+1,c); safe(b,r-1,c); safe(b,r,c+1); safe(b,r,c-1); } }\n}"
+      }
+    },
+    {
+      "id": "lc-207",
+      "number": 207,
+      "title": "Course Schedule (Kahn Topological Sort)",
+      "difficulty": "Medium",
+      "time_complexity": "O(V + E)",
+      "space_complexity": "O(V + E)",
+      "statement": "Determine if all n courses can complete without prerequisite cycles.",
+      "examples": ["n=2, [[1,0]] -> true; [[1,0],[0,1]] -> false"],
+      "constraints": ["1 <= n <= 2000"],
+      "pseudocode": ["BFS from zero-indegree nodes decrementing dependents' indegrees; compare taken == n"],
+      "intuition": "Cycles trap nodes above indegree 0 permanently.",
+      "solutions": {
+        "python": "from collections import deque\ndef can_finish(n: int, pre: list[list[int]]) -> bool:\n    adj, ind = [[] for _ in range(n)], [0] * n\n    for c, p in pre: adj[p].append(c); ind[c] += 1\n    q, done = deque([i for i in range(n) if ind[i] == 0]), 0\n    while q:\n        cur = q.popleft(); done += 1\n        for nxt in adj[cur]:\n            ind[nxt] -= 1\n            if ind[nxt] == 0: q.append(nxt)\n    return done == n",
+        "javascript": "function canFinish(n, pre) {\n  const adj = Array.from({ length: n }, () => []), ind = new Int32Array(n), q = [];\n  for (const [c, p] of pre) { adj[p].push(c); ind[c]++; }\n  for (let i=0;i<n;i++) if (!ind[i]) q.push(i); let taken = 0;\n  for (let h=0; h<q.length; h++) { taken++; for (const nx of adj[q[h]]) if (--ind[nx]===0) q.push(nx); }\n  return taken === n;\n}",
+        "typescript": "function canFinish(n: number, pre: number[][]): boolean {\n  const adj: number[][] = Array.from({ length: n }, () => []), ind = new Int32Array(n), q: number[] = [];\n  for (const [c, p] of pre) { adj[p].push(c); ind[c]++; }\n  for (let i=0;i<n;i++) if (!ind[i]) q.push(i); let taken = 0;\n  for (let h=0; h<q.length; h++) { taken++; for (const nx of adj[q[h]]) if (--ind[nx]===0) q.push(nx); }\n  return taken === n;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public boolean canFinish(int n, int[][] pre) {\n        List<Integer>[] adj = new List[n]; for (int i=0;i<n;i++) adj[i] = new ArrayList<>();\n        int[] ind = new int[n]; for (int[] e : pre) { adj[e[1]].add(e[0]); ind[e[0]]++; }\n        Deque<Integer> q = new ArrayDeque<>(); for (int i=0;i<n;i++) if (ind[i]==0) q.offer(i);\n        int done = 0; while (!q.isEmpty()) { done++; for (int nx : adj[q.poll()]) if (--ind[nx]==0) q.offer(nx); }\n        return done == n;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-210",
+      "number": 210,
+      "title": "Course Schedule II (Valid Topological Order)",
+      "difficulty": "Medium",
+      "time_complexity": "O(V + E)",
+      "space_complexity": "O(V + E)",
+      "statement": "Return one valid topological ordering of all n courses, or [] if a cycle exists.",
+      "examples": ["n=4, [[1,0],[2,0],[3,1],[3,2]] -> [0,1,2,3]"],
+      "constraints": ["Return [] on cycle."],
+      "pseudocode": ["collect popped zero-indegree nodes into order[]; return order if len == n else []"],
+      "intuition": "Extending Kahn's BFS by recording popped vertices yields a valid DAG order directly.",
+      "solutions": {
+        "python": "from collections import deque\ndef find_order(n: int, pre: list[list[int]]) -> list[int]:\n    adj, ind = [[] for _ in range(n)], [0] * n\n    for c, p in pre: adj[p].append(c); ind[c] += 1\n    q, order = deque([i for i in range(n) if ind[i] == 0]), []\n    while q:\n        cur = q.popleft(); order.append(cur)\n        for nx in adj[cur]:\n            ind[nx] -= 1\n            if ind[nx] == 0: q.append(nx)\n    return order if len(order) == n else []",
+        "javascript": "function findOrder(n, pre) {\n  const adj = Array.from({ length: n }, () => []), ind = new Int32Array(n), q = [];\n  for (const [c, p] of pre) { adj[p].push(c); ind[c]++; }\n  for (let i=0;i<n;i++) if (!ind[i]) q.push(i);\n  for (let h=0; h<q.length; h++) for (const nx of adj[q[h]]) if (--ind[nx]===0) q.push(nx);\n  return q.length === n ? q : [];\n}",
+        "typescript": "function findOrder(n: number, pre: number[][]): number[] {\n  const adj: number[][] = Array.from({ length: n }, () => []), ind = new Int32Array(n), q: number[] = [];\n  for (const [c, p] of pre) { adj[p].push(c); ind[c]++; }\n  for (let i=0;i<n;i++) if (!ind[i]) q.push(i);\n  for (let h=0; h<q.length; h++) for (const nx of adj[q[h]]) if (--ind[nx]===0) q.push(nx);\n  return q.length === n ? q : [];\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int[] findOrder(int n, int[][] pre) {\n        List<Integer>[] adj = new List[n]; for (int i=0;i<n;i++) adj[i] = new ArrayList<>();\n        int[] ind = new int[n]; for (int[] e : pre) { adj[e[1]].add(e[0]); ind[e[0]]++; }\n        Deque<Integer> q = new ArrayDeque<>(); for (int i=0;i<n;i++) if (ind[i]==0) q.offer(i);\n        int[] res = new int[n]; int k = 0;\n        while (!q.isEmpty()) { int c = q.poll(); res[k++] = c; for (int nx : adj[c]) if (--ind[nx]==0) q.offer(nx); }\n        return k == n ? res : new int[]{};\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-684",
+      "number": 684,
+      "title": "Redundant Connection (Union-Find Cycle Edge)",
+      "difficulty": "Medium",
+      "time_complexity": "O(n * alpha(n))",
+      "space_complexity": "O(n)",
+      "statement": "Find the edge whose removal restores an undirected n-edge graph to a tree (last cycle edge).",
+      "examples": ["[[1,2],[1,3],[2,3]] -> [2,3]"],
+      "constraints": ["Nodes 1..n."],
+      "pseudocode": ["Union-Find with path compression & rank; first edge whose endpoints already share root is redundant"],
+      "intuition": "DSU tracks dynamic connected components in near O(1) amortized time per edge.",
+      "solutions": {
+        "python": "def find_redundant_connection(edges: list[list[int]]) -> list[int]:\n    par = list(range(len(edges) + 1))\n    def find(x: int) -> int:\n        while par[x] != x: par[x] = par[par[x]]; x = par[x]\n        return x\n    for u, v in edges:\n        ru, rv = find(u), find(v)\n        if ru == rv: return [u, v]\n        par[ru] = rv\n    return []",
+        "javascript": "function findRedundantConnection(edges) {\n  const par = edges.map((_, i) => i); par.push(edges.length);\n  const find = (x) => par[x] === x ? x : (par[x] = find(par[x]));\n  for (const [u, v] of edges) { const ru = find(u), rv = find(v); if (ru === rv) return [u, v]; par[ru] = rv; }\n  return [];\n}",
+        "typescript": "function findRedundantConnection(edges: number[][]): number[] {\n  const par = Array.from({ length: edges.length + 1 }, (_, i) => i);\n  const find = (x: number): number => par[x] === x ? x : (par[x] = find(par[x]));\n  for (const [u, v] of edges) { const ru = find(u), rv = find(v); if (ru === rv) return [u, v]; par[ru] = rv; }\n  return [];\n}",
+        "java": "class Solution {\n    public int[] findRedundantConnection(int[][] edges) {\n        int[] par = new int[edges.length + 1]; for (int i=0;i<par.length;i++) par[i]=i;\n        for (int[] e : edges) { int ru = find(par, e[0]), rv = find(par, e[1]); if (ru == rv) return e; par[ru] = rv; }\n        return new int[]{};\n    }\n    private int find(int[] p, int x) { return p[x] == x ? x : (p[x] = find(p, p[x])); }\n}"
+      }
+    },
+    {
+      "id": "lc-323",
+      "number": 323,
+      "title": "Number of Connected Components in Undirected Graph",
+      "difficulty": "Medium",
+      "time_complexity": "O(V + E * alpha(V))",
+      "space_complexity": "O(V)",
+      "statement": "Count distinct connected components across n nodes and undirected edges.",
+      "examples": ["n=5, [[0,1],[1,2],[3,4]] -> 2"],
+      "constraints": ["0 <= n <= 2000"],
+      "pseudocode": ["start comp = n; for every successful union(u, v) decrement comp"],
+      "intuition": "Subtracting 1 on each distinct union maintains exact component count cleanly.",
+      "solutions": {
+        "python": "def count_components(n: int, edges: list[list[int]]) -> int:\n    par = list(range(n)); comp = n\n    def find(x: int) -> int:\n        while par[x] != x: par[x] = par[par[x]]; x = par[x]\n        return x\n    for u, v in edges:\n        ru, rv = find(u), find(v)\n        if ru != rv: par[ru] = rv; comp -= 1\n    return comp",
+        "javascript": "function countComponents(n, edges) {\n  const par = Array.from({ length: n }, (_, i) => i);\n  const find = (x) => par[x] === x ? x : (par[x] = find(par[x]));\n  let comp = n; for (const [u, v] of edges) { const ru = find(u), rv = find(v); if (ru !== rv) { par[ru] = rv; comp--; } }\n  return comp;\n}",
+        "typescript": "function countComponents(n: number, edges: number[][]): number {\n  const par = Array.from({ length: n }, (_, i) => i);\n  const find = (x: number): number => par[x] === x ? x : (par[x] = find(par[x]));\n  let comp = n; for (const [u, v] of edges) { const ru = find(u), rv = find(v); if (ru !== rv) { par[ru] = rv; comp--; } }\n  return comp;\n}",
+        "java": "class Solution {\n    public int countComponents(int n, int[][] edges) {\n        int[] p = new int[n]; for (int i=0;i<n;i++) p[i]=i; int comp = n;\n        for (int[] e : edges) { int a = find(p, e[0]), b = find(p, e[1]); if (a != b) { p[a] = b; comp--; } }\n        return comp;\n    }\n    private int find(int[] p, int x) { return p[x] == x ? x : (p[x] = find(p, p[x])); }\n}"
+      }
+    },
+    {
+      "id": "lc-127",
+      "number": 127,
+      "title": "Word Ladder (Shortest Transformation BFS)",
+      "difficulty": "Hard",
+      "time_complexity": "O(N * L^2)",
+      "space_complexity": "O(N * L)",
+      "statement": "Find shortest 1-letter mutation sequence from beginWord to endWord passing through wordList.",
+      "examples": ["begin='hit', end='cog', list=['hot','dot','dog','lot','log','cog'] -> 5"],
+      "constraints": ["All words share identical length L."],
+      "pseudocode": ["BFS from beginWord changing each index to 'a'..'z' (removing visited words from set) until reaching endWord"],
+      "intuition": "Erasing words from the candidate set upon discovery guarantees unweighted shortest path in one BFS pass.",
+      "solutions": {
+        "python": "from collections import deque\ndef ladder_length(begin: str, end: str, word_list: list[str]) -> int:\n    bank = set(word_list)\n    if end not in bank: return 0\n    q, steps = deque([(begin, 1)]), 0\n    while q:\n        w, d = q.popleft()\n        if w == end: return d\n        for i in range(len(w)):\n            for ch in 'abcdefghijklmnopqrstuvwxyz':\n                nx = w[:i] + ch + w[i + 1:]\n                if nx in bank: bank.remove(nx); q.append((nx, d + 1))\n    return 0",
+        "javascript": "function ladderLength(begin, end, wordList) {\n  const bank = new Set(wordList); if (!bank.has(end)) return 0;\n  const q = [[begin, 1]]; let h = 0;\n  while (h < q.length) {\n    const [w, d] = q[h++]; if (w === end) return d;\n    for (let i = 0; i < w.length; i++) for (let c = 97; c <= 122; c++) {\n      const nx = w.slice(0, i) + String.fromCharCode(c) + w.slice(i + 1);\n      if (bank.has(nx)) { bank.delete(nx); q.push([nx, d + 1]); }\n    }\n  }\n  return 0;\n}",
+        "typescript": "function ladderLength(begin: string, end: string, wordList: string[]): number {\n  const bank = new Set(wordList); if (!bank.has(end)) return 0;\n  const q: [string, number][] = [[begin, 1]]; let h = 0;\n  while (h < q.length) {\n    const [w, d] = q[h++]; if (w === end) return d;\n    for (let i = 0; i < w.length; i++) for (let c = 97; c <= 122; c++) {\n      const nx = w.slice(0, i) + String.fromCharCode(c) + w.slice(i + 1);\n      if (bank.has(nx)) { bank.delete(nx); q.push([nx, d + 1]); }\n    }\n  }\n  return 0;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int ladderLength(String begin, String end, List<String> list) {\n        Set<String> bank = new HashSet<>(list); if (!bank.contains(end)) return 0;\n        Deque<String> q = new ArrayDeque<>(List.of(begin)); int dist = 1;\n        while (!q.isEmpty()) {\n            for (int sz = q.size(); sz > 0; sz--) {\n                char[] arr = q.poll().toCharArray(); if (new String(arr).equals(end)) return dist;\n                for (int i = 0; i < arr.length; i++) { char old = arr[i]; for (char c = 'a'; c <= 'z'; c++) { arr[i] = c; String nx = new String(arr); if (bank.remove(nx)) q.offer(nx); } arr[i] = old; }\n            }\n            dist++;\n        }\n        return 0;\n    }\n}"
+      }
+    }
+  ]
+}

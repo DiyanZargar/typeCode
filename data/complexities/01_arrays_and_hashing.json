@@ -8,25 +8,22 @@
       "difficulty": "Easy",
       "time_complexity": "O(n)",
       "space_complexity": "O(n)",
-      "statement": "Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.",
-      "examples": [
-        "Input: nums = [2, 7, 11, 15], target = 9 -> Output: [0, 1]",
-        "Input: nums = [3, 2, 4], target = 6 -> Output: [1, 2]"
-      ],
-      "constraints": ["2 <= nums.length <= 10^4", "Exactly one valid answer exists."],
+      "statement": "Given integer array nums and integer target, return indices of the two numbers adding up to target.",
+      "examples": ["Input: nums = [2, 7, 11, 15], target = 9 -> [0, 1]"],
+      "constraints": ["2 <= nums.length <= 10^4", "Exactly one valid pair exists."],
       "pseudocode": [
-        "create empty map seen: value -> index",
+        "map seen: value -> index",
         "for i, num in enumerate(nums):",
         "  need = target - num",
-        "  if need exists in seen: return [seen[need], i]",
+        "  if need in seen: return [seen[need], i]",
         "  seen[num] = i"
       ],
-      "intuition": "Brute force checks all pairs in O(n^2). Storing each seen value's index trades O(n) memory for O(1) complement lookups.",
+      "intuition": "Trading O(n) space for a hash map cuts O(n^2) pair search down to O(n) single pass.",
       "solutions": {
         "python": "def two_sum(nums: list[int], target: int) -> list[int]:\n    seen: dict[int, int] = {}\n    for i, num in enumerate(nums):\n        need = target - num\n        if need in seen:\n            return [seen[need], i]\n        seen[num] = i\n    return []",
         "javascript": "function twoSum(nums, target) {\n  const seen = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    if (seen.has(need)) return [seen.get(need), i];\n    seen.set(nums[i], i);\n  }\n  return [];\n}",
-        "typescript": "function twoSum(nums: number[], target: number): number[] {\n  const seen = new Map<number, number>();\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    const prev = seen.get(need);\n    if (prev !== undefined) return [prev, i];\n    seen.set(nums[i], i);\n  }\n  return [];\n}",
-        "java": "import java.util.*;\n\nclass Solution {\n    public int[] twoSum(int[] nums, int target) {\n        Map<Integer, Integer> seen = new HashMap<>();\n        for (int i = 0; i < nums.length; i++) {\n            int need = target - nums[i];\n            if (seen.containsKey(need)) return new int[]{seen.get(need), i};\n            seen.put(nums[i], i);\n        }\n        return new int[]{};\n    }\n}"
+        "typescript": "function twoSum(nums: number[], target: number): number[] {\n  const seen = new Map<number, number>();\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    const j = seen.get(need);\n    if (j !== undefined) return [j, i];\n    seen.set(nums[i], i);\n  }\n  return [];\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int[] twoSum(int[] nums, int target) {\n        Map<Integer, Integer> seen = new HashMap<>();\n        for (int i = 0; i < nums.length; i++) {\n            int need = target - nums[i];\n            if (seen.containsKey(need)) return new int[]{seen.get(need), i};\n            seen.put(nums[i], i);\n        }\n        return new int[]{};\n    }\n}"
       }
     },
     {
@@ -36,22 +33,22 @@
       "difficulty": "Easy",
       "time_complexity": "O(n)",
       "space_complexity": "O(n)",
-      "statement": "Given an integer array nums, return true if any value appears at least twice in the array, and return false if every element is distinct.",
-      "examples": ["Input: [1, 2, 3, 1] -> Output: true", "Input: [1, 2, 3, 4] -> Output: false"],
+      "statement": "Return true if any value appears at least twice in nums, false if all elements are distinct.",
+      "examples": ["Input: [1, 2, 3, 1] -> true"],
       "constraints": ["1 <= nums.length <= 10^5"],
       "pseudocode": [
-        "create empty hash set seen",
+        "set seen = {}",
         "for num in nums:",
         "  if num in seen: return true",
-        "  add num to seen",
+        "  seen.add(num)",
         "return false"
       ],
-      "intuition": "Sorting takes O(n log n); a hash set detects duplicates on first collision in O(n) single pass.",
+      "intuition": "Hash set membership detects the first repeated value in O(1) per element.",
       "solutions": {
-        "python": "def contains_duplicate(nums: list[int]) -> bool:\n    seen: set[int] = set()\n    for num in nums:\n        if num in seen:\n            return True\n        seen.add(num)\n    return False",
-        "javascript": "function containsDuplicate(nums) {\n  const seen = new Set();\n  for (const num of nums) {\n    if (seen.has(num)) return true;\n    seen.add(num);\n  }\n  return false;\n}",
-        "typescript": "function containsDuplicate(nums: number[]): boolean {\n  const seen = new Set<number>();\n  for (const num of nums) {\n    if (seen.has(num)) return true;\n    seen.add(num);\n  }\n  return false;\n}",
-        "java": "import java.util.*;\n\nclass Solution {\n    public boolean containsDuplicate(int[] nums) {\n        Set<Integer> seen = new HashSet<>();\n        for (int num : nums) {\n            if (!seen.add(num)) return true;\n        }\n        return false;\n    }\n}"
+        "python": "def contains_duplicate(nums: list[int]) -> bool:\n    seen: set[int] = set()\n    for num in nums:\n        if num in seen: return True\n        seen.add(num)\n    return False",
+        "javascript": "function containsDuplicate(nums) {\n  const seen = new Set();\n  for (const n of nums) { if (seen.has(n)) return true; seen.add(n); }\n  return false;\n}",
+        "typescript": "function containsDuplicate(nums: number[]): boolean {\n  const seen = new Set<number>();\n  for (const n of nums) { if (seen.has(n)) return true; seen.add(n); }\n  return false;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public boolean containsDuplicate(int[] nums) {\n        Set<Integer> seen = new HashSet<>();\n        for (int n : nums) if (!seen.add(n)) return true;\n        return false;\n    }\n}"
       }
     },
     {
@@ -61,21 +58,20 @@
       "difficulty": "Easy",
       "time_complexity": "O(n)",
       "space_complexity": "O(1)",
-      "statement": "Given two strings s and t, return true if t is an anagram of s, and false otherwise.",
-      "examples": ["Input: s = \"anagram\", t = \"nagaram\" -> Output: true"],
-      "constraints": ["s and t consist of lowercase English letters."],
+      "statement": "Return true if string t is an anagram of string s, and false otherwise.",
+      "examples": ["Input: s = \"anagram\", t = \"nagaram\" -> true"],
+      "constraints": ["Lowercase English letters only."],
       "pseudocode": [
         "if len(s) != len(t): return false",
-        "allocate 26-slot frequency array counts = [0]*26",
-        "for each index i: increment counts[s[i]] and decrement counts[t[i]]",
-        "return true if all 26 entries equal 0"
+        "counts = [0]*26; increment for s[i], decrement for t[i]",
+        "return all counts == 0"
       ],
-      "intuition": "Sorting takes O(n log n). Fixed 26-bucket frequency balancing runs in O(n) time and O(1) constant space.",
+      "intuition": "26-bucket frequency balance runs in O(n) time and O(1) fixed space without sorting.",
       "solutions": {
-        "python": "def is_anagram(s: str, t: str) -> bool:\n    if len(s) != len(t):\n        return False\n    counts = [0] * 26\n    for sc, tc in zip(s, t):\n        counts[ord(sc) - 97] += 1\n        counts[ord(tc) - 97] -= 1\n    return all(c == 0 for c in counts)",
-        "javascript": "function isAnagram(s, t) {\n  if (s.length !== t.length) return false;\n  const counts = new Int32Array(26);\n  for (let i = 0; i < s.length; i++) {\n    counts[s.charCodeAt(i) - 97]++;\n    counts[t.charCodeAt(i) - 97]--;\n  }\n  return counts.every((c) => c === 0);\n}",
-        "typescript": "function isAnagram(s: string, t: string): boolean {\n  if (s.length !== t.length) return false;\n  const counts = new Int32Array(26);\n  for (let i = 0; i < s.length; i++) {\n    counts[s.charCodeAt(i) - 97]++;\n    counts[t.charCodeAt(i) - 97]--;\n  }\n  return counts.every((c) => c === 0);\n}",
-        "java": "class Solution {\n    public boolean isAnagram(String s, String t) {\n        if (s.length() != t.length()) return false;\n        int[] counts = new int[26];\n        for (int i = 0; i < s.length(); i++) {\n            counts[s.charAt(i) - 'a']++;\n            counts[t.charAt(i) - 'a']--;\n        }\n        for (int c : counts) if (c != 0) return false;\n        return true;\n    }\n}"
+        "python": "def is_anagram(s: str, t: str) -> bool:\n    if len(s) != len(t): return False\n    cnt = [0] * 26\n    for a, b in zip(s, t):\n        cnt[ord(a) - 97] += 1\n        cnt[ord(b) - 97] -= 1\n    return all(x == 0 for x in cnt)",
+        "javascript": "function isAnagram(s, t) {\n  if (s.length !== t.length) return false;\n  const cnt = new Int32Array(26);\n  for (let i = 0; i < s.length; i++) { cnt[s.charCodeAt(i) - 97]++; cnt[t.charCodeAt(i) - 97]--; }\n  return cnt.every((c) => c === 0);\n}",
+        "typescript": "function isAnagram(s: string, t: string): boolean {\n  if (s.length !== t.length) return false;\n  const cnt = new Int32Array(26);\n  for (let i = 0; i < s.length; i++) { cnt[s.charCodeAt(i) - 97]++; cnt[t.charCodeAt(i) - 97]--; }\n  return cnt.every((c) => c === 0);\n}",
+        "java": "class Solution {\n    public boolean isAnagram(String s, String t) {\n        if (s.length() != t.length()) return false;\n        int[] cnt = new int[26];\n        for (int i = 0; i < s.length(); i++) { cnt[s.charAt(i) - 'a']++; cnt[t.charAt(i) - 'a']--; }\n        for (int c : cnt) if (c != 0) return false;\n        return true;\n    }\n}"
       }
     },
     {
@@ -85,22 +81,20 @@
       "difficulty": "Medium",
       "time_complexity": "O(n * k)",
       "space_complexity": "O(n * k)",
-      "statement": "Given an array of strings strs, group the anagrams together in any order.",
+      "statement": "Group strings from strs that share identical character frequencies together.",
       "examples": ["Input: [\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"] -> [[\"bat\"],[\"nat\",\"tan\"],[\"ate\",\"eat\",\"tea\"]]"],
-      "constraints": ["1 <= strs.length <= 10^4", "0 <= strs[i].length <= 100"],
+      "constraints": ["1 <= strs.length <= 10^4"],
       "pseudocode": [
-        "create map groups: frequency_signature -> list of strings",
-        "for word in strs:",
-        "  count 26 letter frequencies into a canonical key",
-        "  append word to groups[key]",
-        "return list of groups.values()"
+        "map groups: freq_key -> list of strings",
+        "for word in strs: compute 26-count key; append word to groups[key]",
+        "return list(groups.values())"
       ],
-      "intuition": "Using a 26-letter frequency signature instead of sorting each string avoids the O(k log k) per-word sort cost.",
+      "intuition": "26-letter signature keys hash in O(k) instead of O(k log k) string sorting.",
       "solutions": {
-        "python": "from collections import defaultdict\n\ndef group_anagrams(strs: list[str]) -> list[list[str]]:\n    groups: dict[tuple[int, ...], list[str]] = defaultdict(list)\n    for word in strs:\n        freq = [0] * 26\n        for ch in word:\n            freq[ord(ch) - 97] += 1\n        groups[tuple(freq)].append(word)\n    return list(groups.values())",
-        "javascript": "function groupAnagrams(strs) {\n  const groups = new Map();\n  for (const word of strs) {\n    const freq = new Array(26).fill(0);\n    for (let i = 0; i < word.length; i++) freq[word.charCodeAt(i) - 97]++;\n    const key = freq.join('#');\n    if (!groups.has(key)) groups.set(key, []);\n    groups.get(key).push(word);\n  }\n  return [...groups.values()];\n}",
-        "typescript": "function groupAnagrams(strs: string[]): string[][] {\n  const groups = new Map<string, string[]>();\n  for (const word of strs) {\n    const freq = new Array<number>(26).fill(0);\n    for (let i = 0; i < word.length; i++) freq[word.charCodeAt(i) - 97]++;\n    const key = freq.join('#');\n    const bucket = groups.get(key) ?? [];\n    bucket.push(word);\n    groups.set(key, bucket);\n  }\n  return [...groups.values()];\n}",
-        "java": "import java.util.*;\n\nclass Solution {\n    public List<List<String>> groupAnagrams(String[] strs) {\n        Map<String, List<String>> groups = new HashMap<>();\n        for (String word : strs) {\n            int[] freq = new int[26];\n            for (char c : word.toCharArray()) freq[c - 'a']++;\n            String key = Arrays.toString(freq);\n            groups.computeIfAbsent(key, k -> new ArrayList<>()).add(word);\n        }\n        return new ArrayList<>(groups.values());\n    }\n}"
+        "python": "from collections import defaultdict\ndef group_anagrams(strs: list[str]) -> list[list[str]]:\n    groups: dict[tuple[int, ...], list[str]] = defaultdict(list)\n    for w in strs:\n        freq = [0] * 26\n        for c in w: freq[ord(c) - 97] += 1\n        groups[tuple(freq)].append(w)\n    return list(groups.values())",
+        "javascript": "function groupAnagrams(strs) {\n  const map = new Map();\n  for (const w of strs) {\n    const f = new Array(26).fill(0);\n    for (let i = 0; i < w.length; i++) f[w.charCodeAt(i) - 97]++;\n    const k = f.join('#');\n    if (!map.has(k)) map.set(k, []);\n    map.get(k).push(w);\n  }\n  return [...map.values()];\n}",
+        "typescript": "function groupAnagrams(strs: string[]): string[][] {\n  const map = new Map<string, string[]>();\n  for (const w of strs) {\n    const f = new Array<number>(26).fill(0);\n    for (let i = 0; i < w.length; i++) f[w.charCodeAt(i) - 97]++;\n    const k = f.join('#');\n    const b = map.get(k) ?? []; b.push(w); map.set(k, b);\n  }\n  return [...map.values()];\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public List<List<String>> groupAnagrams(String[] strs) {\n        Map<String, List<String>> m = new HashMap<>();\n        for (String w : strs) {\n            int[] f = new int[26];\n            for (char c : w.toCharArray()) f[c - 'a']++;\n            m.computeIfAbsent(Arrays.toString(f), k -> new ArrayList<>()).add(w);\n        }\n        return new ArrayList<>(m.values());\n    }\n}"
       }
     },
     {
@@ -110,20 +104,20 @@
       "difficulty": "Medium",
       "time_complexity": "O(n)",
       "space_complexity": "O(n)",
-      "statement": "Given an integer array nums and an integer k, return the k most frequent elements.",
-      "examples": ["Input: nums = [1,1,1,2,2,3], k = 2 -> Output: [1, 2]"],
-      "constraints": ["1 <= nums.length <= 10^5", "1 <= k <= unique elements"],
+      "statement": "Return the k most frequent elements in integer array nums.",
+      "examples": ["Input: nums = [1,1,1,2,2,3], k = 2 -> [1, 2]"],
+      "constraints": ["1 <= k <= unique count"],
       "pseudocode": [
-        "count frequency of each number into map freq",
-        "create buckets array of size n + 1 where buckets[count] holds numbers with that frequency",
-        "iterate count from n down to 1 collecting numbers until result has k items"
+        "count frequency per num",
+        "create buckets[0..n] indexing frequency -> numbers",
+        "walk buckets from n down to 1 collecting k numbers"
       ],
-      "intuition": "Bucket sort by frequency eliminates the O(n log n) or O(n log k) sorting/heap step completely.",
+      "intuition": "Frequency bucket sort runs in O(n) linear time without heap log factors.",
       "solutions": {
-        "python": "from collections import Counter\n\ndef top_k_frequent(nums: list[int], k: int) -> list[int]:\n    freq = Counter(nums)\n    buckets: list[list[int]] = [[] for _ in range(len(nums) + 1)]\n    for num, count in freq.items():\n        buckets[count].append(num)\n    res: list[int] = []\n    for count in range(len(nums), 0, -1):\n        for num in buckets[count]:\n            res.append(num)\n            if len(res) == k:\n                return res\n    return res",
-        "javascript": "function topKFrequent(nums, k) {\n  const freq = new Map();\n  for (const n of nums) freq.set(n, (freq.get(n) ?? 0) + 1);\n  const buckets = Array.from({ length: nums.length + 1 }, () => []);\n  for (const [num, count] of freq) buckets[count].push(num);\n  const res = [];\n  for (let c = nums.length; c >= 1 && res.length < k; c--) {\n    for (const num of buckets[c]) {\n      res.push(num);\n      if (res.length === k) break;\n    }\n  }\n  return res;\n}",
-        "typescript": "function topKFrequent(nums: number[], k: number): number[] {\n  const freq = new Map<number, number>();\n  for (const n of nums) freq.set(n, (freq.get(n) ?? 0) + 1);\n  const buckets: number[][] = Array.from({ length: nums.length + 1 }, () => []);\n  for (const [num, count] of freq) buckets[count].push(num);\n  const res: number[] = [];\n  for (let c = nums.length; c >= 1 && res.length < k; c--) {\n    for (const num of buckets[c]) {\n      res.push(num);\n      if (res.length === k) break;\n    }\n  }\n  return res;\n}",
-        "java": "import java.util.*;\n\nclass Solution {\n    public int[] topKFrequent(int[] nums, int k) {\n        Map<Integer, Integer> freq = new HashMap<>();\n        for (int n : nums) freq.merge(n, 1, Integer::sum);\n        List<Integer>[] buckets = new List[nums.length + 1];\n        for (var e : freq.entrySet()) {\n            int c = e.getValue();\n            if (buckets[c] == null) buckets[c] = new ArrayList<>();\n            buckets[c].add(e.getKey());\n        }\n        int[] res = new int[k];\n        int idx = 0;\n        for (int c = nums.length; c >= 1 && idx < k; c--) {\n            if (buckets[c] != null) {\n                for (int num : buckets[c]) if (idx < k) res[idx++] = num;\n            }\n        }\n        return res;\n    }\n}"
+        "python": "from collections import Counter\ndef top_k_frequent(nums: list[int], k: int) -> list[int]:\n    buckets: list[list[int]] = [[] for _ in range(len(nums) + 1)]\n    for num, cnt in Counter(nums).items(): buckets[cnt].append(num)\n    res: list[int] = []\n    for c in range(len(nums), 0, -1):\n        for num in buckets[c]:\n            res.append(num)\n            if len(res) == k: return res\n    return res",
+        "javascript": "function topKFrequent(nums, k) {\n  const freq = new Map();\n  for (const n of nums) freq.set(n, (freq.get(n) ?? 0) + 1);\n  const b = Array.from({ length: nums.length + 1 }, () => []);\n  for (const [n, c] of freq) b[c].push(n);\n  const res = [];\n  for (let c = nums.length; c >= 1 && res.length < k; c--) res.push(...b[c]);\n  return res.slice(0, k);\n}",
+        "typescript": "function topKFrequent(nums: number[], k: number): number[] {\n  const freq = new Map<number, number>();\n  for (const n of nums) freq.set(n, (freq.get(n) ?? 0) + 1);\n  const b: number[][] = Array.from({ length: nums.length + 1 }, () => []);\n  for (const [n, c] of freq) b[c].push(n);\n  const res: number[] = [];\n  for (let c = nums.length; c >= 1 && res.length < k; c--) res.push(...b[c]);\n  return res.slice(0, k);\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int[] topKFrequent(int[] nums, int k) {\n        Map<Integer, Integer> freq = new HashMap<>();\n        for (int n : nums) freq.merge(n, 1, Integer::sum);\n        List<Integer>[] b = new List[nums.length + 1];\n        for (var e : freq.entrySet()) {\n            if (b[e.getValue()] == null) b[e.getValue()] = new ArrayList<>();\n            b[e.getValue()].add(e.getKey());\n        }\n        int[] res = new int[k]; int idx = 0;\n        for (int c = nums.length; c >= 1 && idx < k; c--)\n            if (b[c] != null) for (int n : b[c]) if (idx < k) res[idx++] = n;\n        return res;\n    }\n}"
       }
     },
     {
@@ -133,21 +127,66 @@
       "difficulty": "Medium",
       "time_complexity": "O(n)",
       "space_complexity": "O(1) extra",
-      "statement": "Return an array answer such that answer[i] equals the product of all elements of nums except nums[i], without using division.",
-      "examples": ["Input: [1, 2, 3, 4] -> Output: [24, 12, 8, 6]"],
-      "constraints": ["2 <= nums.length <= 10^5", "Do not use division."],
+      "statement": "Return array answer where answer[i] is product of all elements except nums[i] without division.",
+      "examples": ["Input: [1, 2, 3, 4] -> [24, 12, 8, 6]"],
+      "constraints": ["No division allowed."],
       "pseudocode": [
-        "init output array out of length n filled with 1",
-        "prefix = 1; sweep left->right: out[i] = prefix; prefix *= nums[i]",
-        "suffix = 1; sweep right->left: out[i] *= suffix; suffix *= nums[i]",
-        "return out"
+        "sweep left->right writing prefix product into out[i]",
+        "sweep right->left multiplying out[i] by running suffix product"
       ],
-      "intuition": "Storing prefix products directly in the output array and folding running suffix products avoids extra prefix/suffix arrays and handles zeros cleanly.",
+      "intuition": "Accumulating prefix then suffix products directly in the output buffer avoids extra memory and zero-division bugs.",
       "solutions": {
-        "python": "def product_except_self(nums: list[int]) -> list[int]:\n    out = [1] * len(nums)\n    prefix = 1\n    for i, val in enumerate(nums):\n        out[i] = prefix\n        prefix *= val\n    suffix = 1\n    for i in range(len(nums) - 1, -1, -1):\n        out[i] *= suffix\n        suffix *= nums[i]\n    return out",
-        "javascript": "function productExceptSelf(nums) {\n  const out = new Array(nums.length).fill(1);\n  let prefix = 1;\n  for (let i = 0; i < nums.length; i++) {\n    out[i] = prefix;\n    prefix *= nums[i];\n  }\n  let suffix = 1;\n  for (let i = nums.length - 1; i >= 0; i--) {\n    out[i] *= suffix;\n    suffix *= nums[i];\n  }\n  return out;\n}",
-        "typescript": "function productExceptSelf(nums: number[]): number[] {\n  const out = new Array<number>(nums.length).fill(1);\n  let prefix = 1;\n  for (let i = 0; i < nums.length; i++) {\n    out[i] = prefix;\n    prefix *= nums[i];\n  }\n  let suffix = 1;\n  for (let i = nums.length - 1; i >= 0; i--) {\n    out[i] *= suffix;\n    suffix *= nums[i];\n  }\n  return out;\n}",
-        "java": "class Solution {\n    public int[] productExceptSelf(int[] nums) {\n        int[] out = new int[nums.length];\n        int prefix = 1;\n        for (int i = 0; i < nums.length; i++) {\n            out[i] = prefix;\n            prefix *= nums[i];\n        }\n        int suffix = 1;\n        for (int i = nums.length - 1; i >= 0; i--) {\n            out[i] *= suffix;\n            suffix *= nums[i];\n        }\n        return out;\n    }\n}"
+        "python": "def product_except_self(nums: list[int]) -> list[int]:\n    out = [1] * len(nums)\n    pre = 1\n    for i, x in enumerate(nums): out[i] = pre; pre *= x\n    suf = 1\n    for i in range(len(nums) - 1, -1, -1): out[i] *= suf; suf *= nums[i]\n    return out",
+        "javascript": "function productExceptSelf(nums) {\n  const out = new Array(nums.length).fill(1);\n  let pre = 1, suf = 1;\n  for (let i = 0; i < nums.length; i++) { out[i] = pre; pre *= nums[i]; }\n  for (let i = nums.length - 1; i >= 0; i--) { out[i] *= suf; suf *= nums[i]; }\n  return out;\n}",
+        "typescript": "function productExceptSelf(nums: number[]): number[] {\n  const out = new Array<number>(nums.length).fill(1);\n  let pre = 1, suf = 1;\n  for (let i = 0; i < nums.length; i++) { out[i] = pre; pre *= nums[i]; }\n  for (let i = nums.length - 1; i >= 0; i--) { out[i] *= suf; suf *= nums[i]; }\n  return out;\n}",
+        "java": "class Solution {\n    public int[] productExceptSelf(int[] nums) {\n        int[] out = new int[nums.length];\n        for (int i = 0, pre = 1; i < nums.length; i++) { out[i] = pre; pre *= nums[i]; }\n        for (int i = nums.length - 1, suf = 1; i >= 0; i--) { out[i] *= suf; suf *= nums[i]; }\n        return out;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-036",
+      "number": 36,
+      "title": "Valid Sudoku",
+      "difficulty": "Medium",
+      "time_complexity": "O(1)",
+      "space_complexity": "O(1)",
+      "statement": "Validate that filled cells on a 9x9 Sudoku board contain no duplicates in any row, column, or 3x3 sub-box.",
+      "examples": ["Valid partial board -> true; repeated digit in same 3x3 box -> false"],
+      "constraints": ["Board size is strictly 9x9."],
+      "pseudocode": [
+        "create rows[9], cols[9], boxes[3][3] hash sets",
+        "for r in 0..8, c in 0..8:",
+        "  val = board[r][c]; if val == '.': continue",
+        "  if val in rows[r] or cols[c] or boxes[r//3][c//3]: return false",
+        "  insert val into all three sets"
+      ],
+      "intuition": "Mapping box index via (r // 3, c // 3) validates rows, columns, and boxes in one 81-cell pass.",
+      "solutions": {
+        "python": "from collections import defaultdict\ndef is_valid_sudoku(board: list[list[str]]) -> bool:\n    rows, cols, boxes = defaultdict(set), defaultdict(set), defaultdict(set)\n    for r in range(9):\n        for c in range(9):\n            v = board[r][c]\n            if v == '.': continue\n            if v in rows[r] or v in cols[c] or v in boxes[(r // 3, c // 3)]: return False\n            rows[r].add(v); cols[c].add(v); boxes[(r // 3, c // 3)].add(v)\n    return True",
+        "javascript": "function isValidSudoku(board) {\n  const seen = new Set();\n  for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {\n    const v = board[r][c]; if (v === '.') continue;\n    const keys = [`r${r}:${v}`, `c${c}:${v}`, `b${(r/3)|0},${(c/3)|0}:${v}`];\n    for (const k of keys) { if (seen.has(k)) return false; seen.add(k); }\n  }\n  return true;\n}",
+        "typescript": "function isValidSudoku(board: string[][]): boolean {\n  const seen = new Set<string>();\n  for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) {\n    const v = board[r][c]; if (v === '.') continue;\n    const keys = [`r${r}:${v}`, `c${c}:${v}`, `b${(r/3)|0},${(c/3)|0}:${v}`];\n    for (const k of keys) { if (seen.has(k)) return false; seen.add(k); }\n  }\n  return true;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public boolean isValidSudoku(char[][] board) {\n        Set<String> seen = new HashSet<>();\n        for (int r = 0; r < 9; r++) for (int c = 0; c < 9; c++) {\n            char v = board[r][c]; if (v == '.') continue;\n            if (!seen.add(v + \"r\" + r) || !seen.add(v + \"c\" + c) || !seen.add(v + \"b\" + (r/3) + (c/3))) return false;\n        }\n        return true;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-271",
+      "number": 271,
+      "title": "Encode and Decode Strings",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(n)",
+      "statement": "Design stateless encode(strs) and decode(s) supporting arbitrary strings including delimiters like '#' or spaces.",
+      "examples": ["Input: [\"leet\",\"code#4\"] -> encoded \"4#leet6#code#4\" -> decoded [\"leet\",\"code#4\"]"],
+      "constraints": ["Strings may contain any ASCII character."],
+      "pseudocode": [
+        "encode: join each s as str(len(s)) + '#' + s",
+        "decode: read integer length up to '#', slice next len chars, advance pointer"
+      ],
+      "intuition": "Length-prefix framing skips payload scanning so '#' characters inside payloads can never corrupt decoding.",
+      "solutions": {
+        "python": "def encode(strs: list[str]) -> str:\n    return ''.join(f'{len(s)}#{s}' for s in strs)\n\ndef decode(s: str) -> list[str]:\n    res, i = [], 0\n    while i < len(s):\n        j = s.index('#', i)\n        n = int(s[i:j])\n        res.append(s[j + 1 : j + 1 + n])\n        i = j + 1 + n\n    return res",
+        "javascript": "function encode(strs) { return strs.map((s) => `${s.length}#${s}`).join(''); }\nfunction decode(s) {\n  const res = []; let i = 0;\n  while (i < s.length) {\n    const j = s.indexOf('#', i), n = Number(s.slice(i, j));\n    res.push(s.slice(j + 1, j + 1 + n)); i = j + 1 + n;\n  }\n  return res;\n}",
+        "typescript": "function encode(strs: string[]): string { return strs.map((s) => `${s.length}#${s}`).join(''); }\nfunction decode(s: string): string[] {\n  const res: string[] = []; let i = 0;\n  while (i < s.length) {\n    const j = s.indexOf('#', i), n = Number(s.slice(i, j));\n    res.push(s.slice(j + 1, j + 1 + n)); i = j + 1 + n;\n  }\n  return res;\n}",
+        "java": "import java.util.*;\nclass Codec {\n    public String encode(List<String> strs) {\n        StringBuilder sb = new StringBuilder();\n        for (String s : strs) sb.append(s.length()).append('#').append(s);\n        return sb.toString();\n    }\n    public List<String> decode(String s) {\n        List<String> res = new ArrayList<>();\n        for (int i = 0; i < s.length();) {\n            int j = s.indexOf('#', i), n = Integer.parseInt(s.substring(i, j));\n            res.add(s.substring(j + 1, j + 1 + n)); i = j + 1 + n;\n        }\n        return res;\n    }\n}"
       }
     },
     {
@@ -157,23 +196,41 @@
       "difficulty": "Medium",
       "time_complexity": "O(n)",
       "space_complexity": "O(n)",
-      "statement": "Given an unsorted array of integers nums, return the length of the longest consecutive elements sequence in O(n) time.",
-      "examples": ["Input: [100, 4, 200, 1, 3, 2] -> Output: 4 (sequence [1, 2, 3, 4])"],
-      "constraints": ["0 <= nums.length <= 10^5", "Must run in O(n) time."],
+      "statement": "Find the length of the longest consecutive integer sequence in an unsorted array in O(n) time.",
+      "examples": ["Input: [100, 4, 200, 1, 3, 2] -> 4"],
+      "constraints": ["Must run in O(n)."],
       "pseudocode": [
-        "insert all numbers into hash set num_set",
-        "best = 0",
-        "for n in num_set:",
-        "  if (n - 1) NOT in num_set:  # sequence start only!",
-        "    length = 1; while (n + length) in num_set: length += 1",
-        "    best = max(best, length)"
+        "set num_set = set(nums); best = 0",
+        "for n in num_set: if (n - 1) not in num_set: count run n, n+1, ..."
       ],
-      "intuition": "Only counting upward from elements where (n - 1) is absent ensures every element is visited at most twice total.",
+      "intuition": "Expanding only from sequence starts (where n - 1 is missing) visits every value at most twice.",
       "solutions": {
-        "python": "def longest_consecutive(nums: list[int]) -> int:\n    num_set = set(nums)\n    best = 0\n    for n in num_set:\n        if n - 1 not in num_set:\n            length = 1\n            while n + length in num_set:\n                length += 1\n            best = max(best, length)\n    return best",
-        "javascript": "function longestConsecutive(nums) {\n  const set = new Set(nums);\n  let best = 0;\n  for (const n of set) {\n    if (!set.has(n - 1)) {\n      let len = 1;\n      while (set.has(n + len)) len++;\n      best = Math.max(best, len);\n    }\n  }\n  return best;\n}",
-        "typescript": "function longestConsecutive(nums: number[]): number {\n  const set = new Set<number>(nums);\n  let best = 0;\n  for (const n of set) {\n    if (!set.has(n - 1)) {\n      let len = 1;\n      while (set.has(n + len)) len++;\n      best = Math.max(best, len);\n    }\n  }\n  return best;\n}",
-        "java": "import java.util.*;\n\nclass Solution {\n    public int longestConsecutive(int[] nums) {\n        Set<Integer> set = new HashSet<>();\n        for (int n : nums) set.add(n);\n        int best = 0;\n        for (int n : set) {\n            if (!set.contains(n - 1)) {\n                int len = 1;\n                while (set.contains(n + len)) len++;\n                best = Math.max(best, len);\n            }\n        }\n        return best;\n    }\n}"
+        "python": "def longest_consecutive(nums: list[int]) -> int:\n    s, best = set(nums), 0\n    for n in s:\n        if n - 1 not in s:\n            k = 1\n            while n + k in s: k += 1\n            best = max(best, k)\n    return best",
+        "javascript": "function longestConsecutive(nums) {\n  const s = new Set(nums); let best = 0;\n  for (const n of s) if (!s.has(n - 1)) { let k = 1; while (s.has(n + k)) k++; best = Math.max(best, k); }\n  return best;\n}",
+        "typescript": "function longestConsecutive(nums: number[]): number {\n  const s = new Set<number>(nums); let best = 0;\n  for (const n of s) if (!s.has(n - 1)) { let k = 1; while (s.has(n + k)) k++; best = Math.max(best, k); }\n  return best;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int longestConsecutive(int[] nums) {\n        Set<Integer> s = new HashSet<>(); for (int n : nums) s.add(n);\n        int best = 0;\n        for (int n : s) if (!s.contains(n - 1)) { int k = 1; while (s.contains(n + k)) k++; best = Math.max(best, k); }\n        return best;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-560",
+      "number": 560,
+      "title": "Subarray Sum Equals K",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(n)",
+      "statement": "Return the total number of contiguous subarrays whose sum equals k (negatives allowed).",
+      "examples": ["Input: nums = [1, 1, 1], k = 2 -> 2"],
+      "constraints": ["nums[i] may be negative so sliding window fails."],
+      "pseudocode": [
+        "prefix_counts = {0: 1}; running = 0; total = 0",
+        "for n in nums: running += n; total += prefix_counts[running - k]; prefix_counts[running] += 1"
+      ],
+      "intuition": "Because negative elements break sliding-window monotonicity, prefix-sum frequency hashing solves arbitrary signs in O(n).",
+      "solutions": {
+        "python": "from collections import defaultdict\ndef subarray_sum(nums: list[int], k: int) -> int:\n    cnt, cur, ans = defaultdict(int, {0: 1}), 0, 0\n    for x in nums:\n        cur += x; ans += cnt[cur - k]; cnt[cur] += 1\n    return ans",
+        "javascript": "function subarraySum(nums, k) {\n  const cnt = new Map([[0, 1]]); let cur = 0, ans = 0;\n  for (const x of nums) { cur += x; ans += cnt.get(cur - k) ?? 0; cnt.set(cur, (cnt.get(cur) ?? 0) + 1); }\n  return ans;\n}",
+        "typescript": "function subarraySum(nums: number[], k: number): number {\n  const cnt = new Map<number, number>([[0, 1]]); let cur = 0, ans = 0;\n  for (const x of nums) { cur += x; ans += cnt.get(cur - k) ?? 0; cnt.set(cur, (cnt.get(cur) ?? 0) + 1); }\n  return ans;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int subarraySum(int[] nums, int k) {\n        Map<Integer, Integer> cnt = new HashMap<>(Map.of(0, 1));\n        int cur = 0, ans = 0;\n        for (int x : nums) { cur += x; ans += cnt.getOrDefault(cur - k, 0); cnt.merge(cur, 1, Integer::sum); }\n        return ans;\n    }\n}"
       }
     }
   ]

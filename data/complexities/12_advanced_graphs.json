@@ -1,0 +1,81 @@
+{
+  "topic": "Advanced Graphs (Dijkstra, MST & Bellman-Ford)",
+  "problems": [
+    {
+      "id": "lc-743",
+      "number": 743,
+      "title": "Network Delay Time (Dijkstra)",
+      "difficulty": "Medium",
+      "time_complexity": "O(E log V)",
+      "space_complexity": "O(V + E)",
+      "statement": "Find time for a signal from source k to reach every node in a weighted directed network (-1 if unreachable).",
+      "examples": ["[[2,1,1],[2,3,1],[3,4,1]], n=4, k=2 -> 2"],
+      "constraints": ["Edge weights >= 0."],
+      "pseudocode": ["min-heap (dist, node) relaxing shortest paths; answer = max(dist) once all V reached"],
+      "intuition": "Non-negative edge weights guarantee Dijkstra pops each node at its true minimum latency.",
+      "solutions": {
+        "python": "import heapq\nfrom collections import defaultdict\ndef network_delay_time(times: list[list[int]], n: int, k: int) -> int:\n    adj = defaultdict(list)\n    for u, v, w in times: adj[u].append((v, w))\n    pq, dist = [(0, k)], {}\n    while pq:\n        d, u = heapq.heappop(pq)\n        if u in dist: continue\n        dist[u] = d\n        for v, w in adj[u]:\n            if v not in dist: heapq.heappush(pq, (d + w, v))\n    return max(dist.values()) if len(dist) == n else -1",
+        "javascript": "function networkDelayTime(times, n, k) {\n  const dist = new Array(n + 1).fill(Infinity); dist[k] = 0;\n  for (let i = 1; i < n; i++) for (const [u, v, w] of times) dist[v] = Math.min(dist[v], dist[u] + w);\n  const mx = Math.max(...dist.slice(1)); return mx === Infinity ? -1 : mx;\n}",
+        "typescript": "function networkDelayTime(times: number[][], n: number, k: number): number {\n  const dist = new Array<number>(n + 1).fill(Infinity); dist[k] = 0;\n  for (let i = 1; i < n; i++) for (const [u, v, w] of times) dist[v] = Math.min(dist[v], dist[u] + w);\n  const mx = Math.max(...dist.slice(1)); return mx === Infinity ? -1 : mx;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int networkDelayTime(int[][] times, int n, int k) {\n        List<int[]>[] adj = new List[n + 1]; for (int i=1;i<=n;i++) adj[i]=new ArrayList<>();\n        for (int[] t : times) adj[t[0]].add(new int[]{t[1], t[2]});\n        PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));\n        pq.offer(new int[]{0, k}); Map<Integer, Integer> dist = new HashMap<>();\n        while (!pq.isEmpty()) { int[] top = pq.poll(); if (dist.containsKey(top[1])) continue; dist.put(top[1], top[0]); for (int[] e : adj[top[1]]) if (!dist.containsKey(e[0])) pq.offer(new int[]{top[0]+e[1], e[0]}); }\n        return dist.size() == n ? Collections.max(dist.values()) : -1;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-1584",
+      "number": 1584,
+      "title": "Min Cost to Connect All Points (Prim MST)",
+      "difficulty": "Medium",
+      "time_complexity": "O(n^2)",
+      "space_complexity": "O(n)",
+      "statement": "Connect all 2D points using minimum total Manhattan distance |xi - xj| + |yi - yj|.",
+      "examples": ["[[0,0],[2,2],[3,10],[5,2],[7,0]] -> 20"],
+      "constraints": ["Complete graph of Manhattan distances."],
+      "pseudocode": ["Prim's MST updating best edge distance to unvisited vertices without building O(n^2) edge lists"],
+      "intuition": "Maintaining bestDist[i] per vertex avoids O(n^2 log n) heap bloat on dense complete graphs.",
+      "solutions": {
+        "python": "def min_cost_connect_points(pts: list[list[int]]) -> int:\n    n = len(pts); vis = [False] * n; best = [float('inf')] * n; best[0] = 0; total = 0\n    for _ in range(n):\n        u = min((i for i in range(n) if not vis[i]), key=lambda i: best[i])\n        vis[u] = True; total += int(best[u])\n        for v in range(n):\n            if not vis[v]: best[v] = min(best[v], abs(pts[u][0]-pts[v][0]) + abs(pts[u][1]-pts[v][1]))\n    return total",
+        "javascript": "function minCostConnectPoints(pts) {\n  const n = pts.length, vis = new Array(n).fill(false), best = new Array(n).fill(Infinity); best[0] = 0; let total = 0;\n  for (let step = 0; step < n; step++) {\n    let u = -1; for (let i = 0; i < n; i++) if (!vis[i] && (u === -1 || best[i] < best[u])) u = i;\n    vis[u] = true; total += best[u];\n    for (let v = 0; v < n; v++) if (!vis[v]) best[v] = Math.min(best[v], Math.abs(pts[u][0]-pts[v][0]) + Math.abs(pts[u][1]-pts[v][1]));\n  }\n  return total;\n}",
+        "typescript": "function minCostConnectPoints(pts: number[][]): number {\n  const n = pts.length, vis = new Array<boolean>(n).fill(false), best = new Array<number>(n).fill(Infinity); best[0] = 0; let total = 0;\n  for (let step = 0; step < n; step++) {\n    let u = -1; for (let i = 0; i < n; i++) if (!vis[i] && (u === -1 || best[i] < best[u])) u = i;\n    vis[u] = true; total += best[u];\n    for (let v = 0; v < n; v++) if (!vis[v]) best[v] = Math.min(best[v], Math.abs(pts[u][0]-pts[v][0]) + Math.abs(pts[u][1]-pts[v][1]));\n  }\n  return total;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int minCostConnectPoints(int[][] pts) {\n        int n = pts.length, total = 0; boolean[] vis = new boolean[n]; int[] best = new int[n]; Arrays.fill(best, Integer.MAX_VALUE); best[0] = 0;\n        for (int s = 0; s < n; s++) {\n            int u = -1; for (int i = 0; i < n; i++) if (!vis[i] && (u == -1 || best[i] < best[u])) u = i;\n            vis[u] = true; total += best[u];\n            for (int v = 0; v < n; v++) if (!vis[v]) best[v] = Math.min(best[v], Math.abs(pts[u][0]-pts[v][0]) + Math.abs(pts[u][1]-pts[v][1]));\n        }\n        return total;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-787",
+      "number": 787,
+      "title": "Cheapest Flights Within K Stops (Bellman-Ford)",
+      "difficulty": "Medium",
+      "time_complexity": "O(K * E)",
+      "space_complexity": "O(V)",
+      "statement": "Find cheapest flight price from src to dst with at most k intermediate stops (-1 if impossible).",
+      "examples": ["n=4, flights=[[0,1,100],[1,2,100],[2,0,100],[1,3,600],[2,3,200]], src=0, dst=3, k=1 -> 700"],
+      "constraints": ["At most k stops = k + 1 flight legs."],
+      "pseudocode": ["run k+1 edge-relaxation sweeps using temporary copy of prices[] per layer"],
+      "intuition": "Cloning prices[] each iteration restricts paths strictly to <= i + 1 edges cleanly.",
+      "solutions": {
+        "python": "def find_cheapest_price(n: int, flights: list[list[int]], src: int, dst: int, k: int) -> int:\n    prices = [float('inf')] * n; prices[src] = 0\n    for _ in range(k + 1):\n        nxt = prices.copy()\n        for u, v, w in flights:\n            if prices[u] + w < nxt[v]: nxt[v] = prices[u] + w\n        prices = nxt\n    return -1 if prices[dst] == float('inf') else int(prices[dst])",
+        "javascript": "function findCheapestPrice(n, flights, src, dst, k) {\n  let p = new Array(n).fill(Infinity); p[src] = 0;\n  for (let i = 0; i <= k; i++) { const nx = p.slice(); for (const [u, v, w] of flights) nx[v] = Math.min(nx[v], p[u] + w); p = nx; }\n  return p[dst] === Infinity ? -1 : p[dst];\n}",
+        "typescript": "function findCheapestPrice(n: number, flights: number[][], src: number, dst: number, k: number): number {\n  let p = new Array<number>(n).fill(Infinity); p[src] = 0;\n  for (let i = 0; i <= k; i++) { const nx = p.slice(); for (const [u, v, w] of flights) nx[v] = Math.min(nx[v], p[u] + w); p = nx; }\n  return p[dst] === Infinity ? -1 : p[dst];\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int findCheapestPrice(int n, int[][] flights, int src, int dst, int k) {\n        int[] p = new int[n]; Arrays.fill(p, 1_000_000_000); p[src] = 0;\n        for (int i = 0; i <= k; i++) { int[] nx = p.clone(); for (int[] f : flights) nx[f[1]] = Math.min(nx[f[1]], p[f[0]] + f[2]); p = nx; }\n        return p[dst] >= 1_000_000_000 ? -1 : p[dst];\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-269",
+      "number": 269,
+      "title": "Alien Dictionary (Topological Ordering)",
+      "difficulty": "Hard",
+      "time_complexity": "O(C)",
+      "space_complexity": "O(1)",
+      "statement": "Infer valid character alphabet ordering from lexicographically sorted alien words, or '' on conflict.",
+      "examples": ["['wrt','wrf','er','ett','rftt'] -> 'wertf'"],
+      "constraints": ["Prefix bug: 'abc' before 'ab' is invalid."],
+      "pseudocode": ["compare adjacent pairs to find first differing char edge c1 -> c2; detect invalid longer-before-prefix; Kahn BFS"],
+      "intuition": "First mismatch between neighboring words fixes one directed precedence constraint.",
+      "solutions": {
+        "python": "from collections import deque\ndef alien_order(words: list[str]) -> str:\n    adj = {c: set() for w in words for c in w}\n    for a, b in zip(words, words[1:]):\n        if len(a) > len(b) and a.startswith(b): return ''\n        for x, y in zip(a, b):\n            if x != y: adj[x].add(y); break\n    ind = {c: 0 for c in adj}\n    for chs in adj.values():\n        for c in chs: ind[c] += 1\n    q, out = deque([c for c, d in ind.items() if d == 0]), []\n    while q:\n        c = q.popleft(); out.append(c)\n        for nx in adj[c]:\n            ind[nx] -= 1\n            if ind[nx] == 0: q.append(nx)\n    return ''.join(out) if len(out) == len(adj) else ''",
+        "javascript": "function alienOrder(words) {\n  const adj = new Map(), ind = new Map(); for (const w of words) for (const c of w) { if (!adj.has(c)) adj.set(c, new Set()); if (!ind.has(c)) ind.set(c, 0); }\n  for (let i = 0; i < words.length - 1; i++) {\n    const a = words[i], b = words[i + 1]; if (a.length > b.length && a.startsWith(b)) return '';\n    for (let j = 0; j < Math.min(a.length, b.length); j++) if (a[j] !== b[j]) { if (!adj.get(a[j]).has(b[j])) { adj.get(a[j]).add(b[j]); ind.set(b[j], ind.get(b[j]) + 1); } break; }\n  }\n  const q = [...ind.keys()].filter((c) => ind.get(c) === 0); let h = 0;\n  while (h < q.length) for (const nx of adj.get(q[h++])) { ind.set(nx, ind.get(nx) - 1); if (ind.get(nx) === 0) q.push(nx); }\n  return q.length === adj.size ? q.join('') : '';\n}",
+        "typescript": "function alienOrder(words: string[]): string {\n  const adj = new Map<string, Set<string>>(), ind = new Map<string, number>();\n  for (const w of words) for (const c of w) { if (!adj.has(c)) adj.set(c, new Set()); if (!ind.has(c)) ind.set(c, 0); }\n  for (let i = 0; i < words.length - 1; i++) {\n    const a = words[i], b = words[i + 1]; if (a.length > b.length && a.startsWith(b)) return '';\n    for (let j = 0; j < Math.min(a.length, b.length); j++) if (a[j] !== b[j]) { if (!adj.get(a[j])!.has(b[j])) { adj.get(a[j])!.add(b[j]); ind.set(b[j], ind.get(b[j])! + 1); } break; }\n  }\n  const q = [...ind.keys()].filter((c) => ind.get(c) === 0); let h = 0;\n  while (h < q.length) for (const nx of adj.get(q[h++])!) { ind.set(nx, ind.get(nx)! - 1); if (ind.get(nx) === 0) q.push(nx); }\n  return q.length === adj.size ? q.join('') : '';\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public String alienOrder(String[] words) {\n        Map<Character, Set<Character>> adj = new HashMap<>(); Map<Character, Integer> ind = new HashMap<>();\n        for (String w : words) for (char c : w.toCharArray()) { adj.putIfAbsent(c, new HashSet<>()); ind.putIfAbsent(c, 0); }\n        for (int i = 0; i < words.length - 1; i++) {\n            String a = words[i], b = words[i + 1]; if (a.length() > b.length() && a.startsWith(b)) return \"\";\n            for (int j = 0; j < Math.min(a.length(), b.length()); j++) if (a.charAt(j) != b.charAt(j)) { if (adj.get(a.charAt(j)).add(b.charAt(j))) ind.merge(b.charAt(j), 1, Integer::sum); break; }\n        }\n        Deque<Character> q = new ArrayDeque<>(); for (var e : ind.entrySet()) if (e.getValue() == 0) q.offer(e.getKey());\n        StringBuilder sb = new StringBuilder(); while (!q.isEmpty()) { char c = q.poll(); sb.append(c); for (char nx : adj.get(c)) if (ind.merge(nx, -1, Integer::sum) == 0) q.offer(nx); }\n        return sb.length() == adj.size() ? sb.toString() : \"\";\n    }\n}"
+      }
+    }
+  ]
+}

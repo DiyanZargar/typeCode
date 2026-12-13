@@ -16,8 +16,8 @@ It combines a distraction-free Monkeytype-style **Playground** (including untime
 - **Learn Code Split-Screen Curriculum (`#learn-code`)**
   - Dedicated concept-first coding studio covering **Python**, **JavaScript**, **TypeScript**, **React**, **Java**, **SQL**, **Bash Scripting**, and **PostgreSQL** with modular per-language knowledge bases under `data/courses/<lang>/`.
   - Features sequentially locked topics (`Topics` list), untimed code typing on the left, and live **How this code works**, **Line-by-line walkthrough**, **AI-Forward Concept**, and **Expected output** panels on the right, progressing from primitives, bounded counters (`0–100`), data structures, file I/O, and OOP to **DSA** and mini-projects.
-- **Complexities — LeetCode-Style DSA Studio (`#complexities`)**
-  - Browse canonical DSA problems organized by pattern (`Arrays & Hashing`, `Two Pointers & Sliding Window`, `Stack & Monotonic Stack`, `Binary Search`, `Linked Lists & LRU`, `Trees & BST`, `Graphs & Topological Sort`, `Heaps & Intervals`, `Dynamic Programming`, `Backtracking, Tries & Bits`) with difficulty and `Time`/`Space` Big-O filters.
+- **Complexities — Complete LeetCode DSA Pattern Studio (`#complexities`)**
+  - Browse **130 core LeetCode DSA problems** across all **18 classic pattern categories** (`Arrays & Hashing`, `Two Pointers`, `Sliding Window`, `Stack & Monotonic Stack`, `Binary Search & Search on Answer`, `Linked Lists`, `Trees & BST`, `Tries`, `Heap & Priority Queue`, `Backtracking`, `Graphs (BFS, DFS & Union-Find)`, `Advanced Graphs (Dijkstra, MST & Bellman-Ford)`, `1D Dynamic Programming`, `2D Dynamic Programming`, `Greedy Algorithms`, `Intervals`, `Math & Geometry`, `Bit Manipulation`) with search, pattern dropdown, and difficulty filters.
   - Each problem provides the full **Problem Statement & Examples**, language-agnostic **Pseudocode**, **Complexity Intuition**, and optimal **Typed Solutions** switchable across **Python**, **JavaScript**, **TypeScript**, and **Java**.
 - **Silent Self-Learning Engine (Zero AI)**
   - **Pattern Filtering:** Ignores isolated one-off typos (`1×`) so occasional slips never hijack your practice.

@@ -1,0 +1,81 @@
+{
+  "topic": "Intervals",
+  "problems": [
+    {
+      "id": "lc-057",
+      "number": 57,
+      "title": "Insert Interval",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(n)",
+      "statement": "Insert newInterval into sorted non-overlapping intervals, merging any overlaps cleanly.",
+      "examples": ["[[1,3],[6,9]], [2,5] -> [[1,5],[6,9]]"],
+      "constraints": ["Input already sorted by start."],
+      "pseudocode": ["emit strictly-left intervals; expand newInterval across overlapping range; emit remaining right"],
+      "intuition": "Pre-sorted input allows linear 3-phase sweep without re-sorting.",
+      "solutions": {
+        "python": "def insert(ivs: list[list[int]], new_iv: list[int]) -> list[list[int]]:\n    res, i, n = [], 0, len(ivs)\n    while i < n and ivs[i][1] < new_iv[0]: res.append(ivs[i]); i += 1\n    while i < n and ivs[i][0] <= new_iv[1]:\n        new_iv = [min(new_iv[0], ivs[i][0]), max(new_iv[1], ivs[i][1])]; i += 1\n    return res + [new_iv] + ivs[i:]",
+        "javascript": "function insert(ivs, nw) {\n  const res = []; let i = 0;\n  while (i < ivs.length && ivs[i][1] < nw[0]) res.push(ivs[i++]);\n  while (i < ivs.length && ivs[i][0] <= nw[1]) { nw = [Math.min(nw[0], ivs[i][0]), Math.max(nw[1], ivs[i][1])]; i++; }\n  res.push(nw, ...ivs.slice(i)); return res;\n}",
+        "typescript": "function insert(ivs: number[][], nw: number[]): number[][] {\n  const res: number[][] = []; let i = 0;\n  while (i < ivs.length && ivs[i][1] < nw[0]) res.push(ivs[i++]);\n  while (i < ivs.length && ivs[i][0] <= nw[1]) { nw = [Math.min(nw[0], ivs[i][0]), Math.max(nw[1], ivs[i][1])]; i++; }\n  res.push(nw, ...ivs.slice(i)); return res;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int[][] insert(int[][] ivs, int[] nw) {\n        List<int[]> res = new ArrayList<>(); int i = 0, n = ivs.length;\n        while (i < n && ivs[i][1] < nw[0]) res.add(ivs[i++]);\n        while (i < n && ivs[i][0] <= nw[1]) { nw[0] = Math.min(nw[0], ivs[i][0]); nw[1] = Math.max(nw[1], ivs[i][1]); i++; }\n        res.add(nw); while (i < n) res.add(ivs[i++]); return res.toArray(new int[0][]);\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-056",
+      "number": 56,
+      "title": "Merge Intervals",
+      "difficulty": "Medium",
+      "time_complexity": "O(n log n)",
+      "space_complexity": "O(n)",
+      "statement": "Merge all overlapping intervals into sorted disjoint intervals.",
+      "examples": ["[[1,3],[2,6],[8,10],[15,18]] -> [[1,6],[8,10],[15,18]]"],
+      "constraints": ["1 <= n <= 10^4"],
+      "pseudocode": ["sort by start; coalesce whenever curr.start <= last.end"],
+      "intuition": "Sorting guarantees overlaps occur strictly between consecutive pairs.",
+      "solutions": {
+        "python": "def merge(ivs: list[list[int]]) -> list[list[int]]:\n    ivs.sort(key=lambda x: x[0]); res = [ivs[0]]\n    for s, e in ivs[1:]:\n        if s <= res[-1][1]: res[-1][1] = max(res[-1][1], e)\n        else: res.append([s, e])\n    return res",
+        "javascript": "function merge(ivs) {\n  ivs.sort((a, b) => a[0] - b[0]); const res = [ivs[0]];\n  for (let i = 1; i < ivs.length; i++) { const l = res[res.length - 1]; if (ivs[i][0] <= l[1]) l[1] = Math.max(l[1], ivs[i][1]); else res.push(ivs[i]); }\n  return res;\n}",
+        "typescript": "function merge(ivs: number[][]): number[][] {\n  ivs.sort((a, b) => a[0] - b[0]); const res: number[][] = [ivs[0]];\n  for (let i = 1; i < ivs.length; i++) { const l = res[res.length - 1]; if (ivs[i][0] <= l[1]) l[1] = Math.max(l[1], ivs[i][1]); else res.push(ivs[i]); }\n  return res;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int[][] merge(int[][] ivs) {\n        Arrays.sort(ivs, Comparator.comparingInt(a -> a[0])); List<int[]> res = new ArrayList<>();\n        for (int[] x : ivs) { if (res.isEmpty() || x[0] > res.get(res.size()-1)[1]) res.add(x); else res.get(res.size()-1)[1] = Math.max(res.get(res.size()-1)[1], x[1]); }\n        return res.toArray(new int[0][]);\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-435",
+      "number": 435,
+      "title": "Non-Overlapping Intervals",
+      "difficulty": "Medium",
+      "time_complexity": "O(n log n)",
+      "space_complexity": "O(1)",
+      "statement": "Find minimum intervals to erase so the remaining set is non-overlapping.",
+      "examples": ["[[1,2],[2,3],[3,4],[1,3]] -> 1 (remove [1,3])"],
+      "constraints": ["Touching endpoints [1,2],[2,3] do not overlap."],
+      "pseudocode": ["sort by start; on overlap keep interval with smaller end and increment removed"],
+      "intuition": "Keeping the earlier ending leaves maximum room for subsequent intervals.",
+      "solutions": {
+        "python": "def erase_overlap_intervals(ivs: list[list[int]]) -> int:\n    ivs.sort(); erased, prev_end = 0, ivs[0][1]\n    for s, e in ivs[1:]:\n        if s >= prev_end: prev_end = e\n        else: erased += 1; prev_end = min(prev_end, e)\n    return erased",
+        "javascript": "function eraseOverlapIntervals(ivs) {\n  ivs.sort((a, b) => a[0] - b[0]); let erased = 0, end = ivs[0][1];\n  for (let i = 1; i < ivs.length; i++) if (ivs[i][0] >= end) end = ivs[i][1]; else { erased++; end = Math.min(end, ivs[i][1]); }\n  return erased;\n}",
+        "typescript": "function eraseOverlapIntervals(ivs: number[][]): number {\n  ivs.sort((a, b) => a[0] - b[0]); let erased = 0, end = ivs[0][1];\n  for (let i = 1; i < ivs.length; i++) if (ivs[i][0] >= end) end = ivs[i][1]; else { erased++; end = Math.min(end, ivs[i][1]); }\n  return erased;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int eraseOverlapIntervals(int[][] ivs) {\n        Arrays.sort(ivs, Comparator.comparingInt(a -> a[0])); int erased = 0, end = ivs[0][1];\n        for (int i = 1; i < ivs.length; i++) if (ivs[i][0] >= end) end = ivs[i][1]; else { erased++; end = Math.min(end, ivs[i][1]); }\n        return erased;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-253",
+      "number": 253,
+      "title": "Meeting Rooms II (Minimum Conference Rooms)",
+      "difficulty": "Medium",
+      "time_complexity": "O(n log n)",
+      "space_complexity": "O(n)",
+      "statement": "Compute minimum parallel conference rooms needed across all [start, end] meetings.",
+      "examples": ["[[0,30],[5,10],[15,20]] -> 2 rooms"],
+      "constraints": ["Sweep sorted starts & ends independently."],
+      "pseudocode": ["sort starts and ends separately; advance s adding room while starts[s] < ends[e], else free room advancing e"],
+      "intuition": "Two-pointer chronological event sweep computes peak overlap in O(n log n).",
+      "solutions": {
+        "python": "def min_meeting_rooms(ivs: list[list[int]]) -> int:\n    starts = sorted(x[0] for x in ivs); ends = sorted(x[1] for x in ivs)\n    s = e = rooms = best = 0\n    while s < len(starts):\n        if starts[s] < ends[e]: rooms += 1; s += 1\n        else: rooms -= 1; e += 1\n        best = max(best, rooms)\n    return best",
+        "javascript": "function minMeetingRooms(ivs) {\n  const st = ivs.map((x) => x[0]).sort((a, b) => a - b), en = ivs.map((x) => x[1]).sort((a, b) => a - b);\n  let s = 0, e = 0, rooms = 0, best = 0;\n  while (s < st.length) { if (st[s] < en[e]) { rooms++; s++; } else { rooms--; e++; } best = Math.max(best, rooms); }\n  return best;\n}",
+        "typescript": "function minMeetingRooms(ivs: number[][]): number {\n  const st = ivs.map((x) => x[0]).sort((a, b) => a - b), en = ivs.map((x) => x[1]).sort((a, b) => a - b);\n  let s = 0, e = 0, rooms = 0, best = 0;\n  while (s < st.length) { if (st[s] < en[e]) { rooms++; s++; } else { rooms--; e++; } best = Math.max(best, rooms); }\n  return best;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int minMeetingRooms(int[][] ivs) {\n        int n = ivs.length; int[] st = new int[n], en = new int[n];\n        for (int i = 0; i < n; i++) { st[i] = ivs[i][0]; en[i] = ivs[i][1]; }\n        Arrays.sort(st); Arrays.sort(en); int s = 0, e = 0, rooms = 0, best = 0;\n        while (s < n) { if (st[s] < en[e]) { rooms++; s++; } else { rooms--; e++; } best = Math.max(best, rooms); }\n        return best;\n    }\n}"
+      }
+    }
+  ]
+}

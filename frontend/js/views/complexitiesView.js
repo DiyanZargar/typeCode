@@ -15,6 +15,7 @@ export async function renderComplexitiesView(container, ctx, params = {}) {
   let activeLanguage = params.language || localStorage.getItem('typecode_complexity_lang') || 'python';
   let selectedTopic = 'all';
   let selectedDifficulty = 'all';
+  let searchQuery = '';
 
   function cleanupWidget() {
     if (activeWidget) {
@@ -35,14 +36,24 @@ export async function renderComplexitiesView(container, ctx, params = {}) {
     const nextUnsolved = problems.find((p) => p.solved_languages.length === 0) || problems[0];
 
     function renderList() {
+      const q = searchQuery.trim().toLowerCase();
       const filtered = problems.filter((p) => {
         if (selectedTopic !== 'all' && p.topic !== selectedTopic) return false;
         if (selectedDifficulty !== 'all' && p.difficulty !== selectedDifficulty) return false;
+        if (q) {
+          const hay = `#${p.number} ${p.title} ${p.topic}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
         return true;
       });
 
       const listEl = container.querySelector('#complexities-problems-grid');
       if (!listEl) return;
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="card" style="grid-column:1 / -1; text-align:center; color:var(--text-muted); padding:2rem;">No matching DSA problems found.</div>`;
+        return;
+      }
 
       listEl.innerHTML = filtered.map((p) => {
         const diffColor = DIFFICULTY_COLOR[p.difficulty] || 'var(--text-muted)';
@@ -93,16 +104,26 @@ export async function renderComplexitiesView(container, ctx, params = {}) {
       </div>
 
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
-        <div class="focus-pills-row" style="margin-bottom:0;" id="dsa-topic-filters">
-          <button type="button" class="focus-pill" data-topic-filter="all" aria-pressed="true">All Patterns (${problems.length})</button>
-          ${topics.map((t) => `<button type="button" class="focus-pill" data-topic-filter="${escapeHtml(t)}" aria-pressed="false">${escapeHtml(t)}</button>`).join('')}
+        <div style="display:flex; align-items:center; flex-wrap:wrap; gap:0.6rem; flex:1; min-inline-size:260px;">
+          <input type="search" class="input" id="dsa-search-input"
+            placeholder="Search #number or problem..."
+            value="${escapeHtml(searchQuery)}"
+            style="max-inline-size:260px;"
+            aria-label="Search DSA problems">
+          <select class="select" id="dsa-topic-select" style="max-inline-size:310px;" aria-label="Filter by DSA pattern">
+            <option value="all">All Patterns (${problems.length})</option>
+            ${topics.map((t) => {
+              const cnt = problems.filter((p) => p.topic === t).length;
+              return `<option value="${escapeHtml(t)}"${selectedTopic === t ? ' selected' : ''}>${escapeHtml(t)} (${cnt})</option>`;
+            }).join('')}
+          </select>
         </div>
 
         <div class="seg-group" id="dsa-diff-filters" aria-label="Difficulty filter">
-          <button type="button" class="seg-btn" data-diff="all" aria-pressed="true">All</button>
-          <button type="button" class="seg-btn" data-diff="Easy" aria-pressed="false">Easy</button>
-          <button type="button" class="seg-btn" data-diff="Medium" aria-pressed="false">Medium</button>
-          <button type="button" class="seg-btn" data-diff="Hard" aria-pressed="false">Hard</button>
+          <button type="button" class="seg-btn" data-diff="all" aria-pressed="${selectedDifficulty === 'all'}">All</button>
+          <button type="button" class="seg-btn" data-diff="Easy" aria-pressed="${selectedDifficulty === 'Easy'}">Easy</button>
+          <button type="button" class="seg-btn" data-diff="Medium" aria-pressed="${selectedDifficulty === 'Medium'}">Medium</button>
+          <button type="button" class="seg-btn" data-diff="Hard" aria-pressed="${selectedDifficulty === 'Hard'}">Hard</button>
         </div>
       </div>
 
@@ -116,14 +137,14 @@ export async function renderComplexitiesView(container, ctx, params = {}) {
       startNextBtn.addEventListener('click', () => openProblem(nextUnsolved.id, activeLanguage));
     }
 
-    container.querySelectorAll('[data-topic-filter]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        selectedTopic = btn.dataset.topicFilter;
-        container.querySelectorAll('[data-topic-filter]').forEach((b) => {
-          b.setAttribute('aria-pressed', String(b === btn));
-        });
-        renderList();
-      });
+    container.querySelector('#dsa-search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderList();
+    });
+
+    container.querySelector('#dsa-topic-select').addEventListener('change', (e) => {
+      selectedTopic = e.target.value;
+      renderList();
     });
 
     container.querySelectorAll('[data-diff]').forEach((btn) => {

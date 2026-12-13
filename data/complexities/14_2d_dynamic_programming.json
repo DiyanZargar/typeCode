@@ -1,0 +1,100 @@
+{
+  "topic": "2D Dynamic Programming",
+  "problems": [
+    {
+      "id": "lc-062",
+      "number": 62,
+      "title": "Unique Paths",
+      "difficulty": "Medium",
+      "time_complexity": "O(m * n)",
+      "space_complexity": "O(n)",
+      "statement": "Count distinct down/right paths from top-left to bottom-right on an m x n grid.",
+      "examples": ["m=3, n=7 -> 28"],
+      "constraints": ["1 <= m, n <= 100"],
+      "pseudocode": ["1D rolling row dp[c] += dp[c - 1] repeated m-1 times"],
+      "intuition": "Summing top (existing dp[c]) and left (dp[c-1]) compresses the 2D table cleanly to O(n).",
+      "solutions": {
+        "python": "def unique_paths(m: int, n: int) -> int:\n    row = [1] * n\n    for _ in range(m - 1):\n        for c in range(1, n): row[c] += row[c - 1]\n    return row[-1]",
+        "javascript": "function uniquePaths(m, n) {\n  const row = new Array(n).fill(1);\n  for (let r = 1; r < m; r++) for (let c = 1; c < n; c++) row[c] += row[c - 1];\n  return row[n - 1];\n}",
+        "typescript": "function uniquePaths(m: number, n: number): number {\n  const row = new Array<number>(n).fill(1);\n  for (let r = 1; r < m; r++) for (let c = 1; c < n; c++) row[c] += row[c - 1];\n  return row[n - 1];\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int uniquePaths(int m, int n) {\n        int[] r = new int[n]; Arrays.fill(r, 1);\n        for (int i = 1; i < m; i++) for (int c = 1; c < n; c++) r[c] += r[c - 1];\n        return r[n - 1];\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-1143",
+      "number": 1143,
+      "title": "Longest Common Subsequence",
+      "difficulty": "Medium",
+      "time_complexity": "O(m * n)",
+      "space_complexity": "O(min(m, n))",
+      "statement": "Find length of longest common subsequence shared between strings s1 and s2.",
+      "examples": ["'abcde', 'ace' -> 3"],
+      "constraints": ["1 <= len <= 1000"],
+      "pseudocode": ["if s1[i]==s2[j]: 1 + diag else max(up, left)"],
+      "intuition": "Classic string-matching grid DP collapsing easily to 1D row swaps.",
+      "solutions": {
+        "python": "def longest_common_subsequence(a: str, b: str) -> int:\n    dp = [0] * (len(b) + 1)\n    for ca in a:\n        nx = [0] * (len(b) + 1)\n        for j, cb in enumerate(b):\n            nx[j + 1] = dp[j] + 1 if ca == cb else max(dp[j + 1], nx[j])\n        dp = nx\n    return dp[-1]",
+        "javascript": "function longestCommonSubsequence(a, b) {\n  let dp = new Int32Array(b.length + 1);\n  for (const ca of a) { const nx = new Int32Array(b.length + 1); for (let j = 0; j < b.length; j++) nx[j + 1] = ca === b[j] ? dp[j] + 1 : Math.max(dp[j + 1], nx[j]); dp = nx; }\n  return dp[b.length];\n}",
+        "typescript": "function longestCommonSubsequence(a: string, b: string): number {\n  let dp = new Int32Array(b.length + 1);\n  for (const ca of a) { const nx = new Int32Array(b.length + 1); for (let j = 0; j < b.length; j++) nx[j + 1] = ca === b[j] ? dp[j] + 1 : Math.max(dp[j + 1], nx[j]); dp = nx; }\n  return dp[b.length];\n}",
+        "java": "class Solution {\n    public int longestCommonSubsequence(String a, String b) {\n        int[] dp = new int[b.length() + 1];\n        for (int i = 0; i < a.length(); i++) {\n            int[] nx = new int[b.length() + 1];\n            for (int j = 0; j < b.length(); j++) nx[j + 1] = a.charAt(i) == b.charAt(j) ? dp[j] + 1 : Math.max(dp[j + 1], nx[j]);\n            dp = nx;\n        }\n        return dp[b.length()];\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-072",
+      "number": 72,
+      "title": "Edit Distance (Levenshtein)",
+      "difficulty": "Medium",
+      "time_complexity": "O(m * n)",
+      "space_complexity": "O(n)",
+      "statement": "Compute minimum insert, delete, or replace operations transforming word1 into word2.",
+      "examples": ["'horse' -> 'ros' takes 3 edits"],
+      "constraints": ["0 <= len <= 500"],
+      "pseudocode": ["if chars equal take diagonal dp[i-1][j-1]; else 1 + min(insert, delete, replace)"],
+      "intuition": "Foundational string similarity recurrence used in spellcheckers and DNA diffing.",
+      "solutions": {
+        "python": "def min_distance(w1: str, w2: str) -> int:\n    dp = list(range(len(w2) + 1))\n    for i, c1 in enumerate(w1, 1):\n        nx = [i] + [0] * len(w2)\n        for j, c2 in enumerate(w2, 1):\n            nx[j] = dp[j - 1] if c1 == c2 else 1 + min(dp[j], nx[j - 1], dp[j - 1])\n        dp = nx\n    return dp[-1]",
+        "javascript": "function minDistance(a, b) {\n  let dp = Array.from({ length: b.length + 1 }, (_, i) => i);\n  for (let i = 1; i <= a.length; i++) {\n    const nx = new Array(b.length + 1).fill(0); nx[0] = i;\n    for (let j = 1; j <= b.length; j++) nx[j] = a[i-1]===b[j-1] ? dp[j-1] : 1 + Math.min(dp[j], nx[j-1], dp[j-1]);\n    dp = nx;\n  }\n  return dp[b.length];\n}",
+        "typescript": "function minDistance(a: string, b: string): number {\n  let dp = Array.from({ length: b.length + 1 }, (_, i) => i);\n  for (let i = 1; i <= a.length; i++) {\n    const nx = new Array<number>(b.length + 1).fill(0); nx[0] = i;\n    for (let j = 1; j <= b.length; j++) nx[j] = a[i-1]===b[j-1] ? dp[j-1] : 1 + Math.min(dp[j], nx[j-1], dp[j-1]);\n    dp = nx;\n  }\n  return dp[b.length];\n}",
+        "java": "class Solution {\n    public int minDistance(String a, String b) {\n        int[] dp = new int[b.length() + 1]; for (int j=0;j<=b.length();j++) dp[j]=j;\n        for (int i = 1; i <= a.length(); i++) {\n            int[] nx = new int[b.length() + 1]; nx[0] = i;\n            for (int j = 1; j <= b.length(); j++) nx[j] = a.charAt(i-1)==b.charAt(j-1) ? dp[j-1] : 1 + Math.min(dp[j-1], Math.min(dp[j], nx[j-1]));\n            dp = nx;\n        }\n        return dp[b.length()];\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-494",
+      "number": 494,
+      "title": "Target Sum (+/- Expression Ways)",
+      "difficulty": "Medium",
+      "time_complexity": "O(n * sum)",
+      "space_complexity": "O(sum)",
+      "statement": "Count ways to assign '+' or '-' signs before every array number so total equals target.",
+      "examples": ["nums=[1,1,1,1,1], target=3 -> 5"],
+      "constraints": ["Transforms cleanly into positive subset sum count."],
+      "pseudocode": ["track running dict sum -> count; advance summing +n and -n transitions per step"],
+      "intuition": "Sparse state map avoids zero/negative indexing headaches cleanly.",
+      "solutions": {
+        "python": "from collections import defaultdict\ndef find_target_sum_ways(nums: list[int], target: int) -> int:\n    dp = {0: 1}\n    for n in nums:\n        nx = defaultdict(int)\n        for s, c in dp.items(): nx[s + n] += c; nx[s - n] += c\n        dp = nx\n    return dp[target]",
+        "javascript": "function findTargetSumWays(nums, target) {\n  let dp = new Map([[0, 1]]);\n  for (const n of nums) { const nx = new Map(); for (const [s, c] of dp) { nx.set(s+n, (nx.get(s+n)??0)+c); nx.set(s-n, (nx.get(s-n)??0)+c); } dp = nx; }\n  return dp.get(target) ?? 0;\n}",
+        "typescript": "function findTargetSumWays(nums: number[], target: number): number {\n  let dp = new Map<number, number>([[0, 1]]);\n  for (const n of nums) { const nx = new Map<number, number>(); for (const [s, c] of dp) { nx.set(s+n, (nx.get(s+n)??0)+c); nx.set(s-n, (nx.get(s-n)??0)+c); } dp = nx; }\n  return dp.get(target) ?? 0;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int findTargetSumWays(int[] nums, int target) {\n        Map<Integer, Integer> dp = new HashMap<>(Map.of(0, 1));\n        for (int n : nums) { Map<Integer, Integer> nx = new HashMap<>(); for (var e : dp.entrySet()) { nx.merge(e.getKey()+n, e.getValue(), Integer::sum); nx.merge(e.getKey()-n, e.getValue(), Integer::sum); } dp = nx; }\n        return dp.getOrDefault(target, 0);\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-518",
+      "number": 518,
+      "title": "Coin Change II (Unbounded Combinations)",
+      "difficulty": "Medium",
+      "time_complexity": "O(amount * coins)",
+      "space_complexity": "O(amount)",
+      "statement": "Count distinct coin combinations summing up to amount.",
+      "examples": ["amount=5, coins=[1,2,5] -> 4 combinations"],
+      "constraints": ["Outer loop over coins ensures unordered combinations."],
+      "pseudocode": ["dp[0]=1; for each coin loop a from coin..amount adding dp[a - coin]"],
+      "intuition": "Fixing coin iteration outside amount guarantees [1,2] and [2,1] are not double-counted.",
+      "solutions": {
+        "python": "def change(amt: int, coins: list[int]) -> int:\n    dp = [1] + [0] * amt\n    for c in coins:\n        for a in range(c, amt + 1): dp[a] += dp[a - c]\n    return dp[amt]",
+        "javascript": "function change(amt, coins) {\n  const dp = new Array(amt + 1).fill(0); dp[0] = 1;\n  for (const c of coins) for (let a = c; a <= amt; a++) dp[a] += dp[a - c];\n  return dp[amt];\n}",
+        "typescript": "function change(amt: number, coins: number[]): number {\n  const dp = new Array<number>(amt + 1).fill(0); dp[0] = 1;\n  for (const c of coins) for (let a = c; a <= amt; a++) dp[a] += dp[a - c];\n  return dp[amt];\n}",
+        "java": "class Solution {\n    public int change(int amt, int[] coins) {\n        int[] dp = new int[amt + 1]; dp[0] = 1;\n        for (int c : coins) for (int a = c; a <= amt; a++) dp[a] += dp[a - c];\n        return dp[amt];\n    }\n}"
+      }
+    }
+  ]
+}

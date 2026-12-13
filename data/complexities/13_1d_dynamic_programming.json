@@ -1,0 +1,214 @@
+{
+  "topic": "1D Dynamic Programming",
+  "problems": [
+    {
+      "id": "lc-070",
+      "number": 70,
+      "title": "Climbing Stairs",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Count distinct ways to climb n steps taking 1 or 2 steps per move.",
+      "examples": ["Input: n = 3 -> 3 ways (1+1+1, 1+2, 2+1)"],
+      "constraints": ["1 <= n <= 45"],
+      "pseudocode": ["a, b = 1, 1; iterate n-1 times setting a, b = b, a + b"],
+      "intuition": "Ways(n) = Ways(n-1) + Ways(n-2) reduces to rolling Fibonacci registers.",
+      "solutions": {
+        "python": "def climb_stairs(n: int) -> int:\n    a, b = 1, 1\n    for _ in range(n - 1): a, b = b, a + b\n    return b",
+        "javascript": "function climbStairs(n) { let a = 1, b = 1; for (let i = 1; i < n; i++) [a, b] = [b, a + b]; return b; }",
+        "typescript": "function climbStairs(n: number): number { let a = 1, b = 1; for (let i = 1; i < n; i++) [a, b] = [b, a + b]; return b; }",
+        "java": "class Solution { public int climbStairs(int n) { int a = 1, b = 1; for (int i = 1; i < n; i++) { int c = a + b; a = b; b = c; } return b; } }"
+      }
+    },
+    {
+      "id": "lc-746",
+      "number": 746,
+      "title": "Min Cost Climbing Stairs",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Minimize total step cost to reach past the top floor when climbing 1 or 2 steps.",
+      "examples": ["cost=[10,15,20] -> 15"],
+      "constraints": ["2 <= cost.length <= 1000"],
+      "pseudocode": ["dp[i] = cost[i] + min(dp[i-1], dp[i-2]); return min(last two)"],
+      "intuition": "Two rolling variables track optimal arrival costs at step i - 1 and i - 2.",
+      "solutions": {
+        "python": "def min_cost_climbing_stairs(cost: list[int]) -> int:\n    a, b = cost[0], cost[1]\n    for c in cost[2:]: a, b = b, c + min(a, b)\n    return min(a, b)",
+        "javascript": "function minCostClimbingStairs(cost) { let a = cost[0], b = cost[1]; for (let i = 2; i < cost.length; i++) [a, b] = [b, cost[i] + Math.min(a, b)]; return Math.min(a, b); }",
+        "typescript": "function minCostClimbingStairs(cost: number[]): number { let a = cost[0], b = cost[1]; for (let i = 2; i < cost.length; i++) [a, b] = [b, cost[i] + Math.min(a, b)]; return Math.min(a, b); }",
+        "java": "class Solution { public int minCostClimbingStairs(int[] cost) { int a = cost[0], b = cost[1]; for (int i = 2; i < cost.length; i++) { int nx = cost[i] + Math.min(a, b); a = b; b = nx; } return Math.min(a, b); } }"
+      }
+    },
+    {
+      "id": "lc-198",
+      "number": 198,
+      "title": "House Robber",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Maximize money looted without robbing adjacent houses.",
+      "examples": ["[2,7,9,3,1] -> 12"],
+      "constraints": ["1 <= n <= 100"],
+      "pseudocode": ["prev2, prev1 = 0, 0; step max(prev1, prev2 + m)"],
+      "intuition": "Rolling two states skips full array allocation.",
+      "solutions": {
+        "python": "def rob(nums: list[int]) -> int:\n    p2 = p1 = 0\n    for m in nums: p2, p1 = p1, max(p1, p2 + m)\n    return p1",
+        "javascript": "function rob(nums) { let p2 = 0, p1 = 0; for (const m of nums) [p2, p1] = [p1, Math.max(p1, p2 + m)]; return p1; }",
+        "typescript": "function rob(nums: number[]): number { let p2 = 0, p1 = 0; for (const m of nums) [p2, p1] = [p1, Math.max(p1, p2 + m)]; return p1; }",
+        "java": "class Solution { public int rob(int[] nums) { int p2 = 0, p1 = 0; for (int m : nums) { int nx = Math.max(p1, p2 + m); p2 = p1; p1 = nx; } return p1; } }"
+      }
+    },
+    {
+      "id": "lc-213",
+      "number": 213,
+      "title": "House Robber II (Circular Street)",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "House Robber where the first and last houses are neighbors forming a circle.",
+      "examples": ["[2,3,2] -> 3; [1,2,3,1] -> 4"],
+      "constraints": ["Handle single-house edge case."],
+      "pseudocode": ["run linear House Robber on nums[0..n-2] and nums[1..n-1]; take max"],
+      "intuition": "Splitting out either endpoint reduces circular adjacency directly to linear House Robber.",
+      "solutions": {
+        "python": "def rob_circle(nums: list[int]) -> int:\n    if len(nums) == 1: return nums[0]\n    def linear(arr: list[int]) -> int:\n        a = b = 0\n        for m in arr: a, b = b, max(b, a + m)\n        return b\n    return max(linear(nums[:-1]), linear(nums[1:]))",
+        "javascript": "function robCircle(nums) {\n  if (nums.length === 1) return nums[0];\n  const lin = (l, r) => { let a = 0, b = 0; for (let i = l; i < r; i++) [a, b] = [b, Math.max(b, a + nums[i])]; return b; };\n  return Math.max(lin(0, nums.length - 1), lin(1, nums.length));\n}",
+        "typescript": "function robCircle(nums: number[]): number {\n  if (nums.length === 1) return nums[0];\n  const lin = (l: number, r: number) => { let a = 0, b = 0; for (let i = l; i < r; i++) [a, b] = [b, Math.max(b, a + nums[i])]; return b; };\n  return Math.max(lin(0, nums.length - 1), lin(1, nums.length));\n}",
+        "java": "class Solution {\n    public int rob(int[] nums) { return nums.length == 1 ? nums[0] : Math.max(lin(nums, 0, nums.length - 1), lin(nums, 1, nums.length)); }\n    private int lin(int[] a, int l, int r) { int p2 = 0, p1 = 0; for (int i = l; i < r; i++) { int nx = Math.max(p1, p2 + a[i]); p2 = p1; p1 = nx; } return p1; }\n}"
+      }
+    },
+    {
+      "id": "lc-005",
+      "number": 5,
+      "title": "Longest Palindromic Substring",
+      "difficulty": "Medium",
+      "time_complexity": "O(n^2)",
+      "space_complexity": "O(1)",
+      "statement": "Find the longest contiguous palindromic substring in s.",
+      "examples": ["Input: \"babad\" -> \"bab\" or \"aba\""],
+      "constraints": ["1 <= s.length <= 1000"],
+      "pseudocode": ["expand around every center (i, i) odd and (i, i+1) even"],
+      "intuition": "Center expansion uses O(1) extra space while beating O(n^3) brute-force slice checks.",
+      "solutions": {
+        "python": "def longest_palindrome(s: str) -> str:\n    start, best = 0, 1\n    for i in range(len(s)):\n        for l, r in ((i, i), (i, i + 1)):\n            while l >= 0 and r < len(s) and s[l] == s[r]:\n                if r - l + 1 > best: start, best = l, r - l + 1\n                l -= 1; r += 1\n    return s[start : start + best]",
+        "javascript": "function longestPalindrome(s) {\n  let st = 0, best = 1;\n  const exp = (l, r) => { while (l >= 0 && r < s.length && s[l] === s[r]) { if (r - l + 1 > best) { st = l; best = r - l + 1; } l--; r++; } };\n  for (let i = 0; i < s.length; i++) { exp(i, i); exp(i, i + 1); }\n  return s.slice(st, st + best);\n}",
+        "typescript": "function longestPalindrome(s: string): string {\n  let st = 0, best = 1;\n  const exp = (l: number, r: number) => { while (l >= 0 && r < s.length && s[l] === s[r]) { if (r - l + 1 > best) { st = l; best = r - l + 1; } l--; r++; } };\n  for (let i = 0; i < s.length; i++) { exp(i, i); exp(i, i + 1); }\n  return s.slice(st, st + best);\n}",
+        "java": "class Solution {\n    private int st = 0, best = 1;\n    public String longestPalindrome(String s) { for (int i=0;i<s.length();i++) { exp(s,i,i); exp(s,i,i+1); } return s.substring(st, st+best); }\n    private void exp(String s, int l, int r) { while (l>=0&&r<s.length()&&s.charAt(l)==s.charAt(r)) { if (r-l+1>best) { st=l; best=r-l+1; } l--; r++; } }\n}"
+      }
+    },
+    {
+      "id": "lc-091",
+      "number": 91,
+      "title": "Decode Ways",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Count ways to decode numeric string s mapping '1'..'26' -> 'A'..'Z'.",
+      "examples": ["Input: \"226\" -> 3 ('BZ','VF','BBF')"],
+      "constraints": ["Leading '0' yields 0 ways."],
+      "pseudocode": ["dp[i] accumulates 1-digit non-zero decode and valid 2-digit '10'..'26' decode"],
+      "intuition": "Branching like Climbing Stairs conditioned on valid '1..9' and '10..26' substrings.",
+      "solutions": {
+        "python": "def num_decodings(s: str) -> int:\n    p2, p1 = 0, 1\n    for i, c in enumerate(s):\n        cur = p1 if c != '0' else 0\n        if i > 0 and '10' <= s[i - 1 : i + 1] <= '26': cur += p2\n        p2, p1 = p1, cur\n    return p1",
+        "javascript": "function numDecodings(s) {\n  let p2 = 0, p1 = 1;\n  for (let i = 0; i < s.length; i++) {\n    let cur = s[i] !== '0' ? p1 : 0;\n    if (i > 0 && s[i - 1] !== '0' && Number(s.slice(i - 1, i + 1)) <= 26) cur += p2;\n    p2 = p1; p1 = cur;\n  }\n  return p1;\n}",
+        "typescript": "function numDecodings(s: string): number {\n  let p2 = 0, p1 = 1;\n  for (let i = 0; i < s.length; i++) {\n    let cur = s[i] !== '0' ? p1 : 0;\n    if (i > 0 && s[i - 1] !== '0' && Number(s.slice(i - 1, i + 1)) <= 26) cur += p2;\n    p2 = p1; p1 = cur;\n  }\n  return p1;\n}",
+        "java": "class Solution {\n    public int numDecodings(String s) {\n        int p2 = 0, p1 = 1;\n        for (int i = 0; i < s.length(); i++) {\n            int cur = s.charAt(i) != '0' ? p1 : 0;\n            if (i > 0 && s.charAt(i-1) != '0' && Integer.parseInt(s.substring(i-1, i+1)) <= 26) cur += p2;\n            p2 = p1; p1 = cur;\n        }\n        return p1;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-322",
+      "number": 322,
+      "title": "Coin Change",
+      "difficulty": "Medium",
+      "time_complexity": "O(amount * coins)",
+      "space_complexity": "O(amount)",
+      "statement": "Find fewest coins summing to amount, or -1 if impossible.",
+      "examples": ["coins=[1,2,5], amount=11 -> 3"],
+      "constraints": ["Unbounded coin supply."],
+      "pseudocode": ["dp[0] = 0; dp[a] = min(1 + dp[a - c]) across coins <= a"],
+      "intuition": "Bottom-up DP avoids non-optimal greedy traps.",
+      "solutions": {
+        "python": "def coin_change(coins: list[int], amt: int) -> int:\n    dp = [amt + 1] * (amt + 1); dp[0] = 0\n    for a in range(1, amt + 1):\n        for c in coins:\n            if a >= c: dp[a] = min(dp[a], 1 + dp[a - c])\n    return dp[amt] if dp[amt] <= amt else -1",
+        "javascript": "function coinChange(coins, amt) {\n  const dp = new Array(amt + 1).fill(amt + 1); dp[0] = 0;\n  for (let a = 1; a <= amt; a++) for (const c of coins) if (a >= c) dp[a] = Math.min(dp[a], 1 + dp[a - c]);\n  return dp[amt] <= amt ? dp[amt] : -1;\n}",
+        "typescript": "function coinChange(coins: number[], amt: number): number {\n  const dp = new Array<number>(amt + 1).fill(amt + 1); dp[0] = 0;\n  for (let a = 1; a <= amt; a++) for (const c of coins) if (a >= c) dp[a] = Math.min(dp[a], 1 + dp[a - c]);\n  return dp[amt] <= amt ? dp[amt] : -1;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int coinChange(int[] coins, int amt) {\n        int[] dp = new int[amt + 1]; Arrays.fill(dp, amt + 1); dp[0] = 0;\n        for (int a = 1; a <= amt; a++) for (int c : coins) if (a >= c) dp[a] = Math.min(dp[a], 1 + dp[a - c]);\n        return dp[amt] <= amt ? dp[amt] : -1;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-152",
+      "number": 152,
+      "title": "Maximum Product Subarray",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Find the contiguous subarray having largest product (array may hold negatives and zeros).",
+      "examples": ["Input: [2,3,-2,4] -> 6 ([2,3])"],
+      "constraints": ["Negative * negative flips sign."],
+      "pseudocode": ["track both running maxProd and minProd ending at i; update global best"],
+      "intuition": "Keeping the smallest negative product lets a future negative flip it into the largest positive product.",
+      "solutions": {
+        "python": "def max_product(nums: list[int]) -> int:\n    res = cur_max = cur_min = nums[0]\n    for n in nums[1:]:\n        cands = (n, cur_max * n, cur_min * n)\n        cur_max, cur_min = max(cands), min(cands)\n        res = max(res, cur_max)\n    return res",
+        "javascript": "function maxProduct(nums) {\n  let res = nums[0], mx = nums[0], mn = nums[0];\n  for (let i = 1; i < nums.length; i++) { const n = nums[i], a = mx * n, b = mn * n; mx = Math.max(n, a, b); mn = Math.min(n, a, b); res = Math.max(res, mx); }\n  return res;\n}",
+        "typescript": "function maxProduct(nums: number[]): number {\n  let res = nums[0], mx = nums[0], mn = nums[0];\n  for (let i = 1; i < nums.length; i++) { const n = nums[i], a = mx * n, b = mn * n; mx = Math.max(n, a, b); mn = Math.min(n, a, b); res = Math.max(res, mx); }\n  return res;\n}",
+        "java": "class Solution {\n    public int maxProduct(int[] nums) {\n        int res = nums[0], mx = nums[0], mn = nums[0];\n        for (int i = 1; i < nums.length; i++) { int n = nums[i], a = mx * n, b = mn * n; mx = Math.max(n, Math.max(a, b)); mn = Math.min(n, Math.min(a, b)); res = Math.max(res, mx); }\n        return res;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-139",
+      "number": 139,
+      "title": "Word Break",
+      "difficulty": "Medium",
+      "time_complexity": "O(n^2)",
+      "space_complexity": "O(n)",
+      "statement": "Check whether string s can be segmented cleanly into dictionary words.",
+      "examples": ["s='applepenapple', dict=['apple','pen'] -> true"],
+      "constraints": ["Dictionary words reusable."],
+      "pseudocode": ["dp[n] = True; walk backwards check if s[i..i+len(w)] == w and dp[i+len(w)]"],
+      "intuition": "Bottom-up suffix reachability avoids repeated overlapping splits.",
+      "solutions": {
+        "python": "def word_break(s: str, word_dict: list[str]) -> bool:\n    dp = [False] * (len(s) + 1); dp[len(s)] = True\n    for i in range(len(s) - 1, -1, -1):\n        for w in word_dict:\n            if s.startswith(w, i) and dp[i + len(w)]: dp[i] = True; break\n    return dp[0]",
+        "javascript": "function wordBreak(s, dict) {\n  const dp = new Array(s.length + 1).fill(false); dp[s.length] = true;\n  for (let i = s.length - 1; i >= 0; i--) for (const w of dict) if (s.startsWith(w, i) && dp[i + w.length]) { dp[i] = true; break; }\n  return dp[0];\n}",
+        "typescript": "function wordBreak(s: string, dict: string[]): boolean {\n  const dp = new Array<boolean>(s.length + 1).fill(false); dp[s.length] = true;\n  for (let i = s.length - 1; i >= 0; i--) for (const w of dict) if (s.startsWith(w, i) && dp[i + w.length]) { dp[i] = true; break; }\n  return dp[0];\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public boolean wordBreak(String s, List<String> dict) {\n        boolean[] dp = new boolean[s.length() + 1]; dp[s.length()] = true;\n        for (int i = s.length() - 1; i >= 0; i--) for (String w : dict) if (s.startsWith(w, i) && dp[i + w.length()]) { dp[i] = true; break; }\n        return dp[0];\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-300",
+      "number": 300,
+      "title": "Longest Increasing Subsequence",
+      "difficulty": "Medium",
+      "time_complexity": "O(n log n)",
+      "space_complexity": "O(n)",
+      "statement": "Find length of longest strictly increasing subsequence.",
+      "examples": ["[10,9,2,5,3,7,101,18] -> 4"],
+      "constraints": ["1 <= n <= 2500"],
+      "pseudocode": ["maintain sorted tails[]; lower-bound replace or append each element"],
+      "intuition": "Smaller tail elements maximize future extension choices in O(n log n).",
+      "solutions": {
+        "python": "import bisect\ndef length_of_lis(nums: list[int]) -> int:\n    tails: list[int] = []\n    for x in nums:\n        i = bisect.bisect_left(tails, x)\n        if i == len(tails): tails.append(x)\n        else: tails[i] = x\n    return len(tails)",
+        "javascript": "function lengthOfLIS(nums) {\n  const t = []; for (const x of nums) { let l=0, r=t.length; while (l<r) { const m=(l+r)>>1; if (t[m]<x) l=m+1; else r=m; } t[l]=x; }\n  return t.length;\n}",
+        "typescript": "function lengthOfLIS(nums: number[]): number {\n  const t: number[] = []; for (const x of nums) { let l=0, r=t.length; while (l<r) { const m=(l+r)>>1; if (t[m]<x) l=m+1; else r=m; } t[l]=x; }\n  return t.length;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int lengthOfLIS(int[] nums) {\n        int[] t = new int[nums.length]; int sz = 0;\n        for (int x : nums) { int i = Arrays.binarySearch(t, 0, sz, x); if (i < 0) i = -(i + 1); t[i] = x; if (i == sz) sz++; }\n        return sz;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-416",
+      "number": 416,
+      "title": "Partition Equal Subset Sum (0/1 Knapsack)",
+      "difficulty": "Medium",
+      "time_complexity": "O(n * sum)",
+      "space_complexity": "O(sum)",
+      "statement": "Check whether array nums can split into two subsets with equal sums.",
+      "examples": ["Input: [1, 5, 11, 5] -> true ([1,5,5] and [11])"],
+      "constraints": ["Odd total sum is always false."],
+      "pseudocode": ["if sum(nums) odd return false; boolean dp[target]; iterate sums downward from target..n"],
+      "intuition": "Reverse target iteration updates 0/1 knapsack states in a single 1D boolean array.",
+      "solutions": {
+        "python": "def can_partition(nums: list[int]) -> bool:\n    total = sum(nums)\n    if total % 2: return False\n    target = total // 2; dp = {0}\n    for n in nums: dp |= {s + n for s in dp if s + n <= target}\n    return target in dp",
+        "javascript": "function canPartition(nums) {\n  const tot = nums.reduce((a, b) => a + b, 0); if (tot % 2) return false; const t = tot >> 1;\n  const dp = new Uint8Array(t + 1); dp[0] = 1;\n  for (const n of nums) for (let s = t; s >= n; s--) if (dp[s - n]) dp[s] = 1;\n  return Boolean(dp[t]);\n}",
+        "typescript": "function canPartition(nums: number[]): boolean {\n  const tot = nums.reduce((a, b) => a + b, 0); if (tot % 2) return false; const t = tot >> 1;\n  const dp = new Uint8Array(t + 1); dp[0] = 1;\n  for (const n of nums) for (let s = t; s >= n; s--) if (dp[s - n]) dp[s] = 1;\n  return Boolean(dp[t]);\n}",
+        "java": "class Solution {\n    public boolean canPartition(int[] nums) {\n        int tot = 0; for (int n : nums) tot += n; if (tot % 2 != 0) return false; int t = tot / 2;\n        boolean[] dp = new boolean[t + 1]; dp[0] = true;\n        for (int n : nums) for (int s = t; s >= n; s--) dp[s] |= dp[s - n];\n        return dp[t];\n    }\n}"
+      }
+    }
+  ]
+}

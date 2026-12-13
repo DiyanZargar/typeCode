@@ -1,0 +1,100 @@
+{
+  "topic": "Greedy Algorithms",
+  "problems": [
+    {
+      "id": "lc-053",
+      "number": 53,
+      "title": "Maximum Subarray (Kadane's Algorithm)",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Find contiguous subarray with largest sum in nums.",
+      "examples": ["[-2,1,-3,4,-1,2,1,-5,4] -> 6 ([4,-1,2,1])"],
+      "constraints": ["1 <= nums.length <= 10^5"],
+      "pseudocode": ["cur = max(x, cur + x); best = max(best, cur)"],
+      "intuition": "Dropping negative running sums resets cleanly whenever a fresh element beats extending.",
+      "solutions": {
+        "python": "def max_sub_array(nums: list[int]) -> int:\n    cur = best = nums[0]\n    for x in nums[1:]: cur = max(x, cur + x); best = max(best, cur)\n    return best",
+        "javascript": "function maxSubArray(nums) { let cur = nums[0], best = nums[0]; for (let i = 1; i < nums.length; i++) { cur = Math.max(nums[i], cur + nums[i]); best = Math.max(best, cur); } return best; }",
+        "typescript": "function maxSubArray(nums: number[]): number { let cur = nums[0], best = nums[0]; for (let i = 1; i < nums.length; i++) { cur = Math.max(nums[i], cur + nums[i]); best = Math.max(best, cur); } return best; }",
+        "java": "class Solution { public int maxSubArray(int[] nums) { int c = nums[0], b = nums[0]; for (int i = 1; i < nums.length; i++) { c = Math.max(nums[i], c + nums[i]); b = Math.max(b, c); } return b; } }"
+      }
+    },
+    {
+      "id": "lc-055",
+      "number": 55,
+      "title": "Jump Game",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Determine whether you can reach the last array index jumping up to nums[i] steps forward.",
+      "examples": ["[2,3,1,1,4] -> true; [3,2,1,0,4] -> false"],
+      "constraints": ["nums[i] >= 0"],
+      "pseudocode": ["scan backwards lowering goal = i whenever i + nums[i] >= goal; check goal == 0"],
+      "intuition": "Shifting the goal post backward eliminates DP branching completely.",
+      "solutions": {
+        "python": "def can_jump(nums: list[int]) -> bool:\n    goal = len(nums) - 1\n    for i in range(len(nums) - 2, -1, -1):\n        if i + nums[i] >= goal: goal = i\n    return goal == 0",
+        "javascript": "function canJump(nums) { let g = nums.length - 1; for (let i = g - 1; i >= 0; i--) if (i + nums[i] >= g) g = i; return g === 0; }",
+        "typescript": "function canJump(nums: number[]): boolean { let g = nums.length - 1; for (let i = g - 1; i >= 0; i--) if (i + nums[i] >= g) g = i; return g === 0; }",
+        "java": "class Solution { public boolean canJump(int[] nums) { int g = nums.length - 1; for (int i = g - 1; i >= 0; i--) if (i + nums[i] >= g) g = i; return g == 0; } }"
+      }
+    },
+    {
+      "id": "lc-045",
+      "number": 45,
+      "title": "Jump Game II (Minimum Jumps)",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Find minimum jumps needed to reach the final index (guaranteed reachable).",
+      "examples": ["[2,3,1,1,4] -> 2"],
+      "constraints": ["Last index is always reachable."],
+      "pseudocode": ["BFS-style greedy window [l..r]: sweep for farthest reachable, set l = r + 1, r = farthest, jumps += 1"],
+      "intuition": "Tracking farthest reachable index per jump wave runs in O(n) and O(1) space.",
+      "solutions": {
+        "python": "def jump(nums: list[int]) -> int:\n    jumps = l = r = 0\n    while r < len(nums) - 1:\n        farthest = max(i + nums[i] for i in range(l, r + 1))\n        l, r, jumps = r + 1, farthest, jumps + 1\n    return jumps",
+        "javascript": "function jump(nums) {\n  let jumps = 0, curEnd = 0, far = 0;\n  for (let i = 0; i < nums.length - 1; i++) { far = Math.max(far, i + nums[i]); if (i === curEnd) { jumps++; curEnd = far; } }\n  return jumps;\n}",
+        "typescript": "function jump(nums: number[]): number {\n  let jumps = 0, curEnd = 0, far = 0;\n  for (let i = 0; i < nums.length - 1; i++) { far = Math.max(far, i + nums[i]); if (i === curEnd) { jumps++; curEnd = far; } }\n  return jumps;\n}",
+        "java": "class Solution { public int jump(int[] nums) { int j = 0, end = 0, far = 0; for (int i = 0; i < nums.length - 1; i++) { far = Math.max(far, i + nums[i]); if (i == end) { j++; end = far; } } return j; } }"
+      }
+    },
+    {
+      "id": "lc-134",
+      "number": 134,
+      "title": "Gas Station",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Find the unique circular start gas station allowing full clockwise tour (or -1).",
+      "examples": ["gas=[1,2,3,4,5], cost=[3,4,5,1,2] -> start index 3"],
+      "constraints": ["If sum(gas) >= sum(cost), a unique valid start always exists."],
+      "pseudocode": ["if sum(gas) < sum(cost): return -1; track tank; reset tank=0 and start=i+1 whenever tank < 0"],
+      "intuition": "Failure at j proves none of [start..j] can succeed, skipping straight past j.",
+      "solutions": {
+        "python": "def can_complete_circuit(gas: list[int], cost: list[int]) -> int:\n    if sum(gas) < sum(cost): return -1\n    tank = start = 0\n    for i, (g, c) in enumerate(zip(gas, cost)):\n        tank += g - c\n        if tank < 0: tank, start = 0, i + 1\n    return start",
+        "javascript": "function canCompleteCircuit(gas, cost) {\n  let tot = 0, tank = 0, st = 0;\n  for (let i = 0; i < gas.length; i++) { const d = gas[i] - cost[i]; tot += d; tank += d; if (tank < 0) { tank = 0; st = i + 1; } }\n  return tot < 0 ? -1 : st;\n}",
+        "typescript": "function canCompleteCircuit(gas: number[], cost: number[]): number {\n  let tot = 0, tank = 0, st = 0;\n  for (let i = 0; i < gas.length; i++) { const d = gas[i] - cost[i]; tot += d; tank += d; if (tank < 0) { tank = 0; st = i + 1; } }\n  return tot < 0 ? -1 : st;\n}",
+        "java": "class Solution { public int canCompleteCircuit(int[] g, int[] c) { int tot=0, tank=0, st=0; for (int i=0;i<g.length;i++) { int d=g[i]-c[i]; tot+=d; tank+=d; if (tank<0) { tank=0; st=i+1; } } return tot<0 ? -1 : st; } }"
+      }
+    },
+    {
+      "id": "lc-763",
+      "number": 763,
+      "title": "Partition Labels",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Split string s into maximal non-overlapping parts so each character appears in at most one part.",
+      "examples": ["'ababcbacadefegdehijhklij' -> [9, 7, 8]"],
+      "constraints": ["Lowercase English letters."],
+      "pseudocode": ["record lastIndex[ch]; scan extending end = max(end, lastIndex[s[i]]); flush partition when i == end"],
+      "intuition": "Every character in the active segment pushes the mandatory cut index outward to its last occurrence.",
+      "solutions": {
+        "python": "def partition_labels(s: str) -> list[int]:\n    last = {c: i for i, c in enumerate(s)}\n    res, size, end = [], 0, 0\n    for i, c in enumerate(s):\n        size += 1; end = max(end, last[c])\n        if i == end: res.append(size); size = 0\n    return res",
+        "javascript": "function partitionLabels(s) {\n  const last = new Map(); for (let i = 0; i < s.length; i++) last.set(s[i], i);\n  const res = []; for (let i = 0, sz = 0, end = 0; i < s.length; i++) { sz++; end = Math.max(end, last.get(s[i])); if (i === end) { res.push(sz); sz = 0; } }\n  return res;\n}",
+        "typescript": "function partitionLabels(s: string): number[] {\n  const last = new Map<string, number>(); for (let i = 0; i < s.length; i++) last.set(s[i], i);\n  const res: number[] = []; for (let i = 0, sz = 0, end = 0; i < s.length; i++) { sz++; end = Math.max(end, last.get(s[i])!); if (i === end) { res.push(sz); sz = 0; } }\n  return res;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public List<Integer> partitionLabels(String s) {\n        int[] last = new int[26]; for (int i = 0; i < s.length(); i++) last[s.charAt(i) - 'a'] = i;\n        List<Integer> res = new ArrayList<>();\n        for (int i = 0, sz = 0, end = 0; i < s.length(); i++) { sz++; end = Math.max(end, last[s.charAt(i) - 'a']); if (i == end) { res.add(sz); sz = 0; } }\n        return res;\n    }\n}"
+      }
+    }
+  ]
+}

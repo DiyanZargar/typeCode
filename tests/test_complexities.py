@@ -15,9 +15,11 @@ def test_complexities_catalog_pseudocode_and_progress(client) -> None:
     catalog = client.get(f"/api/complexities/{uid}/problems")
     assert catalog.status_code == 200
     data = catalog.json()
-    assert len(data["problems"]) >= 25
+    assert len(data["problems"]) >= 120
+    assert len(data["topics"]) == 18
     assert {"python", "javascript", "typescript", "java"} <= {l["id"] for l in data["languages"]}
-    assert "Dynamic Programming" in data["topics"]
+    assert "1D Dynamic Programming" in data["topics"]
+    assert "Bit Manipulation" in data["topics"]
 
     first_id = data["problems"][0]["id"]
 

@@ -1,0 +1,124 @@
+{
+  "topic": "Two Pointers",
+  "problems": [
+    {
+      "id": "lc-125",
+      "number": 125,
+      "title": "Valid Palindrome",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Check whether alphanumeric characters of string s read identical forward and backward ignoring case.",
+      "examples": ["Input: \"A man, a plan, a canal: Panama\" -> true"],
+      "constraints": ["1 <= s.length <= 2 * 10^5"],
+      "pseudocode": ["l = 0, r = n-1", "skip non-alnum chars; compare lower(s[l]) == lower(s[r])"],
+      "intuition": "Inward two pointers verify palindrome symmetry without allocating filtered strings.",
+      "solutions": {
+        "python": "def is_palindrome(s: str) -> bool:\n    l, r = 0, len(s) - 1\n    while l < r:\n        while l < r and not s[l].isalnum(): l += 1\n        while l < r and not s[r].isalnum(): r -= 1\n        if s[l].lower() != s[r].lower(): return False\n        l, r = l + 1, r - 1\n    return True",
+        "javascript": "function isPalindrome(s) {\n  const ok = (c) => /[a-z0-9]/i.test(c);\n  for (let l = 0, r = s.length - 1; l < r; l++, r--) {\n    while (l < r && !ok(s[l])) l++;\n    while (l < r && !ok(s[r])) r--;\n    if (s[l].toLowerCase() !== s[r].toLowerCase()) return false;\n  }\n  return true;\n}",
+        "typescript": "function isPalindrome(s: string): boolean {\n  const ok = (c: string) => /[a-z0-9]/i.test(c);\n  for (let l = 0, r = s.length - 1; l < r; l++, r--) {\n    while (l < r && !ok(s[l])) l++;\n    while (l < r && !ok(s[r])) r--;\n    if (s[l].toLowerCase() !== s[r].toLowerCase()) return false;\n  }\n  return true;\n}",
+        "java": "class Solution {\n    public boolean isPalindrome(String s) {\n        int l = 0, r = s.length() - 1;\n        while (l < r) {\n            while (l < r && !Character.isLetterOrDigit(s.charAt(l))) l++;\n            while (l < r && !Character.isLetterOrDigit(s.charAt(r))) r--;\n            if (Character.toLowerCase(s.charAt(l++)) != Character.toLowerCase(s.charAt(r--))) return false;\n        }\n        return true;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-167",
+      "number": 167,
+      "title": "Two Sum II (Sorted Input)",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Given a 1-indexed sorted array numbers, return [i+1, j+1] summing to target using O(1) extra space.",
+      "examples": ["Input: [2, 7, 11, 15], target = 9 -> [1, 2]"],
+      "constraints": ["Constant O(1) space required."],
+      "pseudocode": ["l = 0, r = n-1", "while l < r: sum = nums[l] + nums[r]; shrink right if sum > target, else expand left"],
+      "intuition": "Sorted monotonicity ensures moving l right only increases sum and moving r left only decreases sum.",
+      "solutions": {
+        "python": "def two_sum_sorted(nums: list[int], target: int) -> list[int]:\n    l, r = 0, len(nums) - 1\n    while l < r:\n        s = nums[l] + nums[r]\n        if s == target: return [l + 1, r + 1]\n        if s < target: l += 1\n        else: r -= 1\n    return []",
+        "javascript": "function twoSumSorted(nums, target) {\n  let l = 0, r = nums.length - 1;\n  while (l < r) {\n    const s = nums[l] + nums[r];\n    if (s === target) return [l + 1, r + 1];\n    if (s < target) l++; else r--;\n  }\n  return [];\n}",
+        "typescript": "function twoSumSorted(nums: number[], target: number): number[] {\n  let l = 0, r = nums.length - 1;\n  while (l < r) {\n    const s = nums[l] + nums[r];\n    if (s === target) return [l + 1, r + 1];\n    if (s < target) l++; else r--;\n  }\n  return [];\n}",
+        "java": "class Solution {\n    public int[] twoSum(int[] nums, int target) {\n        int l = 0, r = nums.length - 1;\n        while (l < r) {\n            int s = nums[l] + nums[r];\n            if (s == target) return new int[]{l + 1, r + 1};\n            if (s < target) l++; else r--;\n        }\n        return new int[]{};\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-015",
+      "number": 15,
+      "title": "3Sum",
+      "difficulty": "Medium",
+      "time_complexity": "O(n^2)",
+      "space_complexity": "O(1) extra",
+      "statement": "Return all unique triplets in nums summing to 0.",
+      "examples": ["Input: [-1, 0, 1, 2, -1, -4] -> [[-1, -1, 2], [-1, 0, 1]]"],
+      "constraints": ["No duplicate triplets allowed."],
+      "pseudocode": ["sort nums", "for anchor i: skip equal anchors; run sorted Two-Sum on [i+1..n-1] skipping duplicate l"],
+      "intuition": "Sorting converts 3Sum into linear sorted Two-Sum scans and makes deduplication trivial.",
+      "solutions": {
+        "python": "def three_sum(nums: list[int]) -> list[list[int]]:\n    nums.sort(); res = []\n    for i in range(len(nums) - 2):\n        if i > 0 and nums[i] == nums[i - 1]: continue\n        l, r = i + 1, len(nums) - 1\n        while l < r:\n            s = nums[i] + nums[l] + nums[r]\n            if s < 0: l += 1\n            elif s > 0: r -= 1\n            else:\n                res.append([nums[i], nums[l], nums[r]]); l += 1\n                while l < r and nums[l] == nums[l - 1]: l += 1\n    return res",
+        "javascript": "function threeSum(nums) {\n  nums.sort((a, b) => a - b); const res = [];\n  for (let i = 0; i < nums.length - 2; i++) {\n    if (i > 0 && nums[i] === nums[i - 1]) continue;\n    let l = i + 1, r = nums.length - 1;\n    while (l < r) {\n      const s = nums[i] + nums[l] + nums[r];\n      if (s < 0) l++; else if (s > 0) r--;\n      else { res.push([nums[i], nums[l], nums[r]]); l++; while (l < r && nums[l] === nums[l - 1]) l++; }\n    }\n  }\n  return res;\n}",
+        "typescript": "function threeSum(nums: number[]): number[][] {\n  nums.sort((a, b) => a - b); const res: number[][] = [];\n  for (let i = 0; i < nums.length - 2; i++) {\n    if (i > 0 && nums[i] === nums[i - 1]) continue;\n    let l = i + 1, r = nums.length - 1;\n    while (l < r) {\n      const s = nums[i] + nums[l] + nums[r];\n      if (s < 0) l++; else if (s > 0) r--;\n      else { res.push([nums[i], nums[l], nums[r]]); l++; while (l < r && nums[l] === nums[l - 1]) l++; }\n    }\n  }\n  return res;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public List<List<Integer>> threeSum(int[] nums) {\n        Arrays.sort(nums); List<List<Integer>> res = new ArrayList<>();\n        for (int i = 0; i < nums.length - 2; i++) {\n            if (i > 0 && nums[i] == nums[i - 1]) continue;\n            int l = i + 1, r = nums.length - 1;\n            while (l < r) {\n                int s = nums[i] + nums[l] + nums[r];\n                if (s < 0) l++; else if (s > 0) r--;\n                else { res.add(Arrays.asList(nums[i], nums[l], nums[r])); l++; while (l < r && nums[l] == nums[l - 1]) l++; }\n            }\n        }\n        return res;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-011",
+      "number": 11,
+      "title": "Container With Most Water",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Find two vertical walls bounding maximum rectangular water area.",
+      "examples": ["Input: [1,8,6,2,5,4,8,3,7] -> 49"],
+      "constraints": ["2 <= height.length <= 10^5"],
+      "pseudocode": ["l = 0, r = n-1", "move whichever pointer has smaller height inward while tracking max area"],
+      "intuition": "Discarding the shorter wall never drops a larger solution since width strictly shrinks.",
+      "solutions": {
+        "python": "def max_area(height: list[int]) -> int:\n    l, r, best = 0, len(height) - 1, 0\n    while l < r:\n        best = max(best, min(height[l], height[r]) * (r - l))\n        if height[l] < height[r]: l += 1\n        else: r -= 1\n    return best",
+        "javascript": "function maxArea(h) {\n  let l = 0, r = h.length - 1, best = 0;\n  while (l < r) { best = Math.max(best, Math.min(h[l], h[r]) * (r - l)); if (h[l] < h[r]) l++; else r--; }\n  return best;\n}",
+        "typescript": "function maxArea(h: number[]): number {\n  let l = 0, r = h.length - 1, best = 0;\n  while (l < r) { best = Math.max(best, Math.min(h[l], h[r]) * (r - l)); if (h[l] < h[r]) l++; else r--; }\n  return best;\n}",
+        "java": "class Solution {\n    public int maxArea(int[] h) {\n        int l = 0, r = h.length - 1, best = 0;\n        while (l < r) { best = Math.max(best, Math.min(h[l], h[r]) * (r - l)); if (h[l] < h[r]) l++; else r--; }\n        return best;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-042",
+      "number": 42,
+      "title": "Trapping Rain Water",
+      "difficulty": "Hard",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Compute how much rainwater can be trapped after raining across an elevation bar map.",
+      "examples": ["Input: [0,1,0,2,1,0,1,3,2,1,2,1] -> 6"],
+      "constraints": ["Solve in O(n) time and O(1) extra space."],
+      "pseudocode": [
+        "l = 0, r = n-1, leftMax = h[l], rightMax = h[r], water = 0",
+        "while l < r:",
+        "  if leftMax < rightMax: l += 1; leftMax = max(leftMax, h[l]); water += leftMax - h[l]",
+        "  else: r -= 1; rightMax = max(rightMax, h[r]); water += rightMax - h[r]"
+      ],
+      "intuition": "Water trapped at i depends on min(maxLeft, maxRight); updating the smaller side makes its bound exact.",
+      "solutions": {
+        "python": "def trap(height: list[int]) -> int:\n    l, r = 0, len(height) - 1\n    lm, rm, water = height[l], height[r], 0\n    while l < r:\n        if lm < rm:\n            l += 1; lm = max(lm, height[l]); water += lm - height[l]\n        else:\n            r -= 1; rm = max(rm, height[r]); water += rm - height[r]\n    return water",
+        "javascript": "function trap(h) {\n  let l = 0, r = h.length - 1, lm = h[l], rm = h[r], water = 0;\n  while (l < r) {\n    if (lm < rm) { lm = Math.max(lm, h[++l]); water += lm - h[l]; }\n    else { rm = Math.max(rm, h[--r]); water += rm - h[r]; }\n  }\n  return water;\n}",
+        "typescript": "function trap(h: number[]): number {\n  let l = 0, r = h.length - 1, lm = h[l], rm = h[r], water = 0;\n  while (l < r) {\n    if (lm < rm) { lm = Math.max(lm, h[++l]); water += lm - h[l]; }\n    else { rm = Math.max(rm, h[--r]); water += rm - h[r]; }\n  }\n  return water;\n}",
+        "java": "class Solution {\n    public int trap(int[] h) {\n        int l = 0, r = h.length - 1, lm = h[l], rm = h[r], water = 0;\n        while (l < r) {\n            if (lm < rm) { lm = Math.max(lm, h[++l]); water += lm - h[l]; }\n            else { rm = Math.max(rm, h[--r]); water += rm - h[r]; }\n        }\n        return water;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-283",
+      "number": 283,
+      "title": "Move Zeroes",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Move all 0's to the end of nums in-place while preserving relative order of non-zero elements.",
+      "examples": ["Input: [0, 1, 0, 3, 12] -> [1, 3, 12, 0, 0]"],
+      "constraints": ["Do it in-place without making a copy of the array."],
+      "pseudocode": ["write = 0", "for read in 0..n-1: if nums[read] != 0: swap(nums[write], nums[read]); write += 1"],
+      "intuition": "Fast read pointer partitions non-zeroes in order onto slow write pointer in O(n) single pass.",
+      "solutions": {
+        "python": "def move_zeroes(nums: list[int]) -> None:\n    w = 0\n    for r in range(len(nums)):\n        if nums[r] != 0:\n            nums[w], nums[r] = nums[r], nums[w]\n            w += 1",
+        "javascript": "function moveZeroes(nums) {\n  for (let w = 0, r = 0; r < nums.length; r++)\n    if (nums[r] !== 0) { [nums[w], nums[r]] = [nums[r], nums[w]]; w++; }\n}",
+        "typescript": "function moveZeroes(nums: number[]): void {\n  for (let w = 0, r = 0; r < nums.length; r++)\n    if (nums[r] !== 0) { [nums[w], nums[r]] = [nums[r], nums[w]]; w++; }\n}",
+        "java": "class Solution {\n    public void moveZeroes(int[] nums) {\n        for (int w = 0, r = 0; r < nums.length; r++)\n            if (nums[r] != 0) { int t = nums[w]; nums[w++] = nums[r]; nums[r] = t; }\n    }\n}"
+      }
+    }
+  ]
+}

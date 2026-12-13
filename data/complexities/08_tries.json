@@ -1,0 +1,62 @@
+{
+  "topic": "Tries (Prefix Trees)",
+  "problems": [
+    {
+      "id": "lc-208",
+      "number": 208,
+      "title": "Implement Trie (Prefix Tree)",
+      "difficulty": "Medium",
+      "time_complexity": "O(L)",
+      "space_complexity": "O(N * L)",
+      "statement": "Implement Trie supporting insert, search, and startsWith in O(length) time.",
+      "examples": ["insert('apple'), search('apple')->true, startsWith('app')->true"],
+      "constraints": ["Lowercase letters only."],
+      "pseudocode": ["walk child edges per char; flag final node as word end"],
+      "intuition": "Shared prefixes isolate lookup time strictly to query length L.",
+      "solutions": {
+        "python": "class Trie:\n    def __init__(self) -> None: self.root: dict = {}\n    def insert(self, w: str) -> None:\n        n = self.root\n        for c in w: n = n.setdefault(c, {})\n        n['#'] = True\n    def search(self, w: str) -> bool: return '#' in (self._walk(w) or {})\n    def starts_with(self, p: str) -> bool: return self._walk(p) is not None\n    def _walk(self, s: str) -> dict | None:\n        n = self.root\n        for c in s:\n            if c not in n: return None\n            n = n[c]\n        return n",
+        "javascript": "class Trie {\n  constructor() { this.root = {}; }\n  insert(w) { let n = this.root; for (const c of w) n = n[c] ??= {}; n.end = true; }\n  search(w) { return Boolean(this.#walk(w)?.end); }\n  startsWith(p) { return Boolean(this.#walk(p)); }\n  #walk(s) { let n = this.root; for (const c of s) { if (!n[c]) return null; n = n[c]; } return n; }\n}",
+        "typescript": "class Trie {\n  private root: any = {};\n  insert(w: string): void { let n = this.root; for (const c of w) n = n[c] ??= {}; n.end = true; }\n  search(w: string): boolean { return Boolean(this.walk(w)?.end); }\n  startsWith(p: string): boolean { return Boolean(this.walk(p)); }\n  private walk(s: string): any { let n = this.root; for (const c of s) { if (!n[c]) return null; n = n[c]; } return n; }\n}",
+        "java": "class Trie {\n    private final Trie[] ch = new Trie[26]; private boolean end;\n    public void insert(String w) { Trie cur = this; for (char c : w.toCharArray()) cur = (cur.ch[c - 'a'] != null) ? cur.ch[c - 'a'] : (cur.ch[c - 'a'] = new Trie()); cur.end = true; }\n    public boolean search(String w) { Trie t = walk(w); return t != null && t.end; }\n    public boolean startsWith(String p) { return walk(p) != null; }\n    private Trie walk(String s) { Trie cur = this; for (char c : s.toCharArray()) { cur = cur.ch[c - 'a']; if (cur == null) return null; } return cur; }\n}"
+      }
+    },
+    {
+      "id": "lc-211",
+      "number": 211,
+      "title": "Design Add and Search Words Data Structure",
+      "difficulty": "Medium",
+      "time_complexity": "O(26^k)",
+      "space_complexity": "O(N * L)",
+      "statement": "Extend Trie search to match '.' wildcard characters representing any letter.",
+      "examples": ["addWord('bad'), search('.ad')->true, search('b..')->true"],
+      "constraints": ["At most 2 dots per search word."],
+      "pseudocode": ["DFS through Trie; on '.' branch across all child keys; otherwise follow exact char"],
+      "intuition": "Branching only on '.' keeps deterministic exact searches O(L).",
+      "solutions": {
+        "python": "class WordDictionary:\n    def __init__(self) -> None: self.root: dict = {}\n    def add_word(self, w: str) -> None:\n        n = self.root\n        for c in w: n = n.setdefault(c, {})\n        n['#'] = True\n    def search(self, w: str) -> bool:\n        def dfs(i: int, n: dict) -> bool:\n            if i == len(w): return '#' in n\n            if w[i] == '.': return any(dfs(i + 1, ch) for k, ch in n.items() if k != '#')\n            return w[i] in n and dfs(i + 1, n[w[i]])\n        return dfs(0, self.root)",
+        "javascript": "class WordDictionary {\n  constructor() { this.root = {}; }\n  addWord(w) { let n = this.root; for (const c of w) n = n[c] ??= {}; n.end = true; }\n  search(w) {\n    const dfs = (i, n) => i === w.length ? Boolean(n.end) : w[i] === '.' ? Object.keys(n).some((k) => k !== 'end' && dfs(i + 1, n[k])) : Boolean(n[w[i]] && dfs(i + 1, n[w[i]]));\n    return dfs(0, this.root);\n  }\n}",
+        "typescript": "class WordDictionary {\n  private root: any = {};\n  addWord(w: string): void { let n = this.root; for (const c of w) n = n[c] ??= {}; n.end = true; }\n  search(w: string): boolean {\n    const dfs = (i: number, n: any): boolean => i === w.length ? Boolean(n.end) : w[i] === '.' ? Object.keys(n).some((k) => k !== 'end' && dfs(i + 1, n[k])) : Boolean(n[w[i]] && dfs(i + 1, n[w[i]]));\n    return dfs(0, this.root);\n  }\n}",
+        "java": "class WordDictionary {\n    private final WordDictionary[] ch = new WordDictionary[26]; private boolean end;\n    public void addWord(String w) { WordDictionary c = this; for (char x : w.toCharArray()) c = (c.ch[x-'a']!=null)?c.ch[x-'a']:(c.ch[x-'a']=new WordDictionary()); c.end = true; }\n    public boolean search(String w) { return dfs(w, 0, this); }\n    private boolean dfs(String w, int i, WordDictionary n) {\n        if (i == w.length()) return n.end;\n        char x = w.charAt(i); if (x != '.') return n.ch[x - 'a'] != null && dfs(w, i + 1, n.ch[x - 'a']);\n        for (WordDictionary c : n.ch) if (c != null && dfs(w, i + 1, c)) return true; return false;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-212",
+      "number": 212,
+      "title": "Word Search II",
+      "difficulty": "Hard",
+      "time_complexity": "O(R * C * 4^L)",
+      "space_complexity": "O(W * L)",
+      "statement": "Find all words from a dictionary present via adjacent grid paths simultaneously.",
+      "examples": ["board + ['oath','pea','eat','rain'] -> ['eat','oath']"],
+      "constraints": ["Grid max 12x12; prune matched Trie branches."],
+      "pseudocode": ["insert dictionary into Trie", "DFS board cells following Trie children; pop found words and prune empty leaves"],
+      "intuition": "One shared Trie checks thousands of words simultaneously instead of restarting grid DFS per word.",
+      "solutions": {
+        "python": "def find_words(board: list[list[str]], words: list[str]) -> list[str]:\n    root: dict = {}\n    for w in words:\n        n = root\n        for c in w: n = n.setdefault(c, {})\n        n['$'] = w\n    R, C, out = len(board), len(board[0]), []\n    def dfs(r: int, c: int, parent: dict) -> None:\n        ch = board[r][c]; node = parent.get(ch)\n        if not node: return\n        if '$' in node: out.append(node.pop('$'))\n        board[r][c] = '#'\n        for nr, nc in ((r+1,c),(r-1,c),(r,c+1),(r,c-1)):\n            if 0 <= nr < R and 0 <= nc < C and board[nr][nc] in node: dfs(nr, nc, node)\n        board[r][c] = ch\n        if not node: parent.pop(ch)\n    for r in range(R):\n        for c in range(C):\n            if board[r][c] in root: dfs(r, c, root)\n    return out",
+        "javascript": "function findWords(board, words) {\n  const root = {}; for (const w of words) { let n = root; for (const c of w) n = n[c] ??= {}; n.word = w; }\n  const R = board.length, C = board[0].length, res = [];\n  const dfs = (r, c, p) => {\n    const ch = board[r][c], n = p[ch]; if (!n) return;\n    if (n.word) { res.push(n.word); delete n.word; }\n    board[r][c] = '#';\n    for (const [nr, nc] of [[r+1,c],[r-1,c],[r,c+1],[r,c-1]]) if (nr>=0 && nr<R && nc>=0 && nc<C && n[board[nr][nc]]) dfs(nr, nc, n);\n    board[r][c] = ch;\n  };\n  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) dfs(r, c, root);\n  return res;\n}",
+        "typescript": "function findWords(board: string[][], words: string[]): string[] {\n  const root: any = {}; for (const w of words) { let n = root; for (const c of w) n = n[c] ??= {}; n.word = w; }\n  const R = board.length, C = board[0].length, res: string[] = [];\n  const dfs = (r: number, c: number, p: any) => {\n    const ch = board[r][c], n = p[ch]; if (!n) return;\n    if (n.word) { res.push(n.word); delete n.word; }\n    board[r][c] = '#';\n    for (const [nr, nc] of [[r+1,c],[r-1,c],[r,c+1],[r,c-1]]) if (nr>=0 && nr<R && nc>=0 && nc<C && n[board[nr][nc]]) dfs(nr, nc, n);\n    board[r][c] = ch;\n  };\n  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) dfs(r, c, root);\n  return res;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    static class T { T[] ch = new T[26]; String w; }\n    public List<String> findWords(char[][] b, String[] words) {\n        T root = new T(); for (String w : words) { T c = root; for (char x : w.toCharArray()) c = (c.ch[x-'a']!=null)?c.ch[x-'a']:(c.ch[x-'a']=new T()); c.w = w; }\n        List<String> res = new ArrayList<>();\n        for (int r = 0; r < b.length; r++) for (int c = 0; c < b[0].length; c++) dfs(b, r, c, root, res);\n        return res;\n    }\n    private void dfs(char[][] b, int r, int c, T p, List<String> res) {\n        if (r<0||c<0||r>=b.length||c>=b[0].length||b[r][c]=='#') return;\n        char ch = b[r][c]; T n = p.ch[ch-'a']; if (n == null) return;\n        if (n.w != null) { res.add(n.w); n.w = null; }\n        b[r][c] = '#'; dfs(b,r+1,c,n,res); dfs(b,r-1,c,n,res); dfs(b,r,c+1,n,res); dfs(b,r,c-1,n,res); b[r][c] = ch;\n    }\n}"
+      }
+    }
+  ]
+}

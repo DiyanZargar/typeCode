@@ -1,0 +1,176 @@
+{
+  "topic": "Backtracking",
+  "problems": [
+    {
+      "id": "lc-078",
+      "number": 78,
+      "title": "Subsets",
+      "difficulty": "Medium",
+      "time_complexity": "O(n * 2^n)",
+      "space_complexity": "O(n)",
+      "statement": "Return all unique subsets of distinct integers.",
+      "examples": ["Input: [1, 2, 3] -> [[],[1],[2],[1,2],[3],[1,3],[2,3],[1,2,3]]"],
+      "constraints": ["1 <= n <= 10"],
+      "pseudocode": ["branch include nums[i] vs skip nums[i] recursively"],
+      "intuition": "Binary include/skip DFS emits all 2^n leaves cleanly.",
+      "solutions": {
+        "python": "def subsets(nums: list[int]) -> list[list[int]]:\n    res, path = [], []\n    def dfs(i: int) -> None:\n        if i == len(nums): res.append(path.copy()); return\n        path.append(nums[i]); dfs(i + 1); path.pop(); dfs(i + 1)\n    dfs(0); return res",
+        "javascript": "function subsets(nums) {\n  const res = [], p = [];\n  const dfs = (i) => i === nums.length ? res.push([...p]) : (p.push(nums[i]), dfs(i+1), p.pop(), dfs(i+1));\n  dfs(0); return res;\n}",
+        "typescript": "function subsets(nums: number[]): number[][] {\n  const res: number[][] = [], p: number[] = [];\n  const dfs = (i: number): void => { if (i === nums.length) { res.push([...p]); return; } p.push(nums[i]); dfs(i+1); p.pop(); dfs(i+1); };\n  dfs(0); return res;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public List<List<Integer>> subsets(int[] nums) { List<List<Integer>> r = new ArrayList<>(); dfs(0, nums, new ArrayList<>(), r); return r; }\n    private void dfs(int i, int[] a, List<Integer> p, List<List<Integer>> r) {\n        if (i == a.length) { r.add(new ArrayList<>(p)); return; }\n        p.add(a[i]); dfs(i + 1, a, p, r); p.remove(p.size() - 1); dfs(i + 1, a, p, r);\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-039",
+      "number": 39,
+      "title": "Combination Sum",
+      "difficulty": "Medium",
+      "time_complexity": "O(2^(target/min))",
+      "space_complexity": "O(target)",
+      "statement": "Find all unique combinations of candidates summing to target with unlimited reuse.",
+      "examples": ["candidates=[2,3,6,7], target=7 -> [[2,2,3],[7]]"],
+      "constraints": ["All candidates are distinct positive ints."],
+      "pseudocode": ["at index i choose either pick candidates[i] (stay at i) or skip (move i+1)"],
+      "intuition": "Non-decreasing index restriction forbids duplicate permutations like [2,3,2].",
+      "solutions": {
+        "python": "def combination_sum(cands: list[int], target: int) -> list[list[int]]:\n    res, path = [], []\n    def dfs(i: int, rem: int) -> None:\n        if rem == 0: res.append(path.copy()); return\n        if rem < 0 or i == len(cands): return\n        path.append(cands[i]); dfs(i, rem - cands[i]); path.pop(); dfs(i + 1, rem)\n    dfs(0, target); return res",
+        "javascript": "function combinationSum(c, t) {\n  const res = [], p = [];\n  const dfs = (i, rem) => { if (rem === 0) return res.push([...p]); if (rem < 0 || i === c.length) return; p.push(c[i]); dfs(i, rem - c[i]); p.pop(); dfs(i + 1, rem); };\n  dfs(0, t); return res;\n}",
+        "typescript": "function combinationSum(c: number[], t: number): number[][] {\n  const res: number[][] = [], p: number[] = [];\n  const dfs = (i: number, rem: number) => { if (rem === 0) { res.push([...p]); return; } if (rem < 0 || i === c.length) return; p.push(c[i]); dfs(i, rem - c[i]); p.pop(); dfs(i + 1, rem); };\n  dfs(0, t); return res;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public List<List<Integer>> combinationSum(int[] c, int t) { List<List<Integer>> r = new ArrayList<>(); dfs(c, 0, t, new ArrayList<>(), r); return r; }\n    private void dfs(int[] c, int i, int rem, List<Integer> p, List<List<Integer>> r) {\n        if (rem == 0) { r.add(new ArrayList<>(p)); return; } if (rem < 0 || i == c.length) return;\n        p.add(c[i]); dfs(c, i, rem - c[i], p, r); p.remove(p.size() - 1); dfs(c, i + 1, rem, p, r);\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-046",
+      "number": 46,
+      "title": "Permutations",
+      "difficulty": "Medium",
+      "time_complexity": "O(n * n!)",
+      "space_complexity": "O(n)",
+      "statement": "Return all possible orderings of distinct integers.",
+      "examples": ["[1,2,3] -> 6 permutations"],
+      "constraints": ["1 <= n <= 6"],
+      "pseudocode": ["swap nums[start] with every index j >= start and recurse start + 1"],
+      "intuition": "In-place swapping eliminates extra used[] bookkeeping cleanly.",
+      "solutions": {
+        "python": "def permute(nums: list[int]) -> list[list[int]]:\n    res = []\n    def dfs(s: int) -> None:\n        if s == len(nums): res.append(nums.copy()); return\n        for j in range(s, len(nums)):\n            nums[s], nums[j] = nums[j], nums[s]; dfs(s + 1); nums[s], nums[j] = nums[j], nums[s]\n    dfs(0); return res",
+        "javascript": "function permute(nums) {\n  const res = [];\n  const dfs = (s) => { if (s === nums.length) return res.push([...nums]); for (let j = s; j < nums.length; j++) { [nums[s], nums[j]] = [nums[j], nums[s]]; dfs(s + 1); [nums[s], nums[j]] = [nums[j], nums[s]]; } };\n  dfs(0); return res;\n}",
+        "typescript": "function permute(nums: number[]): number[][] {\n  const res: number[][] = [];\n  const dfs = (s: number) => { if (s === nums.length) { res.push([...nums]); return; } for (let j = s; j < nums.length; j++) { [nums[s], nums[j]] = [nums[j], nums[s]]; dfs(s + 1); [nums[s], nums[j]] = [nums[j], nums[s]]; } };\n  dfs(0); return res;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public List<List<Integer>> permute(int[] nums) { List<List<Integer>> r = new ArrayList<>(); dfs(0, nums, r); return r; }\n    private void dfs(int s, int[] a, List<List<Integer>> r) {\n        if (s == a.length) { List<Integer> l = new ArrayList<>(); for (int v : a) l.add(v); r.add(l); return; }\n        for (int j = s; j < a.length; j++) { int t = a[s]; a[s] = a[j]; a[j] = t; dfs(s + 1, a, r); t = a[s]; a[s] = a[j]; a[j] = t; }\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-090",
+      "number": 90,
+      "title": "Subsets II (With Duplicates)",
+      "difficulty": "Medium",
+      "time_complexity": "O(n * 2^n)",
+      "space_complexity": "O(n)",
+      "statement": "Generate unique subsets when input may contain duplicate integers.",
+      "examples": ["[1,2,2] -> [[],[1],[1,2],[1,2,2],[2],[2,2]]"],
+      "constraints": ["Result must contain no duplicate subsets."],
+      "pseudocode": ["sort nums; when skipping nums[i], advance index past all identical duplicates"],
+      "intuition": "Skipping consecutive identical elements in the exclude branch ensures each multiplicity count occurs once.",
+      "solutions": {
+        "python": "def subsets_with_dup(nums: list[int]) -> list[list[int]]:\n    nums.sort(); res, p = [], []\n    def dfs(i: int) -> None:\n        if i == len(nums): res.append(p.copy()); return\n        p.append(nums[i]); dfs(i + 1); p.pop()\n        while i + 1 < len(nums) and nums[i] == nums[i + 1]: i += 1\n        dfs(i + 1)\n    dfs(0); return res",
+        "javascript": "function subsetsWithDup(nums) {\n  nums.sort((a, b) => a - b); const res = [], p = [];\n  const dfs = (i) => { if (i === nums.length) return res.push([...p]); p.push(nums[i]); dfs(i + 1); p.pop(); while (i + 1 < nums.length && nums[i] === nums[i + 1]) i++; dfs(i + 1); };\n  dfs(0); return res;\n}",
+        "typescript": "function subsetsWithDup(nums: number[]): number[][] {\n  nums.sort((a, b) => a - b); const res: number[][] = [], p: number[] = [];\n  const dfs = (i: number) => { if (i === nums.length) { res.push([...p]); return; } p.push(nums[i]); dfs(i + 1); p.pop(); while (i + 1 < nums.length && nums[i] === nums[i + 1]) i++; dfs(i + 1); };\n  dfs(0); return res;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public List<List<Integer>> subsetsWithDup(int[] nums) { Arrays.sort(nums); List<List<Integer>> r = new ArrayList<>(); dfs(0, nums, new ArrayList<>(), r); return r; }\n    private void dfs(int i, int[] a, List<Integer> p, List<List<Integer>> r) {\n        if (i == a.length) { r.add(new ArrayList<>(p)); return; }\n        p.add(a[i]); dfs(i + 1, a, p, r); p.remove(p.size() - 1); while (i + 1 < a.length && a[i] == a[i + 1]) i++; dfs(i + 1, a, p, r);\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-040",
+      "number": 40,
+      "title": "Combination Sum II",
+      "difficulty": "Medium",
+      "time_complexity": "O(2^n)",
+      "space_complexity": "O(n)",
+      "statement": "Find unique combinations summing to target using each candidate element at most once.",
+      "examples": ["[10,1,2,7,6,1,5], target=8 -> [[1,1,6],[1,2,5],[1,7],[2,6]]"],
+      "constraints": ["Duplicates in input; unique combinations out."],
+      "pseudocode": ["sort candidates; for j in start..n-1: skip j > start && c[j] == c[j-1]; stop early if c[j] > rem"],
+      "intuition": "Skipping same-level duplicates prevents repeating identical combination trees.",
+      "solutions": {
+        "python": "def combination_sum2(c: list[int], target: int) -> list[list[int]]:\n    c.sort(); res, p = [], []\n    def dfs(s: int, rem: int) -> None:\n        if rem == 0: res.append(p.copy()); return\n        for i in range(s, len(c)):\n            if c[i] > rem: break\n            if i > s and c[i] == c[i - 1]: continue\n            p.append(c[i]); dfs(i + 1, rem - c[i]); p.pop()\n    dfs(0, target); return res",
+        "javascript": "function combinationSum2(c, target) {\n  c.sort((a, b) => a - b); const res = [], p = [];\n  const dfs = (s, rem) => { if (rem === 0) return res.push([...p]); for (let i = s; i < c.length && c[i] <= rem; i++) { if (i > s && c[i] === c[i - 1]) continue; p.push(c[i]); dfs(i + 1, rem - c[i]); p.pop(); } };\n  dfs(0, target); return res;\n}",
+        "typescript": "function combinationSum2(c: number[], target: number): number[][] {\n  c.sort((a, b) => a - b); const res: number[][] = [], p: number[] = [];\n  const dfs = (s: number, rem: number) => { if (rem === 0) { res.push([...p]); return; } for (let i = s; i < c.length && c[i] <= rem; i++) { if (i > s && c[i] === c[i - 1]) continue; p.push(c[i]); dfs(i + 1, rem - c[i]); p.pop(); } };\n  dfs(0, target); return res;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public List<List<Integer>> combinationSum2(int[] c, int t) { Arrays.sort(c); List<List<Integer>> r = new ArrayList<>(); dfs(c, 0, t, new ArrayList<>(), r); return r; }\n    private void dfs(int[] c, int s, int rem, List<Integer> p, List<List<Integer>> r) {\n        if (rem == 0) { r.add(new ArrayList<>(p)); return; }\n        for (int i = s; i < c.length && c[i] <= rem; i++) { if (i > s && c[i] == c[i - 1]) continue; p.add(c[i]); dfs(c, i + 1, rem - c[i], p, r); p.remove(p.size() - 1); }\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-079",
+      "number": 79,
+      "title": "Word Search",
+      "difficulty": "Medium",
+      "time_complexity": "O(R * C * 3^L)",
+      "space_complexity": "O(L)",
+      "statement": "Check whether word exists as a 4-directional simple path on a character matrix.",
+      "examples": ["board + 'ABCCED' -> true"],
+      "constraints": ["Cell cannot be reused inside same path."],
+      "pseudocode": ["DFS from matching start cells masking visited cell temporarily and restoring on backtrack"],
+      "intuition": "Masking board[r][c] = '#' avoids allocating a separate visited boolean grid.",
+      "solutions": {
+        "python": "def exist(board: list[list[str]], word: str) -> bool:\n    R, C = len(board), len(board[0])\n    def dfs(r: int, c: int, k: int) -> bool:\n        if k == len(word): return True\n        if r < 0 or c < 0 or r >= R or c >= C or board[r][c] != word[k]: return False\n        ch, board[r][c] = board[r][c], '#'\n        ok = any(dfs(nr, nc, k + 1) for nr, nc in ((r+1,c),(r-1,c),(r,c+1),(r,c-1)))\n        board[r][c] = ch; return ok\n    return any(dfs(r, c, 0) for r in range(R) for c in range(C))",
+        "javascript": "function exist(b, w) {\n  const R = b.length, C = b[0].length;\n  const dfs = (r, c, k) => { if (k === w.length) return true; if (r<0||c<0||r>=R||c>=C||b[r][c]!==w[k]) return false; const ch = b[r][c]; b[r][c] = '#'; const ok = dfs(r+1,c,k+1)||dfs(r-1,c,k+1)||dfs(r,c+1,k+1)||dfs(r,c-1,k+1); b[r][c] = ch; return ok; };\n  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (dfs(r, c, 0)) return true; return false;\n}",
+        "typescript": "function exist(b: string[][], w: string): boolean {\n  const R = b.length, C = b[0].length;\n  const dfs = (r: number, c: number, k: number): boolean => { if (k === w.length) return true; if (r<0||c<0||r>=R||c>=C||b[r][c]!==w[k]) return false; const ch = b[r][c]; b[r][c] = '#'; const ok = dfs(r+1,c,k+1)||dfs(r-1,c,k+1)||dfs(r,c+1,k+1)||dfs(r,c-1,k+1); b[r][c] = ch; return ok; };\n  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (dfs(r, c, 0)) return true; return false;\n}",
+        "java": "class Solution {\n    public boolean exist(char[][] b, String w) {\n        for (int r = 0; r < b.length; r++) for (int c = 0; c < b[0].length; c++) if (dfs(b, w, r, c, 0)) return true;\n        return false;\n    }\n    private boolean dfs(char[][] b, String w, int r, int c, int k) {\n        if (k == w.length()) return true; if (r<0||c<0||r>=b.length||c>=b[0].length||b[r][c]!=w.charAt(k)) return false;\n        char ch = b[r][c]; b[r][c] = '#'; boolean ok = dfs(b,w,r+1,c,k+1)||dfs(b,w,r-1,c,k+1)||dfs(b,w,r,c+1,k+1)||dfs(b,w,r,c-1,k+1); b[r][c] = ch; return ok;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-131",
+      "number": 131,
+      "title": "Palindrome Partitioning",
+      "difficulty": "Medium",
+      "time_complexity": "O(n * 2^n)",
+      "space_complexity": "O(n)",
+      "statement": "Partition string s so every substring chunk is a palindrome.",
+      "examples": ["Input: \"aab\" -> [[\"a\",\"a\",\"b\"],[\"aa\",\"b\"]]"],
+      "constraints": ["1 <= s.length <= 16"],
+      "pseudocode": ["for end in start..n-1: if s[start..end] is palindrome push slice and recurse from end + 1"],
+      "intuition": "Pruning non-palindromic prefixes stops impossible partitions early.",
+      "solutions": {
+        "python": "def partition(s: str) -> list[list[str]]:\n    res, p = [], []\n    def dfs(i: int) -> None:\n        if i == len(s): res.append(p.copy()); return\n        for j in range(i, len(s)):\n            sub = s[i : j + 1]\n            if sub == sub[::-1]: p.append(sub); dfs(j + 1); p.pop()\n    dfs(0); return res",
+        "javascript": "function partition(s) {\n  const res = [], p = [], pal = (l, r) => { while (l < r) if (s[l++] !== s[r--]) return false; return true; };\n  const dfs = (i) => { if (i === s.length) return res.push([...p]); for (let j = i; j < s.length; j++) if (pal(i, j)) { p.push(s.slice(i, j + 1)); dfs(j + 1); p.pop(); } };\n  dfs(0); return res;\n}",
+        "typescript": "function partition(s: string): string[][] {\n  const res: string[][] = [], p: string[] = [], pal = (l: number, r: number) => { while (l < r) if (s[l++] !== s[r--]) return false; return true; };\n  const dfs = (i: number) => { if (i === s.length) { res.push([...p]); return; } for (let j = i; j < s.length; j++) if (pal(i, j)) { p.push(s.slice(i, j + 1)); dfs(j + 1); p.pop(); } };\n  dfs(0); return res;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public List<List<String>> partition(String s) { List<List<String>> r = new ArrayList<>(); dfs(s, 0, new ArrayList<>(), r); return r; }\n    private void dfs(String s, int i, List<String> p, List<List<String>> r) {\n        if (i == s.length()) { r.add(new ArrayList<>(p)); return; }\n        for (int j = i; j < s.length(); j++) if (pal(s, i, j)) { p.add(s.substring(i, j + 1)); dfs(s, j + 1, p, r); p.remove(p.size() - 1); }\n    }\n    private boolean pal(String s, int l, int r) { while (l < r) if (s.charAt(l++) != s.charAt(r--)) return false; return true; }\n}"
+      }
+    },
+    {
+      "id": "lc-017",
+      "number": 17,
+      "title": "Letter Combinations of a Phone Number",
+      "difficulty": "Medium",
+      "time_complexity": "O(n * 4^n)",
+      "space_complexity": "O(n)",
+      "statement": "Return all letter combinations represented by phone keypad digits '2'..'9'.",
+      "examples": ["Input: \"23\" -> [\"ad\",\"ae\",\"af\",\"bd\",\"be\",\"bf\",\"cd\",\"ce\",\"cf\"]"],
+      "constraints": ["Empty input returns []."],
+      "pseudocode": ["map digit -> keypad string; iterate chars at digits[i] recursing i + 1"],
+      "intuition": "Multi-way branching of degree 3..4 generates clean lexicographic output.",
+      "solutions": {
+        "python": "def letter_combinations(digits: str) -> list[str]:\n    if not digits: return []\n    pad = {'2':'abc','3':'def','4':'ghi','5':'jkl','6':'mno','7':'pqrs','8':'tuv','9':'wxyz'}\n    res = []\n    def dfs(i: int, cur: str) -> None:\n        if i == len(digits): res.append(cur); return\n        for ch in pad[digits[i]]: dfs(i + 1, cur + ch)\n    dfs(0, ''); return res",
+        "javascript": "function letterCombinations(d) {\n  if (!d) return []; const pad = {2:'abc',3:'def',4:'ghi',5:'jkl',6:'mno',7:'pqrs',8:'tuv',9:'wxyz'}, res = [];\n  const dfs = (i, s) => i === d.length ? res.push(s) : [...pad[d[i]]].forEach((c) => dfs(i + 1, s + c));\n  dfs(0, ''); return res;\n}",
+        "typescript": "function letterCombinations(d: string): string[] {\n  if (!d) return []; const pad: Record<string,string> = {2:'abc',3:'def',4:'ghi',5:'jkl',6:'mno',7:'pqrs',8:'tuv',9:'wxyz'}, res: string[] = [];\n  const dfs = (i: number, s: string) => i === d.length ? res.push(s) : [...pad[d[i]]].forEach((c) => dfs(i + 1, s + c));\n  dfs(0, ''); return res;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    private static final String[] PAD = {\"\",\"\",\"abc\",\"def\",\"ghi\",\"jkl\",\"mno\",\"pqrs\",\"tuv\",\"wxyz\"};\n    public List<String> letterCombinations(String d) { List<String> r = new ArrayList<>(); if (!d.isEmpty()) dfs(d, 0, new StringBuilder(), r); return r; }\n    private void dfs(String d, int i, StringBuilder sb, List<String> r) {\n        if (i == d.length()) { r.add(sb.toString()); return; }\n        for (char c : PAD[d.charAt(i) - '0'].toCharArray()) { sb.append(c); dfs(d, i + 1, sb, r); sb.deleteCharAt(sb.length() - 1); }\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-051",
+      "number": 51,
+      "title": "N-Queens",
+      "difficulty": "Hard",
+      "time_complexity": "O(n!)",
+      "space_complexity": "O(n^2)",
+      "statement": "Place n non-attacking queens on an n x n chessboard and return all distinct solutions.",
+      "examples": ["Input: n = 4 -> 2 valid boards"],
+      "constraints": ["1 <= n <= 9"],
+      "pseudocode": ["track cols, posDiag (r+c), negDiag (r-c) sets row by row"],
+      "intuition": "Constant-time diagonal invariant sets (`r + c` and `r - c`) eliminate board scans.",
+      "solutions": {
+        "python": "def solve_n_queens(n: int) -> list[list[str]]:\n    cols, pos, neg, res = set(), set(), set(), []\n    board = [['.'] * n for _ in range(n)]\n    def bt(r: int) -> None:\n        if r == n: res.append([''.join(row) for row in board]); return\n        for c in range(n):\n            if c in cols or (r + c) in pos or (r - c) in neg: continue\n            cols.add(c); pos.add(r + c); neg.add(r - c); board[r][c] = 'Q'\n            bt(r + 1)\n            cols.remove(c); pos.remove(r + c); neg.remove(r - c); board[r][c] = '.'\n    bt(0); return res",
+        "javascript": "function solveNQueens(n) {\n  const col = new Set(), pos = new Set(), neg = new Set(), res = [], b = Array.from({ length: n }, () => '.'.repeat(n).split(''));\n  const bt = (r) => {\n    if (r === n) return res.push(b.map((row) => row.join('')));\n    for (let c = 0; c < n; c++) {\n      if (col.has(c) || pos.has(r + c) || neg.has(r - c)) continue;\n      col.add(c); pos.add(r + c); neg.add(r - c); b[r][c] = 'Q'; bt(r + 1);\n      col.delete(c); pos.delete(r + c); neg.delete(r - c); b[r][c] = '.';\n    }\n  }; bt(0); return res;\n}",
+        "typescript": "function solveNQueens(n: number): string[][] {\n  const col = new Set<number>(), pos = new Set<number>(), neg = new Set<number>(), res: string[][] = [], b = Array.from({ length: n }, () => '.'.repeat(n).split(''));\n  const bt = (r: number) => {\n    if (r === n) { res.push(b.map((row) => row.join(''))); return; }\n    for (let c = 0; c < n; c++) {\n      if (col.has(c) || pos.has(r + c) || neg.has(r - c)) continue;\n      col.add(c); pos.add(r + c); neg.add(r - c); b[r][c] = 'Q'; bt(r + 1);\n      col.delete(c); pos.delete(r + c); neg.delete(r - c); b[r][c] = '.';\n    }\n  }; bt(0); return res;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public List<List<String>> solveNQueens(int n) {\n        List<List<String>> res = new ArrayList<>(); char[][] b = new char[n][n]; for (char[] row : b) Arrays.fill(row, '.');\n        bt(0, n, b, new boolean[n], new boolean[2*n], new boolean[2*n], res); return res;\n    }\n    private void bt(int r, int n, char[][] b, boolean[] col, boolean[] p, boolean[] neg, List<List<String>> res) {\n        if (r == n) { List<String> l = new ArrayList<>(); for (char[] row : b) l.add(new String(row)); res.add(l); return; }\n        for (int c = 0; c < n; c++) {\n            if (col[c] || p[r+c] || neg[r-c+n]) continue;\n            col[c]=p[r+c]=neg[r-c+n]=true; b[r][c]='Q'; bt(r+1,n,b,col,p,neg,res); col[c]=p[r+c]=neg[r-c+n]=false; b[r][c]='.';\n        }\n    }\n}"
+      }
+    }
+  ]
+}

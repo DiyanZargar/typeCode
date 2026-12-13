@@ -1,0 +1,290 @@
+{
+  "topic": "Trees & Binary Search Trees",
+  "problems": [
+    {
+      "id": "lc-226",
+      "number": 226,
+      "title": "Invert Binary Tree",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(h)",
+      "statement": "Mirror left and right subtrees recursively.",
+      "examples": ["[4,2,7,1,3,6,9] -> [4,7,2,9,6,3,1]"],
+      "constraints": ["0 <= nodes <= 100"],
+      "pseudocode": ["swap left/right; recurse on both"],
+      "intuition": "Simple bottom-up or top-down mirror swap.",
+      "solutions": {
+        "python": "def invert_tree(root):\n    if not root: return None\n    root.left, root.right = invert_tree(root.right), invert_tree(root.left)\n    return root",
+        "javascript": "function invertTree(r) { if (!r) return null; [r.left, r.right] = [invertTree(r.right), invertTree(r.left)]; return r; }",
+        "typescript": "function invertTree(r: TreeNode | null): TreeNode | null { if (!r) return null; [r.left, r.right] = [invertTree(r.right), invertTree(r.left)]; return r; }",
+        "java": "class Solution {\n    public TreeNode invertTree(TreeNode r) {\n        if (r == null) return null;\n        TreeNode t = r.left; r.left = invertTree(r.right); r.right = invertTree(t); return r;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-104",
+      "number": 104,
+      "title": "Maximum Depth of Binary Tree",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(h)",
+      "statement": "Return longest root-to-leaf path length.",
+      "examples": ["[3,9,20,null,null,15,7] -> 3"],
+      "constraints": ["0 <= nodes <= 10^4"],
+      "pseudocode": ["return 0 if null else 1 + max(left, right)"],
+      "intuition": "Direct structural height recurrence.",
+      "solutions": {
+        "python": "def max_depth(r) -> int:\n    return 0 if not r else 1 + max(max_depth(r.left), max_depth(r.right))",
+        "javascript": "function maxDepth(r) { return r ? 1 + Math.max(maxDepth(r.left), maxDepth(r.right)) : 0; }",
+        "typescript": "function maxDepth(r: TreeNode | null): number { return r ? 1 + Math.max(maxDepth(r.left), maxDepth(r.right)) : 0; }",
+        "java": "class Solution { public int maxDepth(TreeNode r) { return r == null ? 0 : 1 + Math.max(maxDepth(r.left), maxDepth(r.right)); } }"
+      }
+    },
+    {
+      "id": "lc-543",
+      "number": 543,
+      "title": "Diameter of Binary Tree",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(h)",
+      "statement": "Find longest edge path length between any two nodes in the tree.",
+      "examples": ["[1,2,3,4,5] -> 3 edges ([4,2,1,3])"],
+      "constraints": ["1 <= nodes <= 10^4"],
+      "pseudocode": ["at each node track best = max(best, left_h + right_h); return 1 + max(left_h, right_h)"],
+      "intuition": "Computing heights bottom-up solves both diameter and depth in a single O(n) DFS.",
+      "solutions": {
+        "python": "def diameter_of_binary_tree(root) -> int:\n    best = 0\n    def dfs(n) -> int:\n        nonlocal best\n        if not n: return 0\n        l, r = dfs(n.left), dfs(n.right); best = max(best, l + r)\n        return 1 + max(l, r)\n    dfs(root); return best",
+        "javascript": "function diameterOfBinaryTree(root) {\n  let best = 0;\n  const dfs = (n) => { if (!n) return 0; const l = dfs(n.left), r = dfs(n.right); best = Math.max(best, l + r); return 1 + Math.max(l, r); };\n  dfs(root); return best;\n}",
+        "typescript": "function diameterOfBinaryTree(root: TreeNode | null): number {\n  let best = 0;\n  const dfs = (n: TreeNode | null): number => { if (!n) return 0; const l = dfs(n.left), r = dfs(n.right); best = Math.max(best, l + r); return 1 + Math.max(l, r); };\n  dfs(root); return best;\n}",
+        "java": "class Solution {\n    private int best = 0;\n    public int diameterOfBinaryTree(TreeNode root) { dfs(root); return best; }\n    private int dfs(TreeNode n) { if (n == null) return 0; int l = dfs(n.left), r = dfs(n.right); best = Math.max(best, l + r); return 1 + Math.max(l, r); }\n}"
+      }
+    },
+    {
+      "id": "lc-110",
+      "number": 110,
+      "title": "Balanced Binary Tree",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(h)",
+      "statement": "Check if left/right subtree heights never differ by more than 1 at any node.",
+      "examples": ["[3,9,20,null,null,15,7] -> true"],
+      "constraints": ["Avoid O(n^2) top-down height calls."],
+      "pseudocode": ["dfs returns -1 if unbalanced, else subtree height"],
+      "intuition": "Encoding failure as -1 short-circuits bottom-up in O(n).",
+      "solutions": {
+        "python": "def is_balanced(root) -> bool:\n    def h(n) -> int:\n        if not n: return 0\n        l = h(n.left)\n        if l == -1: return -1\n        r = h(n.right)\n        return -1 if r == -1 or abs(l - r) > 1 else 1 + max(l, r)\n    return h(root) != -1",
+        "javascript": "function isBalanced(root) {\n  const h = (n) => { if (!n) return 0; const l = h(n.left), r = h(n.right); return (l < 0 || r < 0 || Math.abs(l - r) > 1) ? -1 : 1 + Math.max(l, r); };\n  return h(root) >= 0;\n}",
+        "typescript": "function isBalanced(root: TreeNode | null): boolean {\n  const h = (n: TreeNode | null): number => { if (!n) return 0; const l = h(n.left), r = h(n.right); return (l < 0 || r < 0 || Math.abs(l - r) > 1) ? -1 : 1 + Math.max(l, r); };\n  return h(root) >= 0;\n}",
+        "java": "class Solution {\n    public boolean isBalanced(TreeNode root) { return h(root) != -1; }\n    private int h(TreeNode n) { if (n == null) return 0; int l = h(n.left), r = h(n.right); return (l < 0 || r < 0 || Math.abs(l - r) > 1) ? -1 : 1 + Math.max(l, r); }\n}"
+      }
+    },
+    {
+      "id": "lc-100",
+      "number": 100,
+      "title": "Same Tree",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(h)",
+      "statement": "Check whether two binary trees are structurally identical with equal values.",
+      "examples": ["[1,2,3], [1,2,3] -> true"],
+      "constraints": ["0 <= nodes <= 100"],
+      "pseudocode": ["if both null return true; if one null or vals differ return false; check left & right"],
+      "intuition": "Structural + value equality reduces directly to simultaneous preorder recursion.",
+      "solutions": {
+        "python": "def is_same_tree(p, q) -> bool:\n    if not p or not q: return p is q\n    return p.val == q.val and is_same_tree(p.left, q.left) and is_same_tree(p.right, q.right)",
+        "javascript": "function isSameTree(p, q) { return (!p || !q) ? p === q : p.val === q.val && isSameTree(p.left, q.left) && isSameTree(p.right, q.right); }",
+        "typescript": "function isSameTree(p: TreeNode | null, q: TreeNode | null): boolean { return (!p || !q) ? p === q : p.val === q.val && isSameTree(p.left, q.left) && isSameTree(p.right, q.right); }",
+        "java": "class Solution { public boolean isSameTree(TreeNode p, TreeNode q) { return (p == null || q == null) ? p == q : p.val == q.val && isSameTree(p.left, q.left) && isSameTree(p.right, q.right); } }"
+      }
+    },
+    {
+      "id": "lc-572",
+      "number": 572,
+      "title": "Subtree of Another Tree",
+      "difficulty": "Easy",
+      "time_complexity": "O(n * m)",
+      "space_complexity": "O(h)",
+      "statement": "Return true if subRoot matches an identical subtree inside root.",
+      "examples": ["root=[3,4,5,1,2], subRoot=[4,1,2] -> true"],
+      "constraints": ["0 <= nodes <= 2000"],
+      "pseudocode": ["if root null return false; if sameTree(root, sub) return true; check root.left or root.right"],
+      "intuition": "Composing isSameTree recursively checks every candidate root cleanly.",
+      "solutions": {
+        "python": "def is_subtree(root, sub) -> bool:\n    if not root: return False\n    if is_same_tree(root, sub): return True\n    return is_subtree(root.left, sub) or is_subtree(root.right, sub)",
+        "javascript": "function isSubtree(r, s) { return Boolean(r) && (isSameTree(r, s) || isSubtree(r.left, s) || isSubtree(r.right, s)); }",
+        "typescript": "function isSubtree(r: TreeNode | null, s: TreeNode | null): boolean { return Boolean(r) && (isSameTree(r, s) || isSubtree(r.left, s) || isSubtree(r.right, s)); }",
+        "java": "class Solution {\n    public boolean isSubtree(TreeNode r, TreeNode s) { return r != null && (same(r, s) || isSubtree(r.left, s) || isSubtree(r.right, s)); }\n    private boolean same(TreeNode a, TreeNode b) { return (a == null || b == null) ? a == b : a.val == b.val && same(a.left, b.left) && same(a.right, b.right); }\n}"
+      }
+    },
+    {
+      "id": "lc-235",
+      "number": 235,
+      "title": "Lowest Common Ancestor of a BST",
+      "difficulty": "Medium",
+      "time_complexity": "O(h)",
+      "space_complexity": "O(1)",
+      "statement": "Find LCA of p and q in a Binary Search Tree.",
+      "examples": ["root=[6,2,8], p=2, q=8 -> 6"],
+      "constraints": ["Both p, q exist."],
+      "pseudocode": ["walk down BST until p and q diverge onto opposite sides or match curr"],
+      "intuition": "BST ordering points cleanly to the split vertex in O(1) space.",
+      "solutions": {
+        "python": "def lowest_common_ancestor(root, p, q):\n    cur = root\n    while cur:\n        if p.val > cur.val and q.val > cur.val: cur = cur.right\n        elif p.val < cur.val and q.val < cur.val: cur = cur.left\n        else: return cur\n    return None",
+        "javascript": "function lowestCommonAncestor(r, p, q) {\n  for (let c = r; c;) { if (p.val > c.val && q.val > c.val) c = c.right; else if (p.val < c.val && q.val < c.val) c = c.left; else return c; }\n  return null;\n}",
+        "typescript": "function lowestCommonAncestor(r: TreeNode | null, p: TreeNode, q: TreeNode): TreeNode | null {\n  for (let c = r; c;) { if (p.val > c.val && q.val > c.val) c = c.right; else if (p.val < c.val && q.val < c.val) c = c.left; else return c; }\n  return null;\n}",
+        "java": "class Solution {\n    public TreeNode lowestCommonAncestor(TreeNode r, TreeNode p, TreeNode q) {\n        while (r != null) { if (p.val > r.val && q.val > r.val) r = r.right; else if (p.val < r.val && q.val < r.val) r = r.left; else return r; }\n        return null;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-102",
+      "number": 102,
+      "title": "Binary Tree Level Order Traversal",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(n)",
+      "statement": "Return node values grouped level by level from top to bottom.",
+      "examples": ["[3,9,20,null,null,15,7] -> [[3],[9,20],[15,7]]"],
+      "constraints": ["0 <= nodes <= 2000"],
+      "pseudocode": ["BFS queue; iterate exact len(queue) per outer loop to batch each tree depth"],
+      "intuition": "Freezing layer length per step cleanly separates tree levels.",
+      "solutions": {
+        "python": "from collections import deque\ndef level_order(root) -> list[list[int]]:\n    if not root: return []\n    q, res = deque([root]), []\n    while q:\n        layer = []\n        for _ in range(len(q)):\n            n = q.popleft(); layer.append(n.val)\n            if n.left: q.append(n.left)\n            if n.right: q.append(n.right)\n        res.append(layer)\n    return res",
+        "javascript": "function levelOrder(root) {\n  if (!root) return []; const q = [root], res = []; let head = 0;\n  while (head < q.length) {\n    const size = q.length - head, layer = [];\n    for (let i = 0; i < size; i++) { const n = q[head++]; layer.push(n.val); if (n.left) q.push(n.left); if (n.right) q.push(n.right); }\n    res.push(layer);\n  }\n  return res;\n}",
+        "typescript": "function levelOrder(root: TreeNode | null): number[][] {\n  if (!root) return []; const q = [root], res: number[][] = []; let head = 0;\n  while (head < q.length) {\n    const size = q.length - head, layer: number[] = [];\n    for (let i = 0; i < size; i++) { const n = q[head++]; layer.push(n.val); if (n.left) q.push(n.left); if (n.right) q.push(n.right); }\n    res.push(layer);\n  }\n  return res;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public List<List<Integer>> levelOrder(TreeNode root) {\n        List<List<Integer>> res = new ArrayList<>(); if (root == null) return res;\n        Deque<TreeNode> q = new ArrayDeque<>(List.of(root));\n        while (!q.isEmpty()) {\n            List<Integer> layer = new ArrayList<>();\n            for (int sz = q.size(); sz > 0; sz--) { TreeNode n = q.poll(); layer.add(n.val); if (n.left != null) q.offer(n.left); if (n.right != null) q.offer(n.right); }\n            res.add(layer);\n        }\n        return res;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-199",
+      "number": 199,
+      "title": "Binary Tree Right Side View",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(n)",
+      "statement": "Return the rightmost visible node value at every depth of a binary tree.",
+      "examples": ["[1,2,3,null,5,null,4] -> [1, 3, 4]"],
+      "constraints": ["0 <= nodes <= 100"],
+      "pseudocode": ["level-order BFS recording last node value popped per layer"],
+      "intuition": "Last item of each BFS depth matches right-to-left observer perspective regardless of left subtree height.",
+      "solutions": {
+        "python": "from collections import deque\ndef right_side_view(root) -> list[int]:\n    if not root: return []\n    q, res = deque([root]), []\n    while q:\n        for _ in range(len(q)):\n            n = q.popleft()\n            if n.left: q.append(n.left)\n            if n.right: q.append(n.right)\n        res.append(n.val)\n    return res",
+        "javascript": "function rightSideView(root) {\n  if (!root) return []; const q = [root], res = []; let head = 0;\n  while (head < q.length) {\n    const sz = q.length - head; let last = 0;\n    for (let i = 0; i < sz; i++) { const n = q[head++]; last = n.val; if (n.left) q.push(n.left); if (n.right) q.push(n.right); }\n    res.push(last);\n  }\n  return res;\n}",
+        "typescript": "function rightSideView(root: TreeNode | null): number[] {\n  if (!root) return []; const q = [root], res: number[] = []; let head = 0;\n  while (head < q.length) {\n    const sz = q.length - head; let last = 0;\n    for (let i = 0; i < sz; i++) { const n = q[head++]; last = n.val; if (n.left) q.push(n.left); if (n.right) q.push(n.right); }\n    res.push(last);\n  }\n  return res;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public List<Integer> rightSideView(TreeNode root) {\n        List<Integer> res = new ArrayList<>(); if (root == null) return res;\n        Deque<TreeNode> q = new ArrayDeque<>(List.of(root));\n        while (!q.isEmpty()) {\n            int last = 0;\n            for (int sz = q.size(); sz > 0; sz--) { TreeNode n = q.poll(); last = n.val; if (n.left != null) q.offer(n.left); if (n.right != null) q.offer(n.right); }\n            res.add(last);\n        }\n        return res;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-1448",
+      "number": 1448,
+      "title": "Count Good Nodes in Binary Tree",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(h)",
+      "statement": "Count nodes X where no node on the root-to-X path has a value greater than X.val.",
+      "examples": ["[3,1,4,3,null,1,5] -> 4"],
+      "constraints": ["1 <= nodes <= 10^5"],
+      "pseudocode": ["dfs(node, pathMax): add 1 if node.val >= pathMax; recurse with max(pathMax, node.val)"],
+      "intuition": "Passing top-down pathMax lets every node check goodness in O(1).",
+      "solutions": {
+        "python": "def good_nodes(root) -> int:\n    def dfs(n, mx: int) -> int:\n        if not n: return 0\n        good = 1 if n.val >= mx else 0\n        mx = max(mx, n.val)\n        return good + dfs(n.left, mx) + dfs(n.right, mx)\n    return dfs(root, root.val)",
+        "javascript": "function goodNodes(root) {\n  const dfs = (n, mx) => n ? (n.val >= mx ? 1 : 0) + dfs(n.left, Math.max(mx, n.val)) + dfs(n.right, Math.max(mx, n.val)) : 0;\n  return dfs(root, root.val);\n}",
+        "typescript": "function goodNodes(root: TreeNode): number {\n  const dfs = (n: TreeNode | null, mx: number): number => n ? (n.val >= mx ? 1 : 0) + dfs(n.left, Math.max(mx, n.val)) + dfs(n.right, Math.max(mx, n.val)) : 0;\n  return dfs(root, root.val);\n}",
+        "java": "class Solution {\n    public int goodNodes(TreeNode root) { return dfs(root, root.val); }\n    private int dfs(TreeNode n, int mx) { return n == null ? 0 : (n.val >= mx ? 1 : 0) + dfs(n.left, Math.max(mx, n.val)) + dfs(n.right, Math.max(mx, n.val)); }\n}"
+      }
+    },
+    {
+      "id": "lc-098",
+      "number": 98,
+      "title": "Validate Binary Search Tree",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(h)",
+      "statement": "Validate whether a binary tree satisfies global BST ordering bounds.",
+      "examples": ["[5,1,4,null,null,3,6] -> false"],
+      "constraints": ["Node values fit 32-bit signed integers."],
+      "pseudocode": ["propagate tightening (lo, hi) ancestor intervals down recursion"],
+      "intuition": "Global ancestor range checks catch violations deep inside subtrees.",
+      "solutions": {
+        "python": "def is_valid_bst(r, lo=float('-inf'), hi=float('inf')) -> bool:\n    if not r: return True\n    return lo < r.val < hi and is_valid_bst(r.left, lo, r.val) and is_valid_bst(r.right, r.val, hi)",
+        "javascript": "function isValidBST(r, lo = -Infinity, hi = Infinity) {\n  return !r || (r.val > lo && r.val < hi && isValidBST(r.left, lo, r.val) && isValidBST(r.right, r.val, hi));\n}",
+        "typescript": "function isValidBST(r: TreeNode | null, lo = -Infinity, hi = Infinity): boolean {\n  return !r || (r.val > lo && r.val < hi && isValidBST(r.left, lo, r.val) && isValidBST(r.right, r.val, hi));\n}",
+        "java": "class Solution {\n    public boolean isValidBST(TreeNode r) { return ok(r, Long.MIN_VALUE, Long.MAX_VALUE); }\n    private boolean ok(TreeNode r, long lo, long hi) { return r == null || (r.val > lo && r.val < hi && ok(r.left, lo, r.val) && ok(r.right, r.val, hi)); }\n}"
+      }
+    },
+    {
+      "id": "lc-230",
+      "number": 230,
+      "title": "Kth Smallest Element in a BST",
+      "difficulty": "Medium",
+      "time_complexity": "O(h + k)",
+      "space_complexity": "O(h)",
+      "statement": "Find the kth smallest 1-indexed value inside a BST.",
+      "examples": ["root=[3,1,4,null,2], k=1 -> 1"],
+      "constraints": ["1 <= k <= nodes <= 10^4"],
+      "pseudocode": ["iterative inorder DFS traversal stopping immediately at kth pop"],
+      "intuition": "Inorder BST yields values sorted ascending; early return halts after k nodes.",
+      "solutions": {
+        "python": "def kth_smallest(root, k: int) -> int:\n    st, cur = [], root\n    while st or cur:\n        while cur: st.append(cur); cur = cur.left\n        cur = st.pop(); k -= 1\n        if k == 0: return cur.val\n        cur = cur.right\n    return -1",
+        "javascript": "function kthSmallest(root, k) {\n  const st = []; let cur = root;\n  while (st.length || cur) {\n    while (cur) { st.push(cur); cur = cur.left; }\n    cur = st.pop(); if (--k === 0) return cur.val;\n    cur = cur.right;\n  }\n  return -1;\n}",
+        "typescript": "function kthSmallest(root: TreeNode | null, k: number): number {\n  const st: TreeNode[] = []; let cur = root;\n  while (st.length || cur) {\n    while (cur) { st.push(cur); cur = cur.left; }\n    cur = st.pop()!; if (--k === 0) return cur.val;\n    cur = cur.right;\n  }\n  return -1;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int kthSmallest(TreeNode root, int k) {\n        Deque<TreeNode> st = new ArrayDeque<>(); TreeNode cur = root;\n        while (!st.isEmpty() || cur != null) {\n            while (cur != null) { st.push(cur); cur = cur.left; }\n            cur = st.pop(); if (--k == 0) return cur.val;\n            cur = cur.right;\n        }\n        return -1;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-105",
+      "number": 105,
+      "title": "Construct Binary Tree from Preorder & Inorder",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(n)",
+      "statement": "Rebuild binary tree uniquely from its preorder and inorder traversals.",
+      "examples": ["preorder=[3,9,20,15,7], inorder=[9,3,15,20,7] -> root 3"],
+      "constraints": ["All node values are unique."],
+      "pseudocode": ["hash map inorder indices; take next preorder root and split inorder around root index"],
+      "intuition": "Preorder supplies the root; inorder splits left vs right subtree sizes in O(1) via hash lookup.",
+      "solutions": {
+        "python": "def build_tree(preorder: list[int], inorder: list[int]):\n    idx = {v: i for i, v in enumerate(inorder)}; pi = 0\n    def build(l: int, r: int):\n        nonlocal pi\n        if l > r: return None\n        val = preorder[pi]; pi += 1; mid = idx[val]\n        return TreeNode(val, build(l, mid - 1), build(mid + 1, r))\n    return build(0, len(inorder) - 1)",
+        "javascript": "function buildTree(pre, ino) {\n  const idx = new Map(ino.map((v, i) => [v, i])); let pi = 0;\n  const build = (l, r) => l > r ? null : (() => { const v = pre[pi++], m = idx.get(v); return { val: v, left: build(l, m - 1), right: build(m + 1, r) }; })();\n  return build(0, ino.length - 1);\n}",
+        "typescript": "function buildTree(pre: number[], ino: number[]): TreeNode | null {\n  const idx = new Map(ino.map((v, i) => [v, i])); let pi = 0;\n  const build = (l: number, r: number): TreeNode | null => {\n    if (l > r) return null; const v = pre[pi++], m = idx.get(v)!;\n    return { val: v, left: build(l, m - 1), right: build(m + 1, r) };\n  };\n  return build(0, ino.length - 1);\n}",
+        "java": "import java.util.*;\nclass Solution {\n    private int pi = 0; private final Map<Integer, Integer> idx = new HashMap<>();\n    public TreeNode buildTree(int[] pre, int[] ino) {\n        for (int i = 0; i < ino.length; i++) idx.put(ino[i], i);\n        return build(pre, 0, ino.length - 1);\n    }\n    private TreeNode build(int[] pre, int l, int r) {\n        if (l > r) return null; int v = pre[pi++], m = idx.get(v);\n        return new TreeNode(v, build(pre, l, m - 1), build(pre, m + 1, r));\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-124",
+      "number": 124,
+      "title": "Binary Tree Maximum Path Sum",
+      "difficulty": "Hard",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(h)",
+      "statement": "Find maximum path sum between any two nodes in a binary tree (may contain negatives).",
+      "examples": ["[-10,9,20,null,null,15,7] -> 42 (15 + 20 + 7)"],
+      "constraints": ["1 <= nodes <= 3 * 10^4"],
+      "pseudocode": ["at node compute lg = max(0, dfs(left)), rg = max(0, dfs(right)); best = max(best, node.val + lg + rg); return node.val + max(lg, rg)"],
+      "intuition": "Clamp negative branches to 0 and split at each node between splitting both ways vs returning best single arm.",
+      "solutions": {
+        "python": "def max_path_sum(root) -> int:\n    best = root.val\n    def gain(n) -> int:\n        nonlocal best\n        if not n: return 0\n        l, r = max(0, gain(n.left)), max(0, gain(n.right))\n        best = max(best, n.val + l + r)\n        return n.val + max(l, r)\n    gain(root); return best",
+        "javascript": "function maxPathSum(root) {\n  let best = root.val;\n  const gain = (n) => { if (!n) return 0; const l = Math.max(0, gain(n.left)), r = Math.max(0, gain(n.right)); best = Math.max(best, n.val + l + r); return n.val + Math.max(l, r); };\n  gain(root); return best;\n}",
+        "typescript": "function maxPathSum(root: TreeNode): number {\n  let best = root.val;\n  const gain = (n: TreeNode | null): number => { if (!n) return 0; const l = Math.max(0, gain(n.left)), r = Math.max(0, gain(n.right)); best = Math.max(best, n.val + l + r); return n.val + Math.max(l, r); };\n  gain(root); return best;\n}",
+        "java": "class Solution {\n    private int best;\n    public int maxPathSum(TreeNode root) { best = root.val; gain(root); return best; }\n    private int gain(TreeNode n) { if (n == null) return 0; int l = Math.max(0, gain(n.left)), r = Math.max(0, gain(n.right)); best = Math.max(best, n.val + l + r); return n.val + Math.max(l, r); }\n}"
+      }
+    },
+    {
+      "id": "lc-297",
+      "number": 297,
+      "title": "Serialize and Deserialize Binary Tree",
+      "difficulty": "Hard",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(n)",
+      "statement": "Design stateless preorder string codec for arbitrary binary trees.",
+      "examples": ["[1,2,3,null,null,4,5] round-trips identically"],
+      "constraints": ["No global mutable state."],
+      "pseudocode": ["serialize preorder writing 'N' for null; deserialize consuming token iterator preorder"],
+      "intuition": "Preorder with explicit null sentinels uniquely determines tree topology without needing inorder.",
+      "solutions": {
+        "python": "class Codec:\n    def serialize(self, root) -> str:\n        out: list[str] = []\n        def dfs(n) -> None:\n            if not n: out.append('N'); return\n            out.append(str(n.val)); dfs(n.left); dfs(n.right)\n        dfs(root); return ','.join(out)\n    def deserialize(self, data: str):\n        it = iter(data.split(','))\n        def dfs():\n            v = next(it)\n            return None if v == 'N' else TreeNode(int(v), dfs(), dfs())\n        return dfs()",
+        "javascript": "const serialize = (r) => { const o = []; const f = (n) => n ? (o.push(n.val), f(n.left), f(n.right)) : o.push('N'); f(r); return o.join(','); };\nconst deserialize = (s) => { const a = s.split(','); let i = 0; const f = () => a[i++] === 'N' ? null : { val: Number(a[i - 1]), left: f(), right: f() }; return f(); };",
+        "typescript": "function serialize(r: TreeNode | null): string { const o: Array<number|string> = []; const f = (n: TreeNode | null) => n ? (o.push(n.val), f(n.left), f(n.right)) : o.push('N'); f(r); return o.join(','); }\nfunction deserialize(s: string): TreeNode | null { const a = s.split(','); let i = 0; const f = (): TreeNode | null => a[i++] === 'N' ? null : { val: Number(a[i - 1]), left: f(), right: f() }; return f(); }",
+        "java": "import java.util.*;\npublic class Codec {\n    public String serialize(TreeNode r) { StringBuilder sb = new StringBuilder(); ser(r, sb); return sb.toString(); }\n    private void ser(TreeNode n, StringBuilder sb) { if (n == null) { sb.append(\"N,\"); return; } sb.append(n.val).append(','); ser(n.left, sb); ser(n.right, sb); }\n    public TreeNode deserialize(String s) { return des(new ArrayDeque<>(Arrays.asList(s.split(\",\")))); }\n    private TreeNode des(Deque<String> q) { String v = q.poll(); return v.equals(\"N\") ? null : new TreeNode(Integer.parseInt(v), des(q), des(q)); }\n}"
+      }
+    }
+  ]
+}

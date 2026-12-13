@@ -1,0 +1,141 @@
+{
+  "topic": "Stack & Monotonic Stack",
+  "problems": [
+    {
+      "id": "lc-020",
+      "number": 20,
+      "title": "Valid Parentheses",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(n)",
+      "statement": "Check whether opening and closing brackets '()[]{}' match in valid nesting order.",
+      "examples": ["Input: \"()[]{}\" -> true", "Input: \"([)]\" -> false"],
+      "constraints": ["1 <= s.length <= 10^4"],
+      "pseudocode": ["push openers on stack; match closers against stack.pop(); require empty stack at EOF"],
+      "intuition": "LIFO stack mirrors nested bracket scoping cleanly.",
+      "solutions": {
+        "python": "def is_valid(s: str) -> bool:\n    pairs, st = {')': '(', ']': '[', '}': '{'}, []\n    for c in s:\n        if c in pairs:\n            if not st or st.pop() != pairs[c]: return False\n        else: st.append(c)\n    return not st",
+        "javascript": "function isValid(s) {\n  const pairs = { ')': '(', ']': '[', '}': '{' }, st = [];\n  for (const c of s) if (c in pairs) { if (st.pop() !== pairs[c]) return false; } else st.push(c);\n  return st.length === 0;\n}",
+        "typescript": "function isValid(s: string): boolean {\n  const pairs: Record<string, string> = { ')': '(', ']': '[', '}': '{' }, st: string[] = [];\n  for (const c of s) if (pairs[c]) { if (st.pop() !== pairs[c]) return false; } else st.push(c);\n  return st.length === 0;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public boolean isValid(String s) {\n        Map<Character, Character> p = Map.of(')', '(', ']', '[', '}', '{');\n        Deque<Character> st = new ArrayDeque<>();\n        for (char c : s.toCharArray()) if (p.containsKey(c)) { if (st.isEmpty() || st.pop() != p.get(c)) return false; } else st.push(c);\n        return st.isEmpty();\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-155",
+      "number": 155,
+      "title": "Min Stack",
+      "difficulty": "Medium",
+      "time_complexity": "O(1)",
+      "space_complexity": "O(n)",
+      "statement": "Design a stack supporting push, pop, top, and retrieving minimum element in O(1) time.",
+      "examples": ["push(-2), push(0), push(-3), getMin()->-3, pop(), getMin()->-2"],
+      "constraints": ["All methods must run in O(1)."],
+      "pseudocode": ["store pairs (val, min_so_far) on every push; getMin returns top()[1]"],
+      "intuition": "Snapshot-storing the running prefix minimum beside every value makes pop restoration O(1).",
+      "solutions": {
+        "python": "class MinStack:\n    def __init__(self) -> None: self.st: list[tuple[int, int]] = []\n    def push(self, v: int) -> None: self.st.append((v, min(v, self.st[-1][1]) if self.st else v))\n    def pop(self) -> None: self.st.pop()\n    def top(self) -> int: return self.st[-1][0]\n    def get_min(self) -> int: return self.st[-1][1]",
+        "javascript": "class MinStack {\n  constructor() { this.st = []; }\n  push(v) { this.st.push([v, this.st.length ? Math.min(v, this.st[this.st.length - 1][1]) : v]); }\n  pop() { this.st.pop(); }\n  top() { return this.st[this.st.length - 1][0]; }\n  getMin() { return this.st[this.st.length - 1][1]; }\n}",
+        "typescript": "class MinStack {\n  private st: [number, number][] = [];\n  push(v: number): void { this.st.push([v, this.st.length ? Math.min(v, this.st[this.st.length - 1][1]) : v]); }\n  pop(): void { this.st.pop(); }\n  top(): number { return this.st[this.st.length - 1][0]; }\n  getMin(): number { return this.st[this.st.length - 1][1]; }\n}",
+        "java": "import java.util.*;\nclass MinStack {\n    private final Deque<int[]> st = new ArrayDeque<>();\n    public void push(int v) { st.push(new int[]{v, st.isEmpty() ? v : Math.min(v, st.peek()[1])}); }\n    public void pop() { st.pop(); }\n    public int top() { return st.peek()[0]; }\n    public int getMin() { return st.peek()[1]; }\n}"
+      }
+    },
+    {
+      "id": "lc-150",
+      "number": 150,
+      "title": "Evaluate Reverse Polish Notation",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(n)",
+      "statement": "Evaluate an arithmetic expression in Reverse Polish Notation (division truncates toward zero).",
+      "examples": ["Input: [\"2\",\"1\",\"+\",\"3\",\"*\"] -> 9"],
+      "constraints": ["Division always truncates toward zero."],
+      "pseudocode": ["push integers onto stack; on operator pop b then a, compute (a op b), push result"],
+      "intuition": "Popping b then a preserves left-to-right operand ordering for subtraction and division.",
+      "solutions": {
+        "python": "def eval_rpn(tokens: list[str]) -> int:\n    st: list[int] = []\n    for t in tokens:\n        if t in '+-*/':\n            b, a = st.pop(), st.pop()\n            if t == '+': st.append(a + b)\n            elif t == '-': st.append(a - b)\n            elif t == '*': st.append(a * b)\n            else: st.append(int(a / b))\n        else: st.append(int(t))\n    return st[0]",
+        "javascript": "function evalRPN(tokens) {\n  const st = [];\n  for (const t of tokens) {\n    if ('+-*/'.includes(t)) {\n      const b = st.pop(), a = st.pop();\n      st.push(t === '+' ? a + b : t === '-' ? a - b : t === '*' ? a * b : Math.trunc(a / b));\n    } else st.push(Number(t));\n  }\n  return st[0];\n}",
+        "typescript": "function evalRPN(tokens: string[]): number {\n  const st: number[] = [];\n  for (const t of tokens) {\n    if ('+-*/'.includes(t)) {\n      const b = st.pop()!, a = st.pop()!;\n      st.push(t === '+' ? a + b : t === '-' ? a - b : t === '*' ? a * b : Math.trunc(a / b));\n    } else st.push(Number(t));\n  }\n  return st[0];\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int evalRPN(String[] tokens) {\n        Deque<Integer> st = new ArrayDeque<>();\n        for (String t : tokens) {\n            if (\"+-*/\".contains(t)) {\n                int b = st.pop(), a = st.pop();\n                st.push(t.equals(\"+\") ? a+b : t.equals(\"-\") ? a-b : t.equals(\"*\") ? a*b : a/b);\n            } else st.push(Integer.parseInt(t));\n        }\n        return st.pop();\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-022",
+      "number": 22,
+      "title": "Generate Parentheses",
+      "difficulty": "Medium",
+      "time_complexity": "O(Catalan(n))",
+      "space_complexity": "O(n)",
+      "statement": "Generate all combinations of n well-formed balanced parentheses pairs.",
+      "examples": ["Input: n = 3 -> [\"((()))\",\"(()())\",\"(())()\",\"()(())\",\"()()()\"]"],
+      "constraints": ["1 <= n <= 8"],
+      "pseudocode": ["add '(' if open < n", "add ')' if close < open", "record string once len == 2*n"],
+      "intuition": "Never closing more than opened prunes invalid branches immediately.",
+      "solutions": {
+        "python": "def generate_parenthesis(n: int) -> list[str]:\n    res: list[str] = []\n    def bt(o: int, c: int, path: str) -> None:\n        if len(path) == 2 * n: res.append(path); return\n        if o < n: bt(o + 1, c, path + '(')\n        if c < o: bt(o, c + 1, path + ')')\n    bt(0, 0, '')\n    return res",
+        "javascript": "function generateParenthesis(n) {\n  const res = [];\n  const bt = (o, c, p) => {\n    if (p.length === 2 * n) return res.push(p);\n    if (o < n) bt(o + 1, c, p + '(');\n    if (c < o) bt(o, c + 1, p + ')');\n  };\n  bt(0, 0, ''); return res;\n}",
+        "typescript": "function generateParenthesis(n: number): string[] {\n  const res: string[] = [];\n  const bt = (o: number, c: number, p: string): void => {\n    if (p.length === 2 * n) { res.push(p); return; }\n    if (o < n) bt(o + 1, c, p + '(');\n    if (c < o) bt(o, c + 1, p + ')');\n  };\n  bt(0, 0, ''); return res;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public List<String> generateParenthesis(int n) {\n        List<String> res = new ArrayList<>();\n        bt(0, 0, n, new StringBuilder(), res);\n        return res;\n    }\n    private void bt(int o, int c, int n, StringBuilder sb, List<String> res) {\n        if (sb.length() == 2 * n) { res.add(sb.toString()); return; }\n        if (o < n) { sb.append('('); bt(o + 1, c, n, sb, res); sb.deleteCharAt(sb.length() - 1); }\n        if (c < o) { sb.append(')'); bt(o, c + 1, n, sb, res); sb.deleteCharAt(sb.length() - 1); }\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-739",
+      "number": 739,
+      "title": "Daily Temperatures",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(n)",
+      "statement": "Compute days until a warmer temperature for every day i.",
+      "examples": ["Input: [73,74,75,71,69,72,76,73] -> [1,1,4,2,1,1,0,0]"],
+      "constraints": ["1 <= len <= 10^5"],
+      "pseudocode": ["decreasing monotonic stack of day indices; pop & compute distance when warmer temp arrives"],
+      "intuition": "Each index is pushed and popped at most once -> O(n).",
+      "solutions": {
+        "python": "def daily_temperatures(temps: list[int]) -> list[int]:\n    ans, st = [0] * len(temps), []\n    for i, t in enumerate(temps):\n        while st and t > temps[st[-1]]: p = st.pop(); ans[p] = i - p\n        st.append(i)\n    return ans",
+        "javascript": "function dailyTemperatures(t) {\n  const ans = new Array(t.length).fill(0), st = [];\n  for (let i = 0; i < t.length; i++) { while (st.length && t[i] > t[st[st.length - 1]]) { const p = st.pop(); ans[p] = i - p; } st.push(i); }\n  return ans;\n}",
+        "typescript": "function dailyTemperatures(t: number[]): number[] {\n  const ans = new Array<number>(t.length).fill(0), st: number[] = [];\n  for (let i = 0; i < t.length; i++) { while (st.length && t[i] > t[st[st.length - 1]]) { const p = st.pop()!; ans[p] = i - p; } st.push(i); }\n  return ans;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int[] dailyTemperatures(int[] t) {\n        int[] ans = new int[t.length]; Deque<Integer> st = new ArrayDeque<>();\n        for (int i = 0; i < t.length; i++) { while (!st.isEmpty() && t[i] > t[st.peek()]) { int p = st.pop(); ans[p] = i - p; } st.push(i); }\n        return ans;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-853",
+      "number": 853,
+      "title": "Car Fleet",
+      "difficulty": "Medium",
+      "time_complexity": "O(n log n)",
+      "space_complexity": "O(n)",
+      "statement": "Count how many car fleets arrive at target when faster behind cars merge into slower front cars.",
+      "examples": ["target = 12, pos = [10,8,0,5,3], speed = [2,4,1,1,3] -> 3 fleets"],
+      "constraints": ["Positions are unique."],
+      "pseudocode": [
+        "sort cars descending by starting position",
+        "compute arrival time (target - pos) / speed; push onto stack only if > previous fleet arrival time"
+      ],
+      "intuition": "Because cars cannot pass, sorting front-to-back reduces collisions to checking arrival times.",
+      "solutions": {
+        "python": "def car_fleet(target: int, pos: list[int], speed: list[int]) -> int:\n    st: list[float] = []\n    for p, s in sorted(zip(pos, speed), reverse=True):\n        t = (target - p) / s\n        if not st or t > st[-1]: st.append(t)\n    return len(st)",
+        "javascript": "function carFleet(target, pos, speed) {\n  const cars = pos.map((p, i) => [p, (target - p) / speed[i]]).sort((a, b) => b[0] - a[0]);\n  const st = [];\n  for (const [, t] of cars) if (!st.length || t > st[st.length - 1]) st.push(t);\n  return st.length;\n}",
+        "typescript": "function carFleet(target: number, pos: number[], speed: number[]): number {\n  const cars = pos.map((p, i) => [p, (target - p) / speed[i]]).sort((a, b) => b[0] - a[0]);\n  const st: number[] = [];\n  for (const [, t] of cars) if (!st.length || t > st[st.length - 1]) st.push(t);\n  return st.length;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int carFleet(int target, int[] pos, int[] speed) {\n        double[][] cars = new double[pos.length][2];\n        for (int i = 0; i < pos.length; i++) cars[i] = new double[]{pos[i], (double)(target - pos[i]) / speed[i]};\n        Arrays.sort(cars, (a, b) -> Double.compare(b[0], a[0]));\n        int fleets = 0; double curMax = 0;\n        for (double[] c : cars) if (c[1] > curMax) { fleets++; curMax = c[1]; }\n        return fleets;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-084",
+      "number": 84,
+      "title": "Largest Rectangle in Histogram",
+      "difficulty": "Hard",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(n)",
+      "statement": "Find the largest rectangular area bounded by histogram bars of width 1.",
+      "examples": ["Input: [2, 1, 5, 6, 2, 3] -> 10"],
+      "constraints": ["1 <= heights.length <= 10^5"],
+      "pseudocode": ["monotonic increasing stack of (start_idx, height); flush on shorter bar or trailing 0 sentinel"],
+      "intuition": "Carrying start_idx leftward when popping taller bars finds exact maximal span in one pass.",
+      "solutions": {
+        "python": "def largest_rectangle_area(heights: list[int]) -> int:\n    st, best = [], 0\n    for i, h in enumerate(heights + [0]):\n        s = i\n        while st and st[-1][1] > h: idx, bh = st.pop(); best = max(best, bh * (i - idx)); s = idx\n        st.append((s, h))\n    return best",
+        "javascript": "function largestRectangleArea(heights) {\n  const st = []; let best = 0;\n  for (let i = 0; i <= heights.length; i++) {\n    const h = i === heights.length ? 0 : heights[i]; let s = i;\n    while (st.length && st[st.length - 1][1] > h) { const [idx, bh] = st.pop(); best = Math.max(best, bh * (i - idx)); s = idx; }\n    st.push([s, h]);\n  }\n  return best;\n}",
+        "typescript": "function largestRectangleArea(heights: number[]): number {\n  const st: [number, number][] = []; let best = 0;\n  for (let i = 0; i <= heights.length; i++) {\n    const h = i === heights.length ? 0 : heights[i]; let s = i;\n    while (st.length && st[st.length - 1][1] > h) { const [idx, bh] = st.pop()!; best = Math.max(best, bh * (i - idx)); s = idx; }\n    st.push([s, h]);\n  }\n  return best;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int largestRectangleArea(int[] heights) {\n        Deque<int[]> st = new ArrayDeque<>(); int best = 0;\n        for (int i = 0; i <= heights.length; i++) {\n            int h = i == heights.length ? 0 : heights[i], s = i;\n            while (!st.isEmpty() && st.peek()[1] > h) { int[] t = st.pop(); best = Math.max(best, t[1] * (i - t[0])); s = t[0]; }\n            st.push(new int[]{s, h});\n        }\n        return best;\n    }\n}"
+      }
+    }
+  ]
+}

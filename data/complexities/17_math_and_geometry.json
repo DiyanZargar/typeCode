@@ -1,0 +1,81 @@
+{
+  "topic": "Math & Geometry",
+  "problems": [
+    {
+      "id": "lc-048",
+      "number": 48,
+      "title": "Rotate Image (90° Clockwise In-Place)",
+      "difficulty": "Medium",
+      "time_complexity": "O(n^2)",
+      "space_complexity": "O(1)",
+      "statement": "Rotate an n x n matrix 90 degrees clockwise in-place.",
+      "examples": ["[[1,2,3],[4,5,6],[7,8,9]] -> [[7,4,1],[8,5,2],[9,6,3]]"],
+      "constraints": ["Modify matrix in-place."],
+      "pseudocode": ["1) transpose across main diagonal matrix[r][c] <-> matrix[c][r]", "2) reverse every row"],
+      "intuition": "Transpose + horizontal row reversal equals an exact 90° clockwise rotation with zero auxiliary memory.",
+      "solutions": {
+        "python": "def rotate(m: list[list[int]]) -> None:\n    n = len(m)\n    for r in range(n):\n        for c in range(r + 1, n): m[r][c], m[c][r] = m[c][r], m[r][c]\n    for row in m: row.reverse()",
+        "javascript": "function rotate(m) {\n  const n = m.length;\n  for (let r = 0; r < n; r++) for (let c = r + 1; c < n; c++) [m[r][c], m[c][r]] = [m[c][r], m[r][c]];\n  for (const row of m) row.reverse();\n}",
+        "typescript": "function rotate(m: number[][]): void {\n  const n = m.length;\n  for (let r = 0; r < n; r++) for (let c = r + 1; c < n; c++) [m[r][c], m[c][r]] = [m[c][r], m[r][c]];\n  for (const row of m) row.reverse();\n}",
+        "java": "class Solution {\n    public void rotate(int[][] m) {\n        int n = m.length;\n        for (int r = 0; r < n; r++) for (int c = r + 1; c < n; c++) { int t = m[r][c]; m[r][c] = m[c][r]; m[c][r] = t; }\n        for (int[] row : m) for (int l = 0, r = n - 1; l < r; l++, r--) { int t = row[l]; row[l] = row[r]; row[r] = t; }\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-054",
+      "number": 54,
+      "title": "Spiral Matrix",
+      "difficulty": "Medium",
+      "time_complexity": "O(m * n)",
+      "space_complexity": "O(1) extra",
+      "statement": "Emit matrix values in clockwise spiral traversal order.",
+      "examples": ["[[1,2,3],[4,5,6],[7,8,9]] -> [1,2,3,6,9,8,7,4,5]"],
+      "constraints": ["Handle rectangular m != n matrices cleanly."],
+      "pseudocode": ["maintain 4 shrinking boundaries (top, bottom, left, right) breaking cleanly if left >= right or top >= bottom"],
+      "intuition": "Mid-loop boundary guard after top+right sweeps prevents double-emitting 1-row or 1-col remainders.",
+      "solutions": {
+        "python": "def spiral_order(m: list[list[int]]) -> list[int]:\n    res, t, b, l, r = [], 0, len(m), 0, len(m[0])\n    while l < r and t < b:\n        res.extend(m[t][l:r]); t += 1\n        for i in range(t, b): res.append(m[i][r - 1])\n        r -= 1\n        if not (l < r and t < b): break\n        res.extend(m[b - 1][l:r][::-1]); b -= 1\n        for i in range(b - 1, t - 1, -1): res.append(m[i][l])\n        l += 1\n    return res",
+        "javascript": "function spiralOrder(m) {\n  const res = []; let t = 0, b = m.length - 1, l = 0, r = m[0].length - 1;\n  while (l <= r && t <= b) {\n    for (let c = l; c <= r; c++) res.push(m[t][c]); t++;\n    for (let row = t; row <= b; row++) res.push(m[row][r]); r--;\n    if (t <= b) { for (let c = r; c >= l; c--) res.push(m[b][c]); b--; }\n    if (l <= r) { for (let row = b; row >= t; row--) res.push(m[row][l]); l++; }\n  }\n  return res;\n}",
+        "typescript": "function spiralOrder(m: number[][]): number[] {\n  const res: number[] = []; let t = 0, b = m.length - 1, l = 0, r = m[0].length - 1;\n  while (l <= r && t <= b) {\n    for (let c = l; c <= r; c++) res.push(m[t][c]); t++;\n    for (let row = t; row <= b; row++) res.push(m[row][r]); r--;\n    if (t <= b) { for (let c = r; c >= l; c--) res.push(m[b][c]); b--; }\n    if (l <= r) { for (let row = b; row >= t; row--) res.push(m[row][l]); l++; }\n  }\n  return res;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public List<Integer> spiralOrder(int[][] m) {\n        List<Integer> res = new ArrayList<>(); int t=0, b=m.length-1, l=0, r=m[0].length-1;\n        while (l <= r && t <= b) {\n            for (int c=l;c<=r;c++) res.add(m[t][c]); t++;\n            for (int i=t;i<=b;i++) res.add(m[i][r]); r--;\n            if (t <= b) { for (int c=r;c>=l;c--) res.add(m[b][c]); b--; }\n            if (l <= r) { for (int i=b;i>=t;i--) res.add(m[i][l]); l++; }\n        }\n        return res;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-073",
+      "number": 73,
+      "title": "Set Matrix Zeroes (O(1) Markers)",
+      "difficulty": "Medium",
+      "time_complexity": "O(m * n)",
+      "space_complexity": "O(1)",
+      "statement": "If matrix[r][c] == 0, zero its entire row and column in O(1) extra space.",
+      "examples": ["Zeroes spread along row & column cleanly without cascading"],
+      "constraints": ["O(1) extra memory required."],
+      "pseudocode": ["reuse first row & first col as zero markers plus rowZero flag for row 0"],
+      "intuition": "Storing zero flags directly inside row 0 / col 0 achieves strict O(1) auxiliary space.",
+      "solutions": {
+        "python": "def set_zeroes(m: list[list[int]]) -> None:\n    R, C, row0 = len(m), len(m[0]), any(v == 0 for v in m[0])\n    for r in range(1, R):\n        for c in range(C):\n            if m[r][c] == 0: m[0][c] = 0; m[r][0] = 0\n    for r in range(1, R):\n        for c in range(1, C):\n            if m[0][c] == 0 or m[r][0] == 0: m[r][c] = 0\n    if m[0][0] == 0:\n        for r in range(R): m[r][0] = 0\n    if row0:\n        for c in range(C): m[0][c] = 0",
+        "javascript": "function setZeroes(m) {\n  const R = m.length, C = m[0].length, r0 = m[0].includes(0);\n  for (let r = 1; r < R; r++) for (let c = 0; c < C; c++) if (m[r][c] === 0) { m[0][c] = 0; m[r][0] = 0; }\n  for (let r = 1; r < R; r++) for (let c = 1; c < C; c++) if (m[0][c] === 0 || m[r][0] === 0) m[r][c] = 0;\n  if (m[0][0] === 0) for (let r = 0; r < R; r++) m[r][0] = 0;\n  if (r0) m[0].fill(0);\n}",
+        "typescript": "function setZeroes(m: number[][]): void {\n  const R = m.length, C = m[0].length, r0 = m[0].includes(0);\n  for (let r = 1; r < R; r++) for (let c = 0; c < C; c++) if (m[r][c] === 0) { m[0][c] = 0; m[r][0] = 0; }\n  for (let r = 1; r < R; r++) for (let c = 1; c < C; c++) if (m[0][c] === 0 || m[r][0] === 0) m[r][c] = 0;\n  if (m[0][0] === 0) for (let r = 0; r < R; r++) m[r][0] = 0;\n  if (r0) m[0].fill(0);\n}",
+        "java": "class Solution {\n    public void setZeroes(int[][] m) {\n        int R = m.length, C = m[0].length; boolean r0 = false;\n        for (int v : m[0]) if (v == 0) r0 = true;\n        for (int r=1;r<R;r++) for (int c=0;c<C;c++) if (m[r][c]==0) { m[0][c]=0; m[r][0]=0; }\n        for (int r=1;r<R;r++) for (int c=1;c<C;c++) if (m[0][c]==0 || m[r][0]==0) m[r][c]=0;\n        if (m[0][0] == 0) for (int r=0;r<R;r++) m[r][0]=0;\n        if (r0) for (int c=0;c<C;c++) m[0][c]=0;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-050",
+      "number": 50,
+      "title": "Pow(x, n) (Binary Exponentiation)",
+      "difficulty": "Medium",
+      "time_complexity": "O(log n)",
+      "space_complexity": "O(1)",
+      "statement": "Compute x^n cleanly supporting positive and negative exponents in O(log n).",
+      "examples": ["x=2.0, n=10 -> 1024.0; x=2.0, n=-2 -> 0.25"],
+      "constraints": ["Handle INT_MIN -2^31 exponent safely."],
+      "pseudocode": ["convert negative exp by inverting base; repeatedly square x and multiply res when exp is odd"],
+      "intuition": "Halving exponent bits cuts O(n) multiplications down to at most 32 iterations.",
+      "solutions": {
+        "python": "def my_pow(x: float, n: int) -> float:\n    if n < 0: x, n = 1 / x, -n\n    res = 1.0\n    while n:\n        if n & 1: res *= x\n        x *= x; n >>= 1\n    return res",
+        "javascript": "function myPow(x, n) {\n  if (n < 0) { x = 1 / x; n = -n; }\n  let res = 1;\n  while (n > 0) { if (n % 2 === 1) res *= x; x *= x; n = Math.floor(n / 2); }\n  return res;\n}",
+        "typescript": "function myPow(x: number, n: number): number {\n  if (n < 0) { x = 1 / x; n = -n; }\n  let res = 1;\n  while (n > 0) { if (n % 2 === 1) res *= x; x *= x; n = Math.floor(n / 2); }\n  return res;\n}",
+        "java": "class Solution {\n    public double myPow(double x, int n) {\n        long e = n; if (e < 0) { x = 1.0 / x; e = -e; }\n        double res = 1.0; while (e > 0) { if ((e & 1) == 1) res *= x; x *= x; e >>= 1; }\n        return res;\n    }\n}"
+      }
+    }
+  ]
+}

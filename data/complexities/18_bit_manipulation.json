@@ -1,0 +1,100 @@
+{
+  "topic": "Bit Manipulation",
+  "problems": [
+    {
+      "id": "lc-136",
+      "number": 136,
+      "title": "Single Number",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Every element appears twice except one unique element. Find it in O(n) time and O(1) space.",
+      "examples": ["Input: [4,1,2,1,2] -> 4"],
+      "constraints": ["Constant O(1) memory required."],
+      "pseudocode": ["XOR accumulate all elements; identical pairs cancel to 0"],
+      "intuition": "x ^ x = 0 and XOR commutativity cancel every duplicate bit in one pass.",
+      "solutions": {
+        "python": "def single_number(nums: list[int]) -> int:\n    acc = 0\n    for n in nums: acc ^= n\n    return acc",
+        "javascript": "function singleNumber(nums) { return nums.reduce((a, b) => a ^ b, 0); }",
+        "typescript": "function singleNumber(nums: number[]): number { return nums.reduce((a, b) => a ^ b, 0); }",
+        "java": "class Solution { public int singleNumber(int[] nums) { int a = 0; for (int n : nums) a ^= n; return a; } }"
+      }
+    },
+    {
+      "id": "lc-191",
+      "number": 191,
+      "title": "Number of 1 Bits (Hamming Weight)",
+      "difficulty": "Easy",
+      "time_complexity": "O(set bits)",
+      "space_complexity": "O(1)",
+      "statement": "Count the number of '1' bits in an unsigned 32-bit integer.",
+      "examples": ["Input: 11 (1011) -> 3"],
+      "constraints": ["Brian Kernighan bit-clear trick."],
+      "pseudocode": ["while n != 0: n &= (n - 1); count += 1"],
+      "intuition": "n & (n - 1) clears the lowest set bit directly without scanning zero bits.",
+      "solutions": {
+        "python": "def hamming_weight(n: int) -> int:\n    cnt = 0\n    while n: n &= n - 1; cnt += 1\n    return cnt",
+        "javascript": "function hammingWeight(n) { let c = 0; while (n !== 0) { n &= n - 1; c++; } return c; }",
+        "typescript": "function hammingWeight(n: number): number { let c = 0; while (n !== 0) { n &= n - 1; c++; } return c; }",
+        "java": "class Solution { public int hammingWeight(int n) { int c = 0; while (n != 0) { n &= n - 1; c++; } return c; } }"
+      }
+    },
+    {
+      "id": "lc-338",
+      "number": 338,
+      "title": "Counting Bits (0..n DP)",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(n)",
+      "statement": "Return bit count array ans[0..n] where ans[i] = popcount(i) in O(n) single pass.",
+      "examples": ["Input: n = 5 -> [0, 1, 1, 2, 1, 2]"],
+      "constraints": ["Solve in linear O(n)."],
+      "pseudocode": ["dp[i] = dp[i >> 1] + (i & 1)"],
+      "intuition": "Dropping the lowest bit via i >> 1 reuses an already-computed smaller popcount.",
+      "solutions": {
+        "python": "def count_bits(n: int) -> list[int]:\n    dp = [0] * (n + 1)\n    for i in range(1, n + 1): dp[i] = dp[i >> 1] + (i & 1)\n    return dp",
+        "javascript": "function countBits(n) { const dp = new Array(n + 1).fill(0); for (let i = 1; i <= n; i++) dp[i] = dp[i >> 1] + (i & 1); return dp; }",
+        "typescript": "function countBits(n: number): number[] { const dp = new Array<number>(n + 1).fill(0); for (let i = 1; i <= n; i++) dp[i] = dp[i >> 1] + (i & 1); return dp; }",
+        "java": "class Solution { public int[] countBits(int n) { int[] dp = new int[n + 1]; for (int i = 1; i <= n; i++) dp[i] = dp[i >> 1] + (i & 1); return dp; } }"
+      }
+    },
+    {
+      "id": "lc-190",
+      "number": 190,
+      "title": "Reverse Bits",
+      "difficulty": "Easy",
+      "time_complexity": "O(1)",
+      "space_complexity": "O(1)",
+      "statement": "Reverse bits of a 32-bit unsigned integer.",
+      "examples": ["Mirror all 32 bit positions left-to-right"],
+      "constraints": ["32-bit unsigned integer."],
+      "pseudocode": ["repeat 32 times: shift res left, append (n & 1), shift n right"],
+      "intuition": "Shift-and-build mirrors bits cleanly in fixed 32 iterations.",
+      "solutions": {
+        "python": "def reverse_bits(n: int) -> int:\n    res = 0\n    for _ in range(32): res = (res << 1) | (n & 1); n >>= 1\n    return res",
+        "javascript": "function reverseBits(n) { let res = 0; for (let i = 0; i < 32; i++) { res = ((res << 1) | (n & 1)) >>> 0; n >>>= 1; } return res; }",
+        "typescript": "function reverseBits(n: number): number { let res = 0; for (let i = 0; i < 32; i++) { res = ((res << 1) | (n & 1)) >>> 0; n >>>= 1; } return res; }",
+        "java": "class Solution { public int reverseBits(int n) { int r = 0; for (int i = 0; i < 32; i++) { r = (r << 1) | (n & 1); n >>>= 1; } return r; } }"
+      }
+    },
+    {
+      "id": "lc-268",
+      "number": 268,
+      "title": "Missing Number",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Find the single missing integer in [0..n] from an array of n distinct numbers.",
+      "examples": ["Input: [3, 0, 1] -> 2"],
+      "constraints": ["O(n) time, O(1) space."],
+      "pseudocode": ["res = len(nums); for i, v in enumerate(nums): res ^= i ^ v"],
+      "intuition": "XORing every index against every value leaves the unmatched number with zero overflow risk.",
+      "solutions": {
+        "python": "def missing_number(nums: list[int]) -> int:\n    res = len(nums)\n    for i, v in enumerate(nums): res ^= i ^ v\n    return res",
+        "javascript": "function missingNumber(nums) { let r = nums.length; for (let i = 0; i < nums.length; i++) r ^= i ^ nums[i]; return r; }",
+        "typescript": "function missingNumber(nums: number[]): number { let r = nums.length; for (let i = 0; i < nums.length; i++) r ^= i ^ nums[i]; return r; }",
+        "java": "class Solution { public int missingNumber(int[] nums) { int r = nums.length; for (int i = 0; i < nums.length; i++) r ^= i ^ nums[i]; return r; } }"
+      }
+    }
+  ]
+}

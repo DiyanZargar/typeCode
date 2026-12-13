@@ -1,0 +1,214 @@
+{
+  "topic": "Linked Lists",
+  "problems": [
+    {
+      "id": "lc-206",
+      "number": 206,
+      "title": "Reverse Linked List",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Reverse a singly linked list in-place.",
+      "examples": ["Input: 1 -> 2 -> 3 -> 4 -> null -> Output: 4 -> 3 -> 2 -> 1 -> null"],
+      "constraints": ["0 <= n <= 5000"],
+      "pseudocode": ["prev = null, curr = head", "while curr: nxt = curr.next; curr.next = prev; prev = curr; curr = nxt"],
+      "intuition": "Reversing next pointers in one iterative sweep requires only three O(1) pointers.",
+      "solutions": {
+        "python": "def reverse_list(head):\n    prev, curr = None, head\n    while curr:\n        nxt = curr.next; curr.next = prev; prev, curr = curr, nxt\n    return prev",
+        "javascript": "function reverseList(head) {\n  let prev = null, curr = head;\n  while (curr) { const nxt = curr.next; curr.next = prev; prev = curr; curr = nxt; }\n  return prev;\n}",
+        "typescript": "function reverseList(head: ListNode | null): ListNode | null {\n  let prev: ListNode | null = null, curr = head;\n  while (curr) { const nxt = curr.next; curr.next = prev; prev = curr; curr = nxt; }\n  return prev;\n}",
+        "java": "class Solution {\n    public ListNode reverseList(ListNode head) {\n        ListNode prev = null, curr = head;\n        while (curr != null) { ListNode nxt = curr.next; curr.next = prev; prev = curr; curr = nxt; }\n        return prev;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-021",
+      "number": 21,
+      "title": "Merge Two Sorted Lists",
+      "difficulty": "Easy",
+      "time_complexity": "O(n + m)",
+      "space_complexity": "O(1)",
+      "statement": "Splice two sorted linked lists together into one sorted linked list.",
+      "examples": ["Input: [1,2,4], [1,3,4] -> [1,1,2,3,4,4]"],
+      "constraints": ["0 <= len <= 50"],
+      "pseudocode": ["create dummy sentinel; tail picks smaller node from l1/l2 until empty; attach remainder"],
+      "intuition": "Dummy sentinel eliminates head edge-case branches.",
+      "solutions": {
+        "python": "def merge_two_lists(l1, l2):\n    dummy = tail = ListNode()\n    while l1 and l2:\n        if l1.val <= l2.val: tail.next, l1 = l1, l1.next\n        else: tail.next, l2 = l2, l2.next\n        tail = tail.next\n    tail.next = l1 or l2\n    return dummy.next",
+        "javascript": "function mergeTwoLists(l1, l2) {\n  const dummy = { val: 0, next: null }; let tail = dummy;\n  while (l1 && l2) { if (l1.val <= l2.val) { tail.next = l1; l1 = l1.next; } else { tail.next = l2; l2 = l2.next; } tail = tail.next; }\n  tail.next = l1 || l2; return dummy.next;\n}",
+        "typescript": "function mergeTwoLists(l1: ListNode | null, l2: ListNode | null): ListNode | null {\n  const dummy: ListNode = { val: 0, next: null }; let tail = dummy;\n  while (l1 && l2) { if (l1.val <= l2.val) { tail.next = l1; l1 = l1.next; } else { tail.next = l2; l2 = l2.next; } tail = tail.next; }\n  tail.next = l1 ?? l2; return dummy.next;\n}",
+        "java": "class Solution {\n    public ListNode mergeTwoLists(ListNode l1, ListNode l2) {\n        ListNode dummy = new ListNode(0), tail = dummy;\n        while (l1 != null && l2 != null) {\n            if (l1.val <= l2.val) { tail.next = l1; l1 = l1.next; } else { tail.next = l2; l2 = l2.next; }\n            tail = tail.next;\n        }\n        tail.next = (l1 != null) ? l1 : l2; return dummy.next;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-141",
+      "number": 141,
+      "title": "Linked List Cycle",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Determine if a linked list contains a cycle using O(1) memory.",
+      "examples": ["[3,2,0,-4] tail -> index 1 -> true"],
+      "constraints": ["Constant memory O(1)."],
+      "pseudocode": ["slow steps 1, fast steps 2; collision proves cycle"],
+      "intuition": "Speed gap of 1 guarantees fast laps slow inside any cycle.",
+      "solutions": {
+        "python": "def has_cycle(head) -> bool:\n    s = f = head\n    while f and f.next:\n        s, f = s.next, f.next.next\n        if s is f: return True\n    return False",
+        "javascript": "function hasCycle(head) {\n  let s = head, f = head;\n  while (f && f.next) { s = s.next; f = f.next.next; if (s === f) return true; }\n  return false;\n}",
+        "typescript": "function hasCycle(head: ListNode | null): boolean {\n  let s = head, f = head;\n  while (f && f.next) { s = s!.next; f = f.next.next; if (s === f) return true; }\n  return false;\n}",
+        "java": "public class Solution {\n    public boolean hasCycle(ListNode head) {\n        ListNode s = head, f = head;\n        while (f != null && f.next != null) { s = s.next; f = f.next.next; if (s == f) return true; }\n        return false;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-143",
+      "number": 143,
+      "title": "Reorder List",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Reorder L0->L1->...->Ln into L0->Ln->L1->Ln-1->... in-place.",
+      "examples": ["Input: [1,2,3,4,5] -> [1,5,2,4,3]"],
+      "constraints": ["Modify nodes in-place."],
+      "pseudocode": ["find middle via slow/fast; reverse second half; weave first and reversed halves alternately"],
+      "intuition": "Combining split + reverse + merge achieves in-place folding in O(n).",
+      "solutions": {
+        "python": "def reorder_list(head) -> None:\n    s = f = head\n    while f and f.next: s, f = s.next, f.next.next\n    prev, curr = None, s.next; s.next = None\n    while curr: nxt = curr.next; curr.next = prev; prev, curr = curr, nxt\n    a, b = head, prev\n    while b: na, nb = a.next, b.next; a.next = b; b.next = na; a, b = na, nb",
+        "javascript": "function reorderList(head) {\n  let s = head, f = head;\n  while (f && f.next) { s = s.next; f = f.next.next; }\n  let prev = null, curr = s.next; s.next = null;\n  while (curr) { const nxt = curr.next; curr.next = prev; prev = curr; curr = nxt; }\n  for (let a = head, b = prev; b;) { const na = a.next, nb = b.next; a.next = b; b.next = na; a = na; b = nb; }\n}",
+        "typescript": "function reorderList(head: ListNode | null): void {\n  if (!head) return; let s = head, f: ListNode | null = head;\n  while (f && f.next) { s = s.next!; f = f.next.next; }\n  let prev: ListNode | null = null, curr = s.next; s.next = null;\n  while (curr) { const nxt = curr.next; curr.next = prev; prev = curr; curr = nxt; }\n  for (let a: ListNode | null = head, b = prev; b && a;) { const na = a.next, nb = b.next; a.next = b; b.next = na; a = na; b = nb; }\n}",
+        "java": "class Solution {\n    public void reorderList(ListNode head) {\n        ListNode s = head, f = head;\n        while (f != null && f.next != null) { s = s.next; f = f.next.next; }\n        ListNode prev = null, curr = s.next; s.next = null;\n        while (curr != null) { ListNode nxt = curr.next; curr.next = prev; prev = curr; curr = nxt; }\n        for (ListNode a = head, b = prev; b != null;) { ListNode na = a.next, nb = b.next; a.next = b; b.next = na; a = na; b = nb; }\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-019",
+      "number": 19,
+      "title": "Remove Nth Node From End of List",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Remove the nth node from the end of a linked list in one pass.",
+      "examples": ["Input: [1,2,3,4,5], n = 2 -> [1,2,3,5]"],
+      "constraints": ["One pass only."],
+      "pseudocode": ["advance fast n steps ahead of slow on dummy head; step both until fast.next null; unlink slow.next"],
+      "intuition": "Fixing spacing gap = n places slow right behind the target node when fast reaches tail.",
+      "solutions": {
+        "python": "def remove_nth_from_end(head, n: int):\n    dummy = ListNode(0, head); l = r = dummy\n    for _ in range(n): r = r.next\n    while r.next: l, r = l.next, r.next\n    l.next = l.next.next\n    return dummy.next",
+        "javascript": "function removeNthFromEnd(head, n) {\n  const d = { val: 0, next: head }; let l = d, r = d;\n  for (let i = 0; i < n; i++) r = r.next;\n  while (r.next) { l = l.next; r = r.next; }\n  l.next = l.next.next; return d.next;\n}",
+        "typescript": "function removeNthFromEnd(head: ListNode | null, n: number): ListNode | null {\n  const d: ListNode = { val: 0, next: head }; let l = d, r = d;\n  for (let i = 0; i < n; i++) r = r.next!;\n  while (r.next) { l = l.next!; r = r.next; }\n  l.next = l.next!.next; return d.next;\n}",
+        "java": "class Solution {\n    public ListNode removeNthFromEnd(ListNode head, int n) {\n        ListNode d = new ListNode(0, head), l = d, r = d;\n        for (int i = 0; i < n; i++) r = r.next;\n        while (r.next != null) { l = l.next; r = r.next; }\n        l.next = l.next.next; return d.next;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-138",
+      "number": 138,
+      "title": "Copy List with Random Pointer",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(n)",
+      "statement": "Deep-clone a linked list where each node carries an arbitrary random pointer.",
+      "examples": ["Cloning preserves exact values and random pointer graph."],
+      "constraints": ["0 <= n <= 1000"],
+      "pseudocode": ["pass 1: map old->Node(old.val)", "pass 2: clone.next = map[old.next], clone.random = map[old.random]"],
+      "intuition": "Two passes resolve forward random pointers that don't exist yet during pass 1.",
+      "solutions": {
+        "python": "def copy_random_list(head):\n    copies = {None: None}\n    cur = head\n    while cur: copies[cur] = Node(cur.val); cur = cur.next\n    cur = head\n    while cur:\n        copies[cur].next = copies[cur.next]\n        copies[cur].random = copies[cur.random]\n        cur = cur.next\n    return copies[head]",
+        "javascript": "function copyRandomList(head) {\n  const m = new Map([[null, null]]);\n  for (let c = head; c; c = c.next) m.set(c, { val: c.val, next: null, random: null });\n  for (let c = head; c; c = c.next) { m.get(c).next = m.get(c.next); m.get(c).random = m.get(c.random); }\n  return m.get(head);\n}",
+        "typescript": "function copyRandomList(head: _Node | null): _Node | null {\n  const m = new Map<_Node | null, _Node | null>([[null, null]]);\n  for (let c = head; c; c = c.next) m.set(c, new _Node(c.val));\n  for (let c = head; c; c = c.next) { const cp = m.get(c)!; cp.next = m.get(c.next)!; cp.random = m.get(c.random)!; }\n  return m.get(head)!;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public Node copyRandomList(Node head) {\n        Map<Node, Node> m = new HashMap<>();\n        for (Node c = head; c != null; c = c.next) m.put(c, new Node(c.val));\n        for (Node c = head; c != null; c = c.next) { m.get(c).next = m.get(c.next); m.get(c).random = m.get(c.random); }\n        return m.get(head);\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-002",
+      "number": 2,
+      "title": "Add Two Numbers",
+      "difficulty": "Medium",
+      "time_complexity": "O(max(n, m))",
+      "space_complexity": "O(max(n, m))",
+      "statement": "Add two non-negative numbers stored in reverse digit order inside linked lists.",
+      "examples": ["Input: (2->4->3) + (5->6->4) -> 7->0->8"],
+      "constraints": ["No leading zeros except 0 itself."],
+      "pseudocode": ["loop while l1 or l2 or carry: sum = v1 + v2 + carry; emit sum % 10; carry = sum // 10"],
+      "intuition": "Carry propagation handles arbitrary-length numbers without integer overflow.",
+      "solutions": {
+        "python": "def add_two_numbers(l1, l2):\n    d = cur = ListNode(); carry = 0\n    while l1 or l2 or carry:\n        s = (l1.val if l1 else 0) + (l2.val if l2 else 0) + carry\n        carry, cur.next = divmod(s, 10); cur = cur.next\n        l1 = l1.next if l1 else None; l2 = l2.next if l2 else None\n    return d.next",
+        "javascript": "function addTwoNumbers(l1, l2) {\n  const d = { val: 0, next: null }; let cur = d, carry = 0;\n  while (l1 || l2 || carry) {\n    const s = (l1?.val ?? 0) + (l2?.val ?? 0) + carry;\n    carry = Math.floor(s / 10); cur = cur.next = { val: s % 10, next: null };\n    l1 = l1?.next; l2 = l2?.next;\n  }\n  return d.next;\n}",
+        "typescript": "function addTwoNumbers(l1: ListNode | null, l2: ListNode | null): ListNode | null {\n  const d: ListNode = { val: 0, next: null }; let cur = d, carry = 0;\n  while (l1 || l2 || carry) {\n    const s = (l1?.val ?? 0) + (l2?.val ?? 0) + carry;\n    carry = Math.floor(s / 10); cur = cur.next = { val: s % 10, next: null };\n    l1 = l1?.next ?? null; l2 = l2?.next ?? null;\n  }\n  return d.next;\n}",
+        "java": "class Solution {\n    public ListNode addTwoNumbers(ListNode l1, ListNode l2) {\n        ListNode d = new ListNode(0), cur = d; int carry = 0;\n        while (l1 != null || l2 != null || carry > 0) {\n            int s = (l1 != null ? l1.val : 0) + (l2 != null ? l2.val : 0) + carry;\n            carry = s / 10; cur = cur.next = new ListNode(s % 10);\n            l1 = (l1 != null) ? l1.next : null; l2 = (l2 != null) ? l2.next : null;\n        }\n        return d.next;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-287",
+      "number": 287,
+      "title": "Find the Duplicate Number",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Find the single duplicate value in [1..n] inside an n+1 length array without mutating input or using O(n) space.",
+      "examples": ["Input: [1,3,4,2,2] -> 2"],
+      "constraints": ["O(1) extra space; read-only input."],
+      "pseudocode": ["Floyd cycle detect via idx -> nums[idx]; reset second pointer to 0 and step 1x until meeting"],
+      "intuition": "By Floyd's phase-2 math, distance from 0 to cycle entry equals distance from meeting point to entry.",
+      "solutions": {
+        "python": "def find_duplicate(nums: list[int]) -> int:\n    s = f = 0\n    while True:\n        s, f = nums[s], nums[nums[f]]\n        if s == f: break\n    s2 = 0\n    while s != s2: s, s2 = nums[s], nums[s2]\n    return s",
+        "javascript": "function findDuplicate(nums) {\n  let s = 0, f = 0;\n  do { s = nums[s]; f = nums[nums[f]]; } while (s !== f);\n  for (let p = 0; p !== s; p = nums[p], s = nums[s]);\n  return s;\n}",
+        "typescript": "function findDuplicate(nums: number[]): number {\n  let s = 0, f = 0;\n  do { s = nums[s]; f = nums[nums[f]]; } while (s !== f);\n  for (let p = 0; p !== s; p = nums[p], s = nums[s]);\n  return s;\n}",
+        "java": "class Solution {\n    public int findDuplicate(int[] nums) {\n        int s = 0, f = 0;\n        do { s = nums[s]; f = nums[nums[f]]; } while (s != f);\n        int p = 0; while (p != s) { p = nums[p]; s = nums[s]; }\n        return s;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-146",
+      "number": 146,
+      "title": "LRU Cache",
+      "difficulty": "Medium",
+      "time_complexity": "O(1)",
+      "space_complexity": "O(cap)",
+      "statement": "Implement O(1) get(key) and O(1) put(key, value) evicting the least recently used entry past capacity.",
+      "examples": ["cap=2: put(1,1), put(2,2), get(1)->1, put(3,3) evicts 2"],
+      "constraints": ["Average O(1) per operation."],
+      "pseudocode": ["OrderedDict / Map preserves insertion order; delete+reinsert moves to MRU; pop front if over capacity"],
+      "intuition": "Combining hash lookup with ordered recency nodes gives constant-time hits and eviction.",
+      "solutions": {
+        "python": "from collections import OrderedDict\nclass LRUCache:\n    def __init__(self, cap: int) -> None: self.cap, self.c = cap, OrderedDict()\n    def get(self, k: int) -> int:\n        if k not in self.c: return -1\n        self.c.move_to_end(k); return self.c[k]\n    def put(self, k: int, v: int) -> None:\n        if k in self.c: self.c.move_to_end(k)\n        self.c[k] = v\n        if len(self.c) > self.cap: self.c.popitem(last=False)",
+        "javascript": "class LRUCache {\n  constructor(cap) { this.cap = cap; this.c = new Map(); }\n  get(k) { if (!this.c.has(k)) return -1; const v = this.c.get(k); this.c.delete(k); this.c.set(k, v); return v; }\n  put(k, v) { if (this.c.has(k)) this.c.delete(k); this.c.set(k, v); if (this.c.size > this.cap) this.c.delete(this.c.keys().next().value); }\n}",
+        "typescript": "class LRUCache {\n  private c = new Map<number, number>();\n  constructor(private cap: number) {}\n  get(k: number): number { const v = this.c.get(k); if (v === undefined) return -1; this.c.delete(k); this.c.set(k, v); return v; }\n  put(k: number, v: number): void { if (this.c.has(k)) this.c.delete(k); this.c.set(k, v); if (this.c.size > this.cap) this.c.delete(this.c.keys().next().value!); }\n}",
+        "java": "import java.util.*;\nclass LRUCache extends LinkedHashMap<Integer, Integer> {\n    private final int cap;\n    public LRUCache(int cap) { super(cap, 0.75f, true); this.cap = cap; }\n    public int get(int k) { return super.getOrDefault(k, -1); }\n    @Override protected boolean removeEldestEntry(Map.Entry<Integer, Integer> e) { return size() > cap; }\n}"
+      }
+    },
+    {
+      "id": "lc-023",
+      "number": 23,
+      "title": "Merge k Sorted Lists",
+      "difficulty": "Hard",
+      "time_complexity": "O(N log k)",
+      "space_complexity": "O(1) extra",
+      "statement": "Merge k sorted linked lists into one sorted list efficiently.",
+      "examples": ["Input: [[1,4,5],[1,3,4],[2,6]] -> [1,1,2,3,4,4,5,6]"],
+      "constraints": ["k lists total, N nodes total."],
+      "pseudocode": ["pair-wise bottom-up merge doubling interval size until 1 list remains"],
+      "intuition": "Divide-and-conquer pairwise merging cuts merge passes to log2(k) cleanly.",
+      "solutions": {
+        "python": "def merge_k_lists(lists):\n    if not lists: return None\n    while len(lists) > 1:\n        nxt = []\n        for i in range(0, len(lists), 2):\n            l1, l2 = lists[i], lists[i + 1] if i + 1 < len(lists) else None\n            nxt.append(merge_two(l1, l2))\n        lists = nxt\n    return lists[0]",
+        "javascript": "function mergeKLists(lists) {\n  if (!lists.length) return null;\n  while (lists.length > 1) {\n    const nxt = [];\n    for (let i = 0; i < lists.length; i += 2) nxt.push(mergeTwo(lists[i], lists[i + 1] ?? null));\n    lists = nxt;\n  }\n  return lists[0];\n}",
+        "typescript": "function mergeKLists(lists: Array<ListNode | null>): ListNode | null {\n  if (!lists.length) return null;\n  while (lists.length > 1) {\n    const nxt: Array<ListNode | null> = [];\n    for (let i = 0; i < lists.length; i += 2) nxt.push(mergeTwo(lists[i], lists[i + 1] ?? null));\n    lists = nxt;\n  }\n  return lists[0];\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public ListNode mergeKLists(ListNode[] lists) {\n        PriorityQueue<ListNode> pq = new PriorityQueue<>(Comparator.comparingInt(n -> n.val));\n        for (ListNode n : lists) if (n != null) pq.offer(n);\n        ListNode d = new ListNode(0), tail = d;\n        while (!pq.isEmpty()) { ListNode top = pq.poll(); tail = tail.next = top; if (top.next != null) pq.offer(top.next); }\n        return d.next;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-025",
+      "number": 25,
+      "title": "Reverse Nodes in k-Group",
+      "difficulty": "Hard",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Reverse linked list nodes k at a time leaving fewer than k trailing nodes untouched.",
+      "examples": ["Input: [1,2,3,4,5], k = 2 -> [2,1,4,3,5]"],
+      "constraints": ["Constant O(1) extra memory."],
+      "pseudocode": ["peek k nodes ahead; if < k stop; reverse group k nodes in-place; link groupPrev to newHead"],
+      "intuition": "Tracking groupPrev and groupNext anchors makes arbitrary-size sub-chain reversals clean.",
+      "solutions": {
+        "python": "def reverse_k_group(head, k: int):\n    d = grp_prev = ListNode(0, head)\n    while True:\n        kth = grp_prev\n        for _ in range(k):\n            kth = kth.next\n            if not kth: return d.next\n        grp_next = kth.next; prev, cur = grp_next, grp_prev.next\n        while cur is not grp_next:\n            nxt = cur.next; cur.next = prev; prev, cur = cur, nxt\n        tail = grp_prev.next; grp_prev.next = kth; grp_prev = tail",
+        "javascript": "function reverseKGroup(head, k) {\n  const d = { val: 0, next: head }; let gp = d;\n  while (true) {\n    let kth = gp; for (let i = 0; i < k && kth; i++) kth = kth.next;\n    if (!kth) break;\n    const gn = kth.next; let prev = gn, cur = gp.next;\n    while (cur !== gn) { const nxt = cur.next; cur.next = prev; prev = cur; cur = nxt; }\n    const tail = gp.next; gp.next = kth; gp = tail;\n  }\n  return d.next;\n}",
+        "typescript": "function reverseKGroup(head: ListNode | null, k: number): ListNode | null {\n  const d: ListNode = { val: 0, next: head }; let gp = d;\n  while (true) {\n    let kth: ListNode | null = gp; for (let i = 0; i < k && kth; i++) kth = kth.next;\n    if (!kth) break;\n    const gn = kth.next; let prev = gn, cur = gp.next;\n    while (cur && cur !== gn) { const nxt = cur.next; cur.next = prev; prev = cur; cur = nxt; }\n    const tail = gp.next!; gp.next = kth; gp = tail;\n  }\n  return d.next;\n}",
+        "java": "class Solution {\n    public ListNode reverseKGroup(ListNode head, int k) {\n        ListNode d = new ListNode(0, head), gp = d;\n        while (true) {\n            ListNode kth = gp; for (int i = 0; i < k && kth != null; i++) kth = kth.next;\n            if (kth == null) break;\n            ListNode gn = kth.next, prev = gn, cur = gp.next;\n            while (cur != gn) { ListNode nxt = cur.next; cur.next = prev; prev = cur; cur = nxt; }\n            ListNode tail = gp.next; gp.next = kth; gp = tail;\n        }\n        return d.next;\n    }\n}"
+      }
+    }
+  ]
+}

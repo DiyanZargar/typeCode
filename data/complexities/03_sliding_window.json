@@ -1,0 +1,131 @@
+{
+  "topic": "Sliding Window",
+  "problems": [
+    {
+      "id": "lc-121",
+      "number": 121,
+      "title": "Best Time to Buy and Sell Stock",
+      "difficulty": "Easy",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Maximize single-buy single-sell stock profit over future days.",
+      "examples": ["Input: [7, 1, 5, 3, 6, 4] -> 5"],
+      "constraints": ["1 <= prices.length <= 10^5"],
+      "pseudocode": ["track running min_buy; update max(best, price - min_buy)"],
+      "intuition": "Tracking lowest prior price lets each sell day evaluate profit in O(1).",
+      "solutions": {
+        "python": "def max_profit(prices: list[int]) -> int:\n    lo, best = prices[0], 0\n    for p in prices: lo = min(lo, p); best = max(best, p - lo)\n    return best",
+        "javascript": "function maxProfit(prices) {\n  let lo = prices[0], best = 0;\n  for (const p of prices) { lo = Math.min(lo, p); best = Math.max(best, p - lo); }\n  return best;\n}",
+        "typescript": "function maxProfit(prices: number[]): number {\n  let lo = prices[0], best = 0;\n  for (const p of prices) { lo = Math.min(lo, p); best = Math.max(best, p - lo); }\n  return best;\n}",
+        "java": "class Solution {\n    public int maxProfit(int[] prices) {\n        int lo = prices[0], best = 0;\n        for (int p : prices) { lo = Math.min(lo, p); best = Math.max(best, p - lo); }\n        return best;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-003",
+      "number": 3,
+      "title": "Longest Substring Without Repeating Characters",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(k)",
+      "statement": "Find length of the longest substring with all distinct characters.",
+      "examples": ["Input: \"abcabcbb\" -> 3"],
+      "constraints": ["0 <= s.length <= 5 * 10^4"],
+      "pseudocode": ["if ch seen inside window >= left: left = last[ch] + 1", "last[ch] = right; update best len"],
+      "intuition": "Jumping left directly past the repeated character's previous index keeps window expansion strictly O(n).",
+      "solutions": {
+        "python": "def length_of_longest_substring(s: str) -> int:\n    last, left, best = {}, 0, 0\n    for r, ch in enumerate(s):\n        if ch in last and last[ch] >= left: left = last[ch] + 1\n        last[ch] = r; best = max(best, r - left + 1)\n    return best",
+        "javascript": "function lengthOfLongestSubstring(s) {\n  const last = new Map(); let l = 0, best = 0;\n  for (let r = 0; r < s.length; r++) {\n    if ((last.get(s[r]) ?? -1) >= l) l = last.get(s[r]) + 1;\n    last.set(s[r], r); best = Math.max(best, r - l + 1);\n  }\n  return best;\n}",
+        "typescript": "function lengthOfLongestSubstring(s: string): number {\n  const last = new Map<string, number>(); let l = 0, best = 0;\n  for (let r = 0; r < s.length; r++) {\n    const p = last.get(s[r]); if (p !== undefined && p >= l) l = p + 1;\n    last.set(s[r], r); best = Math.max(best, r - l + 1);\n  }\n  return best;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int lengthOfLongestSubstring(String s) {\n        Map<Character, Integer> last = new HashMap<>(); int l = 0, best = 0;\n        for (int r = 0; r < s.length(); r++) {\n            char c = s.charAt(r);\n            if (last.getOrDefault(c, -1) >= l) l = last.get(c) + 1;\n            last.put(c, r); best = Math.max(best, r - l + 1);\n        }\n        return best;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-424",
+      "number": 424,
+      "title": "Longest Repeating Character Replacement",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Find longest substring where at most k character replacements make all letters identical.",
+      "examples": ["Input: s = \"AABABBA\", k = 1 -> 4"],
+      "constraints": ["Uppercase English letters only."],
+      "pseudocode": [
+        "maintain window char counts and historical max_freq",
+        "if window_len - max_freq > k: shrink left by 1",
+        "best = max(best, window_len)"
+      ],
+      "intuition": "We only care about exceeding our best window width, so max_freq never needs decrementing during shrinks.",
+      "solutions": {
+        "python": "def character_replacement(s: str, k: int) -> int:\n    cnt, l, maxf, best = [0] * 26, 0, 0, 0\n    for r, ch in enumerate(s):\n        idx = ord(ch) - 65; cnt[idx] += 1; maxf = max(maxf, cnt[idx])\n        if r - l + 1 - maxf > k: cnt[ord(s[l]) - 65] -= 1; l += 1\n        best = max(best, r - l + 1)\n    return best",
+        "javascript": "function characterReplacement(s, k) {\n  const cnt = new Int32Array(26); let l = 0, maxf = 0, best = 0;\n  for (let r = 0; r < s.length; r++) {\n    maxf = Math.max(maxf, ++cnt[s.charCodeAt(r) - 65]);\n    if (r - l + 1 - maxf > k) cnt[s.charCodeAt(l++) - 65]--;\n    best = Math.max(best, r - l + 1);\n  }\n  return best;\n}",
+        "typescript": "function characterReplacement(s: string, k: number): number {\n  const cnt = new Int32Array(26); let l = 0, maxf = 0, best = 0;\n  for (let r = 0; r < s.length; r++) {\n    maxf = Math.max(maxf, ++cnt[s.charCodeAt(r) - 65]);\n    if (r - l + 1 - maxf > k) cnt[s.charCodeAt(l++) - 65]--;\n    best = Math.max(best, r - l + 1);\n  }\n  return best;\n}",
+        "java": "class Solution {\n    public int characterReplacement(String s, int k) {\n        int[] cnt = new int[26]; int l = 0, maxf = 0, best = 0;\n        for (int r = 0; r < s.length(); r++) {\n            maxf = Math.max(maxf, ++cnt[s.charAt(r) - 'A']);\n            if (r - l + 1 - maxf > k) cnt[s.charAt(l++) - 'A']--;\n            best = Math.max(best, r - l + 1);\n        }\n        return best;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-567",
+      "number": 567,
+      "title": "Permutation in String",
+      "difficulty": "Medium",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(1)",
+      "statement": "Return true if any fixed-size substring of s2 is a permutation of s1.",
+      "examples": ["Input: s1 = \"ab\", s2 = \"eidbaooo\" -> true"],
+      "constraints": ["Lowercase English letters."],
+      "pseudocode": ["maintain two 26-char frequency arrays over sliding window of len(s1)", "track matches counter across 26 buckets"],
+      "intuition": "Maintaining exact match count across 26 buckets makes window validation O(1) per slide step.",
+      "solutions": {
+        "python": "def check_inclusion(s1: str, s2: str) -> bool:\n    if len(s1) > len(s2): return False\n    c1, c2 = [0] * 26, [0] * 26\n    for a, b in zip(s1, s2): c1[ord(a) - 97] += 1; c2[ord(b) - 97] += 1\n    for r in range(len(s1), len(s2)):\n        if c1 == c2: return True\n        c2[ord(s2[r]) - 97] += 1; c2[ord(s2[r - len(s1)]) - 97] -= 1\n    return c1 == c2",
+        "javascript": "function checkInclusion(s1, s2) {\n  if (s1.length > s2.length) return false;\n  const diff = new Int32Array(26);\n  for (let i = 0; i < s1.length; i++) { diff[s1.charCodeAt(i) - 97]++; diff[s2.charCodeAt(i) - 97]--; }\n  const zero = () => diff.every((v) => v === 0);\n  for (let r = s1.length; r < s2.length; r++) {\n    if (zero()) return true;\n    diff[s2.charCodeAt(r) - 97]--; diff[s2.charCodeAt(r - s1.length) - 97]++;\n  }\n  return zero();\n}",
+        "typescript": "function checkInclusion(s1: string, s2: string): boolean {\n  if (s1.length > s2.length) return false;\n  const diff = new Int32Array(26);\n  for (let i = 0; i < s1.length; i++) { diff[s1.charCodeAt(i) - 97]++; diff[s2.charCodeAt(i) - 97]--; }\n  const zero = () => diff.every((v) => v === 0);\n  for (let r = s1.length; r < s2.length; r++) {\n    if (zero()) return true;\n    diff[s2.charCodeAt(r) - 97]--; diff[s2.charCodeAt(r - s1.length) - 97]++;\n  }\n  return zero();\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public boolean checkInclusion(String s1, String s2) {\n        if (s1.length() > s2.length()) return false;\n        int[] c1 = new int[26], c2 = new int[26];\n        for (int i = 0; i < s1.length(); i++) { c1[s1.charAt(i) - 'a']++; c2[s2.charAt(i) - 'a']++; }\n        for (int r = s1.length(); r < s2.length(); r++) {\n            if (Arrays.equals(c1, c2)) return true;\n            c2[s2.charAt(r) - 'a']++; c2[s2.charAt(r - s1.length()) - 'a']--;\n        }\n        return Arrays.equals(c1, c2);\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-076",
+      "number": 76,
+      "title": "Minimum Window Substring",
+      "difficulty": "Hard",
+      "time_complexity": "O(n + m)",
+      "space_complexity": "O(k)",
+      "statement": "Find the shortest substring of s containing every character of t including multiplicity.",
+      "examples": ["Input: s = \"ADOBECODEBANC\", t = \"ABC\" -> \"BANC\""],
+      "constraints": ["Return \"\" if no such window exists."],
+      "pseudocode": [
+        "count needed frequencies of t; need = len(unique(t)), have = 0",
+        "expand r updating window counts and have",
+        "while have == need: update min slice, pop s[l] shrinking l"
+      ],
+      "intuition": "Counting satisfied distinct characters (`have == need`) lets us contract the left bound greedily in O(1) checks.",
+      "solutions": {
+        "python": "from collections import Counter\ndef min_window(s: str, t: str) -> str:\n    need_map, win = Counter(t), {}\n    have, need, l, best = 0, len(need_map), 0, (float('inf'), 0, 0)\n    for r, ch in enumerate(s):\n        win[ch] = win.get(ch, 0) + 1\n        if ch in need_map and win[ch] == need_map[ch]: have += 1\n        while have == need:\n            if r - l + 1 < best[0]: best = (r - l + 1, l, r + 1)\n            lc = s[l]; win[lc] -= 1\n            if lc in need_map and win[lc] < need_map[lc]: have -= 1\n            l += 1\n    return '' if best[0] == float('inf') else s[best[1]:best[2]]",
+        "javascript": "function minWindow(s, t) {\n  const need = new Map(); for (const c of t) need.set(c, (need.get(c) ?? 0) + 1);\n  const win = new Map(); let have = 0, l = 0, best = [Infinity, 0, 0];\n  for (let r = 0; r < s.length; r++) {\n    const c = s[r]; win.set(c, (win.get(c) ?? 0) + 1);\n    if (win.get(c) === need.get(c)) have++;\n    while (have === need.size) {\n      if (r - l + 1 < best[0]) best = [r - l + 1, l, r + 1];\n      const lc = s[l++]; win.set(lc, win.get(lc) - 1);\n      if (win.get(lc) < (need.get(lc) ?? 0)) have--;\n    }\n  }\n  return best[0] === Infinity ? '' : s.slice(best[1], best[2]);\n}",
+        "typescript": "function minWindow(s: string, t: string): string {\n  const need = new Map<string, number>(); for (const c of t) need.set(c, (need.get(c) ?? 0) + 1);\n  const win = new Map<string, number>(); let have = 0, l = 0, best: [number, number, number] = [Infinity, 0, 0];\n  for (let r = 0; r < s.length; r++) {\n    const c = s[r]; win.set(c, (win.get(c) ?? 0) + 1);\n    if (win.get(c) === need.get(c)) have++;\n    while (have === need.size) {\n      if (r - l + 1 < best[0]) best = [r - l + 1, l, r + 1];\n      const lc = s[l++]; win.set(lc, (win.get(lc) ?? 0) - 1);\n      if ((win.get(lc) ?? 0) < (need.get(lc) ?? 0)) have--;\n    }\n  }\n  return best[0] === Infinity ? '' : s.slice(best[1], best[2]);\n}",
+        "java": "class Solution {\n    public String minWindow(String s, String t) {\n        int[] need = new int[128], win = new int[128]; int req = 0;\n        for (char c : t.toCharArray()) if (need[c]++ == 0) req++;\n        int have = 0, l = 0, bestLen = Integer.MAX_VALUE, start = 0;\n        for (int r = 0; r < s.length(); r++) {\n            char c = s.charAt(r); if (++win[c] == need[c]) have++;\n            while (have == req) {\n                if (r - l + 1 < bestLen) { bestLen = r - l + 1; start = l; }\n                char lc = s.charAt(l++); if (win[lc]-- == need[lc]) have--;\n            }\n        }\n        return bestLen == Integer.MAX_VALUE ? \"\" : s.substring(start, start + bestLen);\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-239",
+      "number": 239,
+      "title": "Sliding Window Maximum (Monotonic Deque)",
+      "difficulty": "Hard",
+      "time_complexity": "O(n)",
+      "space_complexity": "O(k)",
+      "statement": "Return the maximum value inside every contiguous window of size k moving across nums.",
+      "examples": ["Input: nums = [1,3,-1,-3,5,3,6,7], k = 3 -> [3,3,5,5,6,7]"],
+      "constraints": ["1 <= k <= nums.length <= 10^5"],
+      "pseudocode": [
+        "deque stores indices of elements in decreasing value order",
+        "before pushing i, pop indices from back whose value <= nums[i]",
+        "evict front index if it equals i - k; record nums[deque[0]] once i >= k - 1"
+      ],
+      "intuition": "Every smaller earlier element can never be maximum while nums[i] stays inside the window.",
+      "solutions": {
+        "python": "from collections import deque\ndef max_sliding_window(nums: list[int], k: int) -> list[int]:\n    dq: deque[int] = deque(); res = []\n    for i, x in enumerate(nums):\n        while dq and nums[dq[-1]] <= x: dq.pop()\n        dq.append(i)\n        if dq[0] == i - k: dq.popleft()\n        if i >= k - 1: res.append(nums[dq[0]])\n    return res",
+        "javascript": "function maxSlidingWindow(nums, k) {\n  const dq = [], res = []; let head = 0;\n  for (let i = 0; i < nums.length; i++) {\n    while (dq.length > head && nums[dq[dq.length - 1]] <= nums[i]) dq.pop();\n    dq.push(i);\n    if (dq[head] === i - k) head++;\n    if (i >= k - 1) res.push(nums[dq[head]]);\n  }\n  return res;\n}",
+        "typescript": "function maxSlidingWindow(nums: number[], k: number): number[] {\n  const dq: number[] = [], res: number[] = []; let head = 0;\n  for (let i = 0; i < nums.length; i++) {\n    while (dq.length > head && nums[dq[dq.length - 1]] <= nums[i]) dq.pop();\n    dq.push(i);\n    if (dq[head] === i - k) head++;\n    if (i >= k - 1) res.push(nums[dq[head]]);\n  }\n  return res;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int[] maxSlidingWindow(int[] nums, int k) {\n        Deque<Integer> dq = new ArrayDeque<>();\n        int[] res = new int[nums.length - k + 1]; int idx = 0;\n        for (int i = 0; i < nums.length; i++) {\n            while (!dq.isEmpty() && nums[dq.peekLast()] <= nums[i]) dq.pollLast();\n            dq.offerLast(i);\n            if (dq.peekFirst() == i - k) dq.pollFirst();\n            if (i >= k - 1) res[idx++] = nums[dq.peekFirst()];\n        }\n        return res;\n    }\n}"
+      }
+    }
+  ]
+}

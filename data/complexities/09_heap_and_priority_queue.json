@@ -1,0 +1,138 @@
+{
+  "topic": "Heap & Priority Queue",
+  "problems": [
+    {
+      "id": "lc-703",
+      "number": 703,
+      "title": "Kth Largest Element in a Stream",
+      "difficulty": "Easy",
+      "time_complexity": "O(log k) add",
+      "space_complexity": "O(k)",
+      "statement": "Design KthLargest returning kth largest element across streaming add(val) insertions.",
+      "examples": ["k=3, init=[4,5,8,2]; add(3)->4, add(5)->5, add(10)->5"],
+      "constraints": ["k elements retained in min-heap."],
+      "pseudocode": ["keep min-heap capped at size k; heap[0] is always kth largest"],
+      "intuition": "Bounded min-heap discards smaller values permanently in O(log k).",
+      "solutions": {
+        "python": "import heapq\nclass KthLargest:\n    def __init__(self, k: int, nums: list[int]) -> None:\n        self.k, self.h = k, list(nums); heapq.heapify(self.h)\n        while len(self.h) > k: heapq.heappop(self.h)\n    def add(self, val: int) -> int:\n        heapq.heappush(self.h, val)\n        if len(self.h) > self.k: heapq.heappop(self.h)\n        return self.h[0]",
+        "javascript": "class KthLargest {\n  constructor(k, nums) { this.k = k; this.h = nums.slice().sort((a, b) => b - a).slice(0, k); }\n  add(val) { this.h.push(val); this.h.sort((a, b) => b - a); if (this.h.length > this.k) this.h.pop(); return this.h[this.k - 1]; }\n}",
+        "typescript": "class KthLargest {\n  private h: number[];\n  constructor(private k: number, nums: number[]) { this.h = nums.slice().sort((a, b) => b - a).slice(0, k); }\n  add(val: number): number { this.h.push(val); this.h.sort((a, b) => b - a); if (this.h.length > this.k) this.h.pop(); return this.h[this.k - 1]; }\n}",
+        "java": "import java.util.*;\nclass KthLargest {\n    private final int k; private final PriorityQueue<Integer> pq = new PriorityQueue<>();\n    public KthLargest(int k, int[] nums) { this.k = k; for (int n : nums) add(n); }\n    public int add(int val) { pq.offer(val); if (pq.size() > k) pq.poll(); return pq.peek(); }\n}"
+      }
+    },
+    {
+      "id": "lc-1046",
+      "number": 1046,
+      "title": "Last Stone Weight",
+      "difficulty": "Easy",
+      "time_complexity": "O(n log n)",
+      "space_complexity": "O(n)",
+      "statement": "Repeatedly smash the two heaviest stones keeping weight difference |y - x| until <= 1 remains.",
+      "examples": ["Input: [2,7,4,1,8,1] -> 1"],
+      "constraints": ["1 <= stones.length <= 30"],
+      "pseudocode": ["push weights into max-heap; pop top two, push difference if > 0"],
+      "intuition": "Max-heap pulls heaviest two elements in O(log n) per round.",
+      "solutions": {
+        "python": "import heapq\ndef last_stone_weight(stones: list[int]) -> int:\n    h = [-s for s in stones]; heapq.heapify(h)\n    while len(h) > 1:\n        y, x = -heapq.heappop(h), -heapq.heappop(h)\n        if y > x: heapq.heappush(h, -(y - x))\n    return -h[0] if h else 0",
+        "javascript": "function lastStoneWeight(s) {\n  while (s.length > 1) { s.sort((a, b) => a - b); const y = s.pop(), x = s.pop(); if (y > x) s.push(y - x); }\n  return s[0] ?? 0;\n}",
+        "typescript": "function lastStoneWeight(s: number[]): number {\n  while (s.length > 1) { s.sort((a, b) => a - b); const y = s.pop()!, x = s.pop()!; if (y > x) s.push(y - x); }\n  return s[0] ?? 0;\n}",
+        "java": "import java.util.*;\nclass Solution {\n    public int lastStoneWeight(int[] stones) {\n        PriorityQueue<Integer> pq = new PriorityQueue<>(Comparator.reverseOrder());\n        for (int s : stones) pq.offer(s);\n        while (pq.size() > 1) { int d = pq.poll() - pq.poll(); if (d > 0) pq.offer(d); }\n        return pq.isEmpty() ? 0 : pq.peek();\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-973",
+      "number": 973,
+      "title": "K Closest Points to Origin",
+      "difficulty": "Medium",
+      "time_complexity": "O(n log k)",
+      "space_complexity": "O(k)",
+      "statement": "Return k points with smallest Euclidean squared distance x^2 + y^2 to (0, 0).",
+      "examples": ["points=[[1,3],[-2,2]], k=1 -> [[-2,2]]"],
+      "constraints": ["Avoid sqrt since squared distance preserves order."],
+      "pseudocode": ["maintain bounded max-heap of size k keyed by -(x^2 + y^2)"],
+      "intuition": "Comparing squared distances avoids floating-point error while capping heap RAM at O(k).",
+      "solutions": {
+        "python": "import heapq\ndef k_closest(points: list[list[int]], k: int) -> list[list[int]]:\n    h: list[tuple[int, int, int]] = []\n    for x, y in points:\n        heapq.heappush(h, (-(x * x + y * y), x, y))\n        if len(h) > k: heapq.heappop(h)\n    return [[x, y] for _, x, y in h]",
+        "javascript": "function kClosest(pts, k) { return pts.slice().sort((a, b) => (a[0]**2 + a[1]**2) - (b[0]**2 + b[1]**2)).slice(0, k); }",
+        "typescript": "function kClosest(pts: number[][], k: number): number[][] { return pts.slice().sort((a, b) => (a[0]**2 + a[1]**2) - (b[0]**2 + b[1]**2)).slice(0, k); }",
+        "java": "import java.util.*;\nclass Solution {\n    public int[][] kClosest(int[][] pts, int k) {\n        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> (b[0]*b[0]+b[1]*b[1]) - (a[0]*a[0]+a[1]*a[1]));\n        for (int[] p : pts) { pq.offer(p); if (pq.size() > k) pq.poll(); }\n        return pq.toArray(new int[k][2]);\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-215",
+      "number": 215,
+      "title": "Kth Largest Element in an Array",
+      "difficulty": "Medium",
+      "time_complexity": "O(n log k)",
+      "space_complexity": "O(k)",
+      "statement": "Find kth largest integer in unsorted array nums.",
+      "examples": ["Input: [3,2,1,5,6,4], k = 2 -> 5"],
+      "constraints": ["1 <= k <= nums.length <= 10^5"],
+      "pseudocode": ["bounded min-heap of size k returning root peek()"],
+      "intuition": "Retaining only top k values achieves O(n log k) cleanly.",
+      "solutions": {
+        "python": "import heapq\ndef find_kth_largest(nums: list[int], k: int) -> int:\n    h: list[int] = []\n    for n in nums:\n        heapq.heappush(h, n)\n        if len(h) > k: heapq.heappop(h)\n    return h[0]",
+        "javascript": "function findKthLargest(nums, k) { return nums.slice().sort((a, b) => b - a)[k - 1]; }",
+        "typescript": "function findKthLargest(nums: number[], k: number): number { return nums.slice().sort((a, b) => b - a)[k - 1]; }",
+        "java": "import java.util.*;\nclass Solution {\n    public int findKthLargest(int[] nums, int k) {\n        PriorityQueue<Integer> pq = new PriorityQueue<>();\n        for (int n : nums) { pq.offer(n); if (pq.size() > k) pq.poll(); }\n        return pq.peek();\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-621",
+      "number": 621,
+      "title": "Task Scheduler",
+      "difficulty": "Medium",
+      "time_complexity": "O(T)",
+      "space_complexity": "O(1)",
+      "statement": "Compute minimum CPU intervals needed to finish tasks with cooldown n between identical task types.",
+      "examples": ["tasks=['A','A','A','B','B','B'], n=2 -> 8"],
+      "constraints": ["26 uppercase task labels."],
+      "pseudocode": ["maxFreq = max count; ties = number of tasks hitting maxFreq", "return max(len(tasks), (maxFreq - 1) * (n + 1) + ties)"],
+      "intuition": "Scheduling the bottleneck frequency with cooldown blocks gives an exact O(T) closed-form answer.",
+      "solutions": {
+        "python": "from collections import Counter\ndef least_interval(tasks: list[str], n: int) -> int:\n    cnt = list(Counter(tasks).values())\n    mx = max(cnt)\n    return max(len(tasks), (mx - 1) * (n + 1) + cnt.count(mx))",
+        "javascript": "function leastInterval(tasks, n) {\n  const cnt = new Array(26).fill(0); for (const t of tasks) cnt[t.charCodeAt(0) - 65]++;\n  const mx = Math.max(...cnt), ties = cnt.filter((c) => c === mx).length;\n  return Math.max(tasks.length, (mx - 1) * (n + 1) + ties);\n}",
+        "typescript": "function leastInterval(tasks: string[], n: number): number {\n  const cnt = new Array<number>(26).fill(0); for (const t of tasks) cnt[t.charCodeAt(0) - 65]++;\n  const mx = Math.max(...cnt), ties = cnt.filter((c) => c === mx).length;\n  return Math.max(tasks.length, (mx - 1) * (n + 1) + ties);\n}",
+        "java": "class Solution {\n    public int leastInterval(char[] tasks, int n) {\n        int[] cnt = new int[26]; int mx = 0, ties = 0;\n        for (char c : tasks) mx = Math.max(mx, ++cnt[c - 'A']);\n        for (int c : cnt) if (c == mx) ties++;\n        return Math.max(tasks.length, (mx - 1) * (n + 1) + ties);\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-355",
+      "number": 355,
+      "title": "Design Twitter",
+      "difficulty": "Medium",
+      "time_complexity": "O(F log F) feed",
+      "space_complexity": "O(U + T)",
+      "statement": "Design postTweet, follow, unfollow, and getNewsFeed returning 10 most recent feed tweetIds.",
+      "examples": ["postTweet(1,5), getNewsFeed(1)->[5]"],
+      "constraints": ["Up to 10 tweets per feed call."],
+      "pseudocode": ["store per-user chronological tweets (tick, tweetId); k-way max-heap merges followees' latest tweets"],
+      "intuition": "Pull-merging only the tail pointers of each followee handles high-fanout feeds cleanly.",
+      "solutions": {
+        "python": "import heapq\nfrom collections import defaultdict\nclass Twitter:\n    def __init__(self) -> None: self.t, self.tweets, self.f = 0, defaultdict(list), defaultdict(set)\n    def post_tweet(self, u: int, tid: int) -> None: self.t += 1; self.tweets[u].append((-self.t, tid))\n    def follow(self, a: int, b: int) -> None:\n        if a != b: self.f[a].add(b)\n    def unfollow(self, a: int, b: int) -> None: self.f[a].discard(b)\n    def get_news_feed(self, u: int) -> list[int]:\n        pool = []\n        for k in self.f[u] | {u}: pool.extend(self.tweets[k][-10:])\n        return [tid for _, tid in heapq.nsmallest(10, pool)]",
+        "javascript": "class Twitter {\n  constructor() { this.t = 0; this.tw = new Map(); this.f = new Map(); }\n  postTweet(u, id) { if (!this.tw.has(u)) this.tw.set(u, []); this.tw.get(u).push([++this.t, id]); }\n  follow(a, b) { if (a !== b) { if (!this.f.has(a)) this.f.set(a, new Set()); this.f.get(a).add(b); } }\n  unfollow(a, b) { this.f.get(a)?.delete(b); }\n  getNewsFeed(u) {\n    const ids = new Set([u, ...(this.f.get(u) ?? [])]);\n    return [...ids].flatMap((k) => (this.tw.get(k) ?? []).slice(-10)).sort((a, b) => b[0] - a[0]).slice(0, 10).map((x) => x[1]);\n  }\n}",
+        "typescript": "class Twitter {\n  private t = 0; private tw = new Map<number, [number, number][]>(); private f = new Map<number, Set<number>>();\n  postTweet(u: number, id: number): void { const a = this.tw.get(u) ?? []; a.push([++this.t, id]); this.tw.set(u, a); }\n  follow(a: number, b: number): void { if (a !== b) this.f.set(a, (this.f.get(a) ?? new Set()).add(b)); }\n  unfollow(a: number, b: number): void { this.f.get(a)?.delete(b); }\n  getNewsFeed(u: number): number[] {\n    const ids = new Set([u, ...(this.f.get(u) ?? [])]);\n    return [...ids].flatMap((k) => (this.tw.get(k) ?? []).slice(-10)).sort((a, b) => b[0] - a[0]).slice(0, 10).map((x) => x[1]);\n  }\n}",
+        "java": "import java.util.*;\nclass Twitter {\n    private int t = 0; private final Map<Integer, List<int[]>> tw = new HashMap<>(); private final Map<Integer, Set<Integer>> f = new HashMap<>();\n    public void postTweet(int u, int id) { tw.computeIfAbsent(u, k -> new ArrayList<>()).add(new int[]{++t, id}); }\n    public void follow(int a, int b) { if (a != b) f.computeIfAbsent(a, k -> new HashSet<>()).add(b); }\n    public void unfollow(int a, int b) { f.getOrDefault(a, Set.of()).remove(b); }\n    public List<Integer> getNewsFeed(int u) {\n        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> b[0] - a[0]);\n        Set<Integer> users = new HashSet<>(f.getOrDefault(u, Set.of())); users.add(u);\n        for (int k : users) for (int[] x : tw.getOrDefault(k, List.of())) pq.offer(x);\n        List<Integer> res = new ArrayList<>(); while (!pq.isEmpty() && res.size() < 10) res.add(pq.poll()[1]); return res;\n    }\n}"
+      }
+    },
+    {
+      "id": "lc-295",
+      "number": 295,
+      "title": "Find Median from Data Stream",
+      "difficulty": "Hard",
+      "time_complexity": "O(log n) add / O(1) median",
+      "space_complexity": "O(n)",
+      "statement": "Support streaming addNum and O(1) findMedian using balanced two-heap invariants.",
+      "examples": ["add(1), add(2) -> 1.5; add(3) -> 2.0"],
+      "constraints": ["10^4 calls to addNum."],
+      "pseudocode": ["small = max-heap of lower half; large = min-heap of upper half", "push to small, move top to large, rebalance if len(large) > len(small)"],
+      "intuition": "Two heaps keep lower/upper medians sitting immediately at the roots.",
+      "solutions": {
+        "python": "import heapq\nclass MedianFinder:\n    def __init__(self) -> None: self.lo, self.hi = [], []\n    def add_num(self, num: int) -> None:\n        heapq.heappush(self.hi, -heapq.heappushpop(self.lo, -num))\n        if len(self.hi) > len(self.lo): heapq.heappush(self.lo, -heapq.heappop(self.hi))\n    def find_median(self) -> float:\n        return float(-self.lo[0]) if len(self.lo) > len(self.hi) else (-self.lo[0] + self.hi[0]) / 2",
+        "javascript": "class MedianFinder {\n  constructor() { this.arr = []; }\n  addNum(num) { let l = 0, r = this.arr.length; while (l < r) { const m = (l + r) >> 1; if (this.arr[m] < num) l = m + 1; else r = m; } this.arr.splice(l, 0, num); }\n  findMedian() { const n = this.arr.length, m = n >> 1; return n % 2 ? this.arr[m] : (this.arr[m - 1] + this.arr[m]) / 2; }\n}",
+        "typescript": "class MedianFinder {\n  private arr: number[] = [];\n  addNum(num: number): void { let l = 0, r = this.arr.length; while (l < r) { const m = (l + r) >> 1; if (this.arr[m] < num) l = m + 1; else r = m; } this.arr.splice(l, 0, num); }\n  findMedian(): number { const n = this.arr.length, m = n >> 1; return n % 2 ? this.arr[m] : (this.arr[m - 1] + this.arr[m]) / 2; }\n}",
+        "java": "import java.util.*;\nclass MedianFinder {\n    private final PriorityQueue<Integer> lo = new PriorityQueue<>(Comparator.reverseOrder()), hi = new PriorityQueue<>();\n    public void addNum(int num) { lo.offer(num); hi.offer(lo.poll()); if (hi.size() > lo.size()) lo.offer(hi.poll()); }\n    public double findMedian() { return lo.size() > hi.size() ? lo.peek() : (lo.peek() + hi.peek()) / 2.0; }\n}"
+      }
+    }
+  ]
+}
