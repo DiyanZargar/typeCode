@@ -194,6 +194,9 @@ class TypeCodeApp {
 
   async start() {
     installDialogLightDismissFallback();
+    const unlockAudio = () => this.audio.unlock();
+    window.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
+    window.addEventListener('keydown', unlockAudio, { once: true, passive: true });
     await this.themeManager.init();
     this.config = await api.get('/api/practice/config');
     await this.reloadUsers();
