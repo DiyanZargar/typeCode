@@ -14,7 +14,7 @@
       ],
       "ai_concept": "AI often puts LEFT JOIN predicates in WHERE instead of ON—spot that bug immediately during review.",
       "expected_output": "Customers with zero paid orders",
-      "min_accuracy": 90
+      "min_accuracy": 80
     },
     {
       "id": "sql-006",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "Replace N+1 loops in application code with one properly indexed multi-table SQL join.",
       "expected_output": "Order summaries with item counts and exact totals",
-      "min_accuracy": 90
+      "min_accuracy": 80
     }
   ]
 }

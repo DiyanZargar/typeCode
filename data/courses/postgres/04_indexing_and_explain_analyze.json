@@ -14,7 +14,7 @@
       ],
       "ai_concept": "A tiny partial index on pending rows stays in RAM and outperforms indexing an entire archive table.",
       "expected_output": "Sub-millisecond fetch of top 10 pending jobs",
-      "min_accuracy": 91
+      "min_accuracy": 80
     },
     {
       "id": "pg-008",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "Never guess why a query is slow—read EXPLAIN (ANALYZE, BUFFERS) output first.",
       "expected_output": "Planner tree with actual timings and shared buffer hits",
-      "min_accuracy": 91
+      "min_accuracy": 80
     }
   ]
 }

@@ -14,7 +14,7 @@
       ],
       "ai_concept": "Binary search reduces 1,000,000 sorted comparisons to at most 20 steps.",
       "expected_output": "Matching index or -1",
-      "min_accuracy": 91
+      "min_accuracy": 80
     },
     {
       "id": "js-022",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "Array.shift() in JavaScript is O(n); advancing a head pointer keeps queue traversal linear O(V + E).",
       "expected_output": "All vertices reachable from start",
-      "min_accuracy": 91
+      "min_accuracy": 80
     }
   ]
 }

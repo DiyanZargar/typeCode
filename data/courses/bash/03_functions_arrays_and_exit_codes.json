@@ -14,7 +14,7 @@
       ],
       "ai_concept": "Never hardcode /tmp/mytemp paths—pair mktemp with trap EXIT to prevent leaked files and symlink races.",
       "expected_output": "Verified: api / worker / scheduler (temp dir auto-cleaned)",
-      "min_accuracy": 91
+      "min_accuracy": 80
     },
     {
       "id": "sh-006",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "Fail-fast dependency guards at the top of scripts save minutes of partial-setup debugging.",
       "expected_output": "All prerequisites installed",
-      "min_accuracy": 91
+      "min_accuracy": 80
     }
   ]
 }

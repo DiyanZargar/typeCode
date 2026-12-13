@@ -14,7 +14,7 @@
       ],
       "ai_concept": "ROW_NUMBER() inside a CTE is the cleanest, safest pattern for 'latest N per group' queries.",
       "expected_output": "One most recent login row per user",
-      "min_accuracy": 91
+      "min_accuracy": 80
     },
     {
       "id": "sql-008",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "Explicit window frames eliminate subtle bugs when multiple rows share the same timestamp.",
       "expected_output": "Daily WPM, delta from previous day, and running total",
-      "min_accuracy": 91
+      "min_accuracy": 80
     }
   ]
 }

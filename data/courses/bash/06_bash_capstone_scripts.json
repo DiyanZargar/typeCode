@@ -14,7 +14,7 @@
       ],
       "ai_concept": "Pair every automated backup generator with a bounded retention cap so disks never fill up silently.",
       "expected_output": "Saved backup file and kept newest 5 snapshots",
-      "min_accuracy": 92,
+      "min_accuracy": 80,
       "is_project": true
     },
     {
@@ -29,7 +29,7 @@
       ],
       "ai_concept": "Wrapping repetitive commands inside one parameterized check helper keeps CI scripts DRY and readable.",
       "expected_output": "PASS checklist summary and exit status 0",
-      "min_accuracy": 92,
+      "min_accuracy": 80,
       "is_project": true
     }
   ]

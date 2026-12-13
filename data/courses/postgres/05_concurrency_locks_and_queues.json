@@ -14,7 +14,7 @@
       ],
       "ai_concept": "PostgreSQL SKIP LOCKED builds a zero-dependency transactional job queue with zero double-processing.",
       "expected_output": "Single claimed job row exclusive to one worker",
-      "min_accuracy": 92
+      "min_accuracy": 80
     },
     {
       "id": "pg-010",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "Check whether native Postgres tsvector satisfies search needs before adding Elasticsearch overhead.",
       "expected_output": "Top 20 stemmed articles ranked by relevance",
-      "min_accuracy": 92
+      "min_accuracy": 80
     }
   ]
 }

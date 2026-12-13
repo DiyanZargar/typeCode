@@ -14,7 +14,7 @@
       ],
       "ai_concept": "Conditional ON CONFLICT DO UPDATE enforces rate-limit invariants atomically right in Postgres.",
       "expected_output": "Remaining tokens 0..100 (or 0 rows when rate-limited)",
-      "min_accuracy": 92,
+      "min_accuracy": 80,
       "is_project": true
     },
     {
@@ -29,7 +29,7 @@
       ],
       "ai_concept": "PostgreSQL data-modifying CTEs let you archive-and-prune in a single zero-gap statement.",
       "expected_output": "IDs of tokens moved cleanly to expired_token_archive",
-      "min_accuracy": 92,
+      "min_accuracy": 80,
       "is_project": true
     }
   ]

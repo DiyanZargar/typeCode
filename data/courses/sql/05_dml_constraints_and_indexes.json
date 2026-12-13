@@ -14,7 +14,7 @@
       ],
       "ai_concept": "Database constraints are your last line of defense when multiple services share one database.",
       "expected_output": "Schema enforcing 0..100 mastery and referential integrity",
-      "min_accuracy": 91
+      "min_accuracy": 80
     },
     {
       "id": "sql-010",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "Always represent currency in integer minor units (cents) and wrap paired writes in a transaction.",
       "expected_output": "Atomic 500-cent transfer with non-negative guarantee",
-      "min_accuracy": 92
+      "min_accuracy": 80
     }
   ]
 }

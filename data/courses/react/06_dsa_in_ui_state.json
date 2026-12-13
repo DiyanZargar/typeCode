@@ -14,7 +14,7 @@
       ],
       "ai_concept": "Bounding UI undo stacks prevents unbounded memory growth in long-lived SPA tabs.",
       "expected_output": "Custom hook providing push and undo stack transitions",
-      "min_accuracy": 91
+      "min_accuracy": 80
     },
     {
       "id": "rx-012",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "Trees appear everywhere in frontend UIs—sidebars, file explorers, and nested comment threads.",
       "expected_output": "Rendered nested <ul>/<li> tree matching node depth",
-      "min_accuracy": 91
+      "min_accuracy": 80
     }
   ]
 }

@@ -51,7 +51,7 @@ def submit_session(payload: SessionSubmit, c: AppContainer = Depends(get_contain
                 lesson_id=payload.lesson_id,
                 wpm=payload.wpm,
                 accuracy=payload.accuracy,
-                min_accuracy=float(course_lesson.get("min_accuracy", 90.0)),
+                min_accuracy=float(course_lesson.get("min_accuracy", 80.0)),
             )
     elif payload.mode == "complexity" and payload.course_language and payload.lesson_id:
         problem = c.complexity_registry.get_problem(payload.lesson_id)
@@ -62,7 +62,7 @@ def submit_session(payload: SessionSubmit, c: AppContainer = Depends(get_contain
                 item_value=payload.lesson_id,
                 wpm=payload.wpm,
                 accuracy=payload.accuracy,
-                min_accuracy=float(problem.get("min_accuracy", 90.0)),
+                min_accuracy=float(problem.get("min_accuracy", 80.0)),
             )
     elif payload.lesson_id:
         lesson = c.lesson_generator.get_lesson(payload.lesson_id)

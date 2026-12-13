@@ -22,7 +22,7 @@ class CourseRepository(BaseScopedProgressRepository):
         lesson_id: str,
         wpm: float,
         accuracy: float,
-        min_accuracy: float = 90.0,
+        min_accuracy: float = 80.0,
     ) -> dict[str, Any]:
         return super().record_attempt(
             user_id=user_id,

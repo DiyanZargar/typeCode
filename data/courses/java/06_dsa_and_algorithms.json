@@ -14,7 +14,7 @@
       ],
       "ai_concept": "In Java, prefer ArrayDeque<T> over synchronized java.util.Stack for single-threaded LIFO/FIFO.",
       "expected_output": "Overflow-safe binarySearch returning index or -1",
-      "min_accuracy": 91
+      "min_accuracy": 80
     },
     {
       "id": "jv-012",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "Bounded min-heaps solve streaming Top-K queries in O(k) memory without sorting everything.",
       "expected_output": "Exact kth largest integer in O(n log k) time",
-      "min_accuracy": 92
+      "min_accuracy": 80
     }
   ]
 }

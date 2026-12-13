@@ -14,7 +14,7 @@
       ],
       "ai_concept": "Avoid SELECT * in production queries; explicit column lists keep API payloads lean and predictable.",
       "expected_output": "Up to 25 newest active pro/team users",
-      "min_accuracy": 90
+      "min_accuracy": 80
     },
     {
       "id": "sql-002",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "Enforcing domain invariants (0..100) in SQL ensures reports stay valid regardless of client bugs.",
       "expected_output": "Each learner's score strictly within 0..100",
-      "min_accuracy": 90
+      "min_accuracy": 80
     }
   ]
 }

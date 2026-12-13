@@ -14,7 +14,7 @@
       ],
       "ai_concept": "Unix pipelines stream data line by line in constant memory—even multi-GB logs inspect in seconds.",
       "expected_output": "Top 10 failing routes with occurrence counts",
-      "min_accuracy": 91
+      "min_accuracy": 80
     },
     {
       "id": "sh-008",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "Never parse ls output in scripts—always use find -print0 with xargs -0.",
       "expected_output": "Rotated stale logs older than 7 days",
-      "min_accuracy": 91
+      "min_accuracy": 80
     }
   ]
 }

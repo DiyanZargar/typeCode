@@ -14,7 +14,7 @@
       ],
       "ai_concept": "Write WHERE filters with @> instead of ->> when querying GIN-indexed JSONB columns.",
       "expected_output": "Indexed lookup of pro-plan users and their active themes",
-      "min_accuracy": 91
+      "min_accuracy": 80
     },
     {
       "id": "pg-006",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "Time-series dashboards break when zero-event days disappear—generate_series keeps chart axes uniform.",
       "expected_output": "7 contiguous calendar days with session counts",
-      "min_accuracy": 91
+      "min_accuracy": 80
     }
   ]
 }

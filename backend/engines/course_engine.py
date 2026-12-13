@@ -74,7 +74,7 @@ class CourseRegistry(BaseGenerator):
                         "walkthrough": list(item.get("walkthrough", [])),
                         "ai_concept": item.get("ai_concept", ""),
                         "expected_output": item.get("expected_output", ""),
-                        "min_accuracy": float(item.get("min_accuracy", 90.0)),
+                        "min_accuracy": float(item.get("min_accuracy", 80.0)),
                         "is_project": bool(item.get("is_project", False)),
                     }
                     lessons.append(lesson)

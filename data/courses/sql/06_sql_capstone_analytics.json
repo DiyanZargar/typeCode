@@ -14,7 +14,7 @@
       ],
       "ai_concept": "Chaining single-purpose CTEs turns complex multi-stage reports into testable building blocks.",
       "expected_output": "Top 3 spenders per plan_tier",
-      "min_accuracy": 92,
+      "min_accuracy": 80,
       "is_project": true
     },
     {
@@ -29,7 +29,7 @@
       ],
       "ai_concept": "Defensive clamping in operational queries protects automated purchase pipelines from bad input data.",
       "expected_output": "Prioritized low-stock reorder list bounded to [0, max_capacity]",
-      "min_accuracy": 92,
+      "min_accuracy": 80,
       "is_project": true
     }
   ]

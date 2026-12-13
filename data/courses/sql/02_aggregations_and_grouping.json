@@ -14,7 +14,7 @@
       ],
       "ai_concept": "Knowing whether a filter belongs in WHERE (pre-group) or HAVING (post-group) is a core SQL invariant.",
       "expected_output": "Categories with >= 5 paid orders ranked by USD revenue",
-      "min_accuracy": 90
+      "min_accuracy": 80
     },
     {
       "id": "sql-004",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "NULLIF on denominators eliminates crash-prone ZeroDivision errors in analytical SQL.",
       "expected_output": "Daily signups, verified count, and safe paid conversion %",
-      "min_accuracy": 90
+      "min_accuracy": 80
     }
   ]
 }

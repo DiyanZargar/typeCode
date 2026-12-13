@@ -74,7 +74,7 @@ class ComplexityRegistry(BaseGenerator):
                     "constraints": list(item.get("constraints", [])),
                     "pseudocode": list(item.get("pseudocode", [])),
                     "intuition": str(item.get("intuition", "")),
-                    "min_accuracy": float(item.get("min_accuracy", 90.0)),
+                    "min_accuracy": float(item.get("min_accuracy", 80.0)),
                     "solutions": solutions,
                 }
                 self._problems.append(prob)

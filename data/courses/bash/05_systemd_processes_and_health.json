@@ -14,7 +14,7 @@
       ],
       "ai_concept": "Every network retry loop needs a finite max_attempts bound so automation fails loudly instead of looping forever.",
       "expected_output": "Healthy on attempt N (or exit 1)",
-      "min_accuracy": 92
+      "min_accuracy": 80
     },
     {
       "id": "sh-010",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "Check-then-touch creates race conditions; kernel O_EXCL via noclobber prevents double cron runs.",
       "expected_output": "Running protected job as PID <pid>",
-      "min_accuracy": 92
+      "min_accuracy": 80
     }
   ]
 }

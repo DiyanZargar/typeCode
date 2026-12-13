@@ -14,7 +14,7 @@
       ],
       "ai_concept": "Unquoted variables and missing pipefail are the #1 root cause of destructive shell bugs.",
       "expected_output": "[typecode] logging to ./storage/logs",
-      "min_accuracy": 90
+      "min_accuracy": 80
     },
     {
       "id": "sh-002",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "In set -euo pipefail scripts, (( x = 0 )) returns exit code 1—a classic Bash gotcha to catch early.",
       "expected_output": "Bounded value: 0",
-      "min_accuracy": 90
+      "min_accuracy": 80
     }
   ]
 }

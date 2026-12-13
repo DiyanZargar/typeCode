@@ -14,7 +14,7 @@
       ],
       "ai_concept": "Modeling nullability explicitly in TreeNode<T> lets the compiler catch unhandled leaf cases.",
       "expected_output": "Type-safe stack and binary tree node definitions",
-      "min_accuracy": 91
+      "min_accuracy": 80
     },
     {
       "id": "ts-012",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "Typing adjacency maps explicitly catches mismatched key/value node IDs before runtime.",
       "expected_output": "Depth-first traversal array",
-      "min_accuracy": 91
+      "min_accuracy": 80
     }
   ]
 }

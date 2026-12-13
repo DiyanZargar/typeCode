@@ -14,7 +14,7 @@
       ],
       "ai_concept": "Prefer BIGINT IDENTITY + TIMESTAMPTZ + JSONB on new Postgres tables to prevent overflow and timezone bugs.",
       "expected_output": "pg_users table with 0..100 quota check and JSONB metadata",
-      "min_accuracy": 90
+      "min_accuracy": 80
     },
     {
       "id": "pg-002",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "LEAST/GREATEST + RETURNING eliminates read-modify-write race conditions on counters.",
       "expected_output": "Updated row with quota_score clamped to 0..100",
-      "min_accuracy": 90
+      "min_accuracy": 80
     }
   ]
 }

@@ -14,7 +14,7 @@
       ],
       "ai_concept": "Never simulate UPSERT with SELECT followed by INSERT—use ON CONFLICT for concurrency safety.",
       "expected_output": "Updated daily count and peak WPM returned atomically",
-      "min_accuracy": 90
+      "min_accuracy": 80
     },
     {
       "id": "pg-004",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "DISTINCT ON is a PostgreSQL superpower that often outperforms ROW_NUMBER() when paired with an index.",
       "expected_output": "Latest words session for every user",
-      "min_accuracy": 90
+      "min_accuracy": 80
     }
   ]
 }

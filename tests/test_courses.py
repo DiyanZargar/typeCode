@@ -36,10 +36,11 @@ def test_learn_code_languages_and_locking_progression(client) -> None:
     payload = first.json()
     assert payload["mode"] == "learn_code"
     assert payload["next_lesson_id"] == "py-002"
+    assert payload["lesson"]["min_accuracy"] == 80.0
     assert payload["lesson"]["walkthrough"]
     assert payload["lesson"]["ai_concept"]
 
-    # Submit passing session for Topic 1
+    # Submit passing session (>= 80% accuracy) for Topic 1
     submit = client.post(
         "/api/sessions",
         json={
@@ -51,7 +52,7 @@ def test_learn_code_languages_and_locking_progression(client) -> None:
             "duration_seconds": 32.0,
             "wpm": 42.0,
             "raw_wpm": 44.0,
-            "accuracy": 96.0,
+            "accuracy": 84.3,
             "consistency": 90.0,
             "median_latency_ms": 170.0,
             "total_chars": 140,

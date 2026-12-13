@@ -92,7 +92,7 @@ class BaseScopedProgressRepository(BaseRepository[dict[str, Any]]):
         item_value: str,
         wpm: float,
         accuracy: float,
-        min_accuracy: float = 90.0,
+        min_accuracy: float = 80.0,
     ) -> dict[str, Any]:
         passed = accuracy >= min_accuracy
         with self.db.connect() as conn:

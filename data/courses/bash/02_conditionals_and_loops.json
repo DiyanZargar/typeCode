@@ -14,7 +14,7 @@
       ],
       "ai_concept": "Always write errors to >&2 so downstream pipes only receive valid output.",
       "expected_output": "Lines: <line count of target file>",
-      "min_accuracy": 90
+      "min_accuracy": 80
     },
     {
       "id": "sh-004",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "Explicit usage messages + non-zero exit codes turn ad-hoc scripts into reliable CLIs.",
       "expected_output": "Service is healthy (or Usage on invalid arg)",
-      "min_accuracy": 90
+      "min_accuracy": 80
     }
   ]
 }

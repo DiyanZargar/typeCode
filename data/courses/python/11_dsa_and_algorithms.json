@@ -14,7 +14,7 @@
       ],
       "ai_concept": "Knowing O(1) deque.popleft() vs O(n) list.pop(0) catches subtle queue bottlenecks immediately.",
       "expected_output": "Undid=save, Running=job-1",
-      "min_accuracy": 91
+      "min_accuracy": 80
     },
     {
       "id": "py-052",
@@ -28,7 +28,7 @@
       ],
       "ai_concept": "Off-by-one errors in lo <= hi vs lo + 1 are easy to verify mentally once the invariant is clear.",
       "expected_output": "Returns target index or -1 if absent",
-      "min_accuracy": 91
+      "min_accuracy": 80
     },
     {
       "id": "py-053",
@@ -42,7 +42,7 @@
       ],
       "ai_concept": "Top-down memoization combines clean recursive intuition with O(n) dynamic programming speed.",
       "expected_output": "Number of distinct ways to climb n stairs in O(n)",
-      "min_accuracy": 92
+      "min_accuracy": 80
     },
     {
       "id": "py-054",
@@ -56,7 +56,7 @@
       ],
       "ai_concept": "Layer-sized BFS loops unlock shortest paths in unweighted trees and grids.",
       "expected_output": "[[root], [level1...], [level2...]]",
-      "min_accuracy": 92
+      "min_accuracy": 80
     },
     {
       "id": "py-055",
@@ -70,7 +70,7 @@
       ],
       "ai_concept": "Marking nodes visited when enqueued (not popped) avoids exponential duplicate pushes in dense graphs.",
       "expected_output": "Ordered list of vertices reachable from start",
-      "min_accuracy": 92
+      "min_accuracy": 80
     }
   ]
 }
