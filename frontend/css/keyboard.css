@@ -107,6 +107,37 @@
   border-color: var(--error);
 }
 
+.kb-key.is-clickable {
+  cursor: pointer;
+}
+
+.kb-key.is-clickable:hover {
+  border-color: var(--accent);
+}
+
+.kb-key.heat-good {
+  background: color-mix(in oklab, var(--success) 14%, transparent);
+  border-color: color-mix(in oklab, var(--success) 45%, transparent);
+  color: var(--text);
+}
+
+.kb-key.heat-warn {
+  background: color-mix(in oklab, var(--warning) 18%, transparent);
+  border-color: color-mix(in oklab, var(--warning) 55%, transparent);
+  color: var(--text);
+}
+
+.kb-key.heat-bad {
+  background: color-mix(in oklab, var(--error) 22%, transparent);
+  border-color: color-mix(in oklab, var(--error) 65%, transparent);
+  color: var(--text);
+}
+
+.kb-key.heat-selected {
+  box-shadow: 0 0 0 2px var(--accent);
+  border-color: var(--accent);
+}
+
 /* Realistic Translucent SVG Hands Overlay */
 .hands-overlay {
   position: absolute;

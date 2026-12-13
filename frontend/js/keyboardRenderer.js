@@ -174,13 +174,19 @@ export class KeyboardRenderer {
     return svg;
   }
 
-  render(container, { handMode = 'both' } = {}) {
+  render(container, { handMode = 'both', heatmapStats = null, selectedKey = null, onKeyClick = null } = {}) {
     container.innerHTML = '';
     this.keyEls.clear();
     this.handMode = handMode;
 
+    const statByChar = new Map();
+    if (heatmapStats) {
+      for (const st of heatmapStats) statByChar.set(st.key_char, st);
+    }
+
     const stage = document.createElement('div');
     stage.className = 'keyboard-stage';
+    if (heatmapStats) stage.style.padding = '0.25rem 0';
 
     const wrap = document.createElement('div');
     wrap.className = 'keyboard-wrap';
@@ -193,11 +199,27 @@ export class KeyboardRenderer {
       rowEl.className = 'kb-row';
 
       for (const keyDef of row) {
-        const keyEl = document.createElement('div');
+        const keyEl = document.createElement(onKeyClick && !keyDef.modifier ? 'button' : 'div');
+        if (keyEl.tagName === 'BUTTON') keyEl.type = 'button';
         keyEl.className = 'kb-key';
         keyEl.style.setProperty('--kw', String(keyDef.width || 1));
         if (keyDef.modifier) keyEl.classList.add('is-modifier');
         if (keyDef.bump) keyEl.classList.add('is-bump');
+
+        if (heatmapStats && !keyDef.modifier) {
+          const ch = keyDef.code === 'Space' ? ' ' : keyDef.label;
+          const st = statByChar.get(ch);
+          if (st && st.attempts > 0) {
+            if (st.weakness_score >= 0.25 || st.ema_accuracy < 88) keyEl.classList.add('heat-bad');
+            else if (st.weakness_score >= 0.12 || st.ema_accuracy < 94) keyEl.classList.add('heat-warn');
+            else keyEl.classList.add('heat-good');
+          }
+          if (selectedKey === ch) keyEl.classList.add('heat-selected');
+          if (onKeyClick) {
+            keyEl.classList.add('is-clickable');
+            keyEl.addEventListener('click', () => onKeyClick(ch, st || null));
+          }
+        }
 
         if (keyDef.shiftLabel && !/^[A-Z]$/.test(keyDef.shiftLabel)) {
           const shiftSpan = document.createElement('span');
