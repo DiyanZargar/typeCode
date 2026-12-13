@@ -1,30 +1,34 @@
 # TypeCode
 
-**TypeCode** is a minimal, local-first adaptive touch-typing studio built with **Python**, **FastAPI**, **SQLite**, and a **modular vanilla ES6 frontend**.
+**TypeCode** is a minimal, ultra-lightweight, local-first adaptive touch-typing studio built with **Python**, **FastAPI**, **SQLite**, and a **modular vanilla ES6 frontend**.
 
-It combines a distraction-free Monkeytype-style Playground, a 600-lesson 10-finger curriculum, and a deterministic (zero-AI) self-learning engine that detects recurring substitution patterns and unusual key hesitation pauses—automatically tailoring your next round to strengthen weak keys.
+It combines a distraction-free Monkeytype-style **Playground**, a **600-lesson sequential 10-finger curriculum**, **interactive Progress & Weakness Graphs**, and a deterministic (zero-AI) self-learning engine that detects recurring substitution patterns, key hesitations, and word-level pauses—automatically tailoring your next round.
 
 ---
 
-## Highlights
+## Key Features
 
 - **Minimal, Sidebar-Free UI**
-  - Lands on a clean **Home** dashboard with **Lessons** and **Playground** entry cards, Time Spent rings, Speed bar charts, and Accuracy/Coverage stats.
-  - Contextual `← Back` navigation remembers where you came from (including opening Settings from Playground or inside a Lesson) and preserves your route across page reloads via URL hash routing.
+  - Lands on a clean **Home** dashboard with **Playground** first and **Lessons** (`Start` / `Continue`) second, plus **Graphs**, Time Spent rings, Speed bar charts, and Accuracy/Coverage stats.
+  - Contextual `← Back` navigation remembers where you came from (e.g., opening Settings from Playground returns to Playground; Back from a Lesson returns to Home) and preserves your route across reloads via URL hash routing (`#home`, `#playground`, `#lessons/lesson-001`, `#graphs`, `#settings`).
 - **Silent Self-Learning Engine (Zero AI)**
   - **Pattern Filtering:** Ignores isolated one-off typos (`1×`) so occasional slips never hijack your practice.
-  - **Substitution & Hesitation Detection:** Tracks recurring character substitutions (e.g., typing `v` instead of `c`, or `w` instead of `e`) and flags **unusual key hesitation pauses** (`> 2.1×` your personal median keystroke latency).
+  - **Substitutions, Key Hesitations & Word Pauses:** Tracks recurring character substitutions (e.g., typing `v` instead of `c`, `w` instead of `e`), unusual key hesitation pauses (`> 2.1×` your personal median keystroke latency), and word-level pauses (`word_stats`).
   - **Automatic Next-Round Adaptation:** Playground (`words` & `time` modes) silently blends targeted real words and pronounceable phonotactic pseudo-words into your next round.
-- **10-Stage, 600-Lesson Curriculum**
-  - Progresses systematically from **2 index fingers (`F` & `J`)** to **4, 6, and all 10 fingers**, plus `Shift`, `Tab`, `Enter`, `Backspace`, numbers (`1–0`), punctuation, code pipelines (`|`) & brackets, and adaptive mastery.
-- **Transparent Minimal Keyboard & Translucent Hands**
-  - Toggleable virtual keyboard and anatomically contoured translucent SVG hands (`Both`, `Left`, `Right`, or `Off`) in both **Playground** and **Lessons**.
+- **Sequential Locked 10-Finger Curriculum (600 Lessons)**
+  - One unified sequential path (`Lesson 1` → `Lesson 600`) where each lesson is **locked** (`🔒`) until you pass the previous one.
+  - Progresses systematically from **2 index fingers (`F` & `J`, `G`, `H`)** → **3, 4, 5, 6, 7, and all 10 fingers**, then `Shift` capitals, `Tab`/`Enter`/`Backspace`, numbers (`1–0`), prose punctuation, code pipelines (`|`) & brackets, and adaptive mastery.
+- **Interactive Progress & Weakness Graphs (`#graphs`)**
+  - Top **Weakness Focus Dropdown** (`All Weaknesses`, `Keys & Substitutions`, `Words with Pauses`) + timeframe filter (`All`, `7d`, `20d`, `30d`) dynamically updating every KPI card and chart on the page.
+  - Includes **Speed & Accuracy Over Time** (with hover tooltips), **Mistakes Dropping Over Time**, **Before vs After Comparison**, and an **Interactive Keyboard Heatmap** paired with **Baseline → Current** improvement charts.
+- **Transparent Virtual Keyboard & Animated Translucent Hands**
+  - Toggleable minimal keyboard and anatomically contoured translucent SVG hands (`Both`, `Left`, `Right`, or `Off`) with live **finger reach and key-tap animations** in both **Playground** and **Lessons**.
 - **Creamy Gasket-Mounted Keyboard Audio**
-  - Zero-dependency Web Audio synthesizer producing a deep, thocky PBT bottom-out sound with deeper stabilizer resonance on `Space`, `Enter`, and `Backspace`.
+  - Zero-dependency Web Audio synthesizer modeled after linear PBT mechanical switches (e.g. Aula F75 Pro), with deeper stabilizer thock on `Space`, `Enter`, and `Backspace`.
 - **Modular Themes (Separate Files)**
   - Defaults to **Vira Forest** (`themes/vira-forest.json`), with 11 additional themes (`vira-carbon`, `vira-ocean`, `bushido`, `serika-dark`, `botanical`, `nord`, `dracula`, `catppuccin-mocha`, `gruvbox-dark`, `tokyo-night`, `paper-light`) discovered dynamically from `themes/`.
-- **Lightweight SQLite Storage & Auto-Compaction**
-  - Stores compact EMA aggregates instead of unbounded raw keystroke logs, with WAL mode, `INCREMENTAL` auto-vacuum, and automatic periodic pruning.
+- **Low-Resource Footprint**
+  - Runs on a single Uvicorn `asyncio` worker (~`0.0%` idle CPU, ~`41–48 MB` RAM) backed by a compact SQLite database (`WAL` + `INCREMENTAL` auto-vacuum + automatic periodic pruning).
 
 ---
 
@@ -33,74 +37,95 @@ It combines a distraction-free Monkeytype-style Playground, a 600-lesson 10-fing
 ```text
 typecode/
 ├── config/
-│   ├── defaults.json              # Externalized app, retention, adaptive & practice config
+│   ├── defaults.json              # App, retention, adaptive & practice config
 │   └── settings.py                # Typed settings loader with env overrides
 ├── data/
-│   ├── curriculum_blueprint.json  # 10-stage, 600-lesson progression definition
+│   ├── curriculum_blueprint.json  # Sequential 600-lesson 2->10 finger progression
 │   ├── keyboard_layout.json       # Full ANSI QWERTY geometry & finger assignments
 │   ├── quotes.json                # Curated passages for Quote mode
 │   └── words_en.json              # Vocabulary + phonotactic onset/nucleus/coda tables
 ├── themes/                        # Independent JSON theme files (Vira Forest default)
+├── deploy/
+│   └── typecode.service.template  # Linux systemd unit template
+├── scripts/
+│   ├── setup.sh                   # One-command dependency sync + startup registration
+│   └── service.sh                 # Cross-platform service manager (systemd / launchd)
 ├── backend/
 │   ├── core/                      # BaseRepository, BaseAnalyzer, BaseGenerator, DatabaseManager, ThemeRegistry
 │   ├── models/                    # Pydantic request/response schemas
-│   ├── repositories/              # User, Session, Telemetry, and Lesson SQLite repositories
+│   ├── repositories/              # User, Session, Telemetry (key/confusion/bigram/word), Lesson repos
 │   ├── engines/                   # AdaptiveEngine, WordPracticeGenerator, LessonGenerator, RetentionManager
 │   ├── api/                       # FastAPI routers (users, practice, sessions, lessons, themes, maintenance)
-│   └── main.py                    # FastAPI application factory
+│   └── main.py                    # FastAPI app factory + no-store static cache middleware
 ├── frontend/
 │   ├── css/                       # Modular tokens, base layout, components, keyboard & view styles
 │   └── js/                        # ES6 modules (app, api, themeManager, audioEngine, typingEngine, keyboardRenderer, views)
 ├── tests/                         # Pytest suite covering adaptive logic, generators, retention & API
-├── run.py                         # Local Uvicorn launcher
+├── run.py                         # Local Uvicorn entry point
 └── pyproject.toml
 ```
 
 ---
 
-## 10-Finger Curriculum Overview
+## Sequential Curriculum Progression (600 Lessons)
 
-| Stage | Focus | Lessons |
+| Phase | Progression | Lessons |
 | :---: | :--- | :---: |
-| **1** | **2 Fingers:** Index Anchors (`F`, `J`, `G`, `H`, `R`, `U`, `T`, `Y`, `V`, `B`, `N`, `M`) | 50 |
-| **2** | **4 Fingers:** Add Middle Fingers (`D`, `K`, `E`, `I`, `C`, `,`) | 60 |
-| **3** | **6 Fingers:** Add Ring Fingers (`S`, `L`, `W`, `O`, `X`, `.`) | 70 |
-| **4** | **8/10 Fingers:** Pinkies & Full Alphabet (`A`, `;`, `Q`, `P`, `Z`, `/`) | 70 |
-| **5** | **Capitals:** Opposite-Hand `Shift` & CamelCase | 60 |
-| **6** | **Control Keys:** `Tab`, `Enter`, & `Backspace` Recovery | 50 |
-| **7** | **Number Row:** Left Digits (`1–5`), Right Digits (`6–0`), Mixed | 60 |
-| **8** | **Punctuation:** Prose, Contractions, Colons, Quotes | 60 |
-| **9** | **Code Symbols:** Pipelines (`\|`), Brackets (`() [] {}`), Operators | 70 |
-| **10** | **Mastery:** Double Letters, Pseudo-Words & Adaptive Flow | 50 |
+| **1** | **2 Fingers:** Index Anchors (`F`, `J`, `G`, `H`, `R`, `U`, `T`, `Y`, `V`, `B`, `N`, `M`) | 55 |
+| **2** | **3 Fingers:** Add Left Middle (`D`, `E`, `C`) | 30 |
+| **3** | **4 Fingers:** Add Right Middle (`K`, `I`, `,`) | 45 |
+| **4** | **5 Fingers:** Add Left Ring (`S`, `W`, `X` & `E/W` control) | 40 |
+| **5** | **6 Fingers:** Add Right Ring (`L`, `O`, `.`) | 45 |
+| **6** | **7 Fingers:** Add Left Pinky (`A`, `Q`, `Z`) | 45 |
+| **7** | **10 Fingers:** Add Right Pinky (`;`, `P`, `/`) & Full Alphabet | 50 |
+| **8** | **Capitals & Control Keys:** Opposite-Hand `Shift`, `Tab`, `Enter`, `Backspace` | 80 |
+| **9** | **Numbers, Punctuation & Symbols:** `1–0`, Prose Punctuation, Pipelines (`\|`), Brackets | 140 |
+| **10** | **Fluency & Mastery:** Double Letters, Pseudo-Words & Adaptive Drills | 70 |
 
 ---
 
-## Quick Start
+## Bash Scripts & Background Startup Service
 
-### Option 1: Automatic Startup Service (Recommended)
+TypeCode ships with bash automation so it starts automatically on boot/login and stays running quietly in the background without opening a terminal every time.
 
-Run once after cloning to install dependencies and enable **TypeCode** to start automatically on boot/login:
+### First-Time Setup (`scripts/setup.sh`)
 
 ```bash
 ./scripts/setup.sh
 ```
 
-Then open **http://127.0.0.1:8080** anytime—no manual terminal launch needed.
+What `scripts/setup.sh` does:
+1. Checks for `uv` (and installs it if missing).
+2. Runs `uv sync` to create `.venv` and install Python dependencies.
+3. Checks `storage/.autostart_disabled`—if you have not explicitly disabled autostart, it runs `./scripts/service.sh enable`.
 
-Manage the background service anytime:
+### Service Control (`scripts/service.sh`)
+
+`scripts/service.sh` automatically detects your OS and manages the native service supervisor:
+
+- **Linux (`systemd`):** Renders `deploy/typecode.service.template` to `/etc/systemd/system/typecode.service` and runs `systemctl` (`Restart=always`, `WantedBy=multi-user.target`).
+- **macOS (`launchd`):** Writes `~/Library/LaunchAgents/com.typecode.server.plist` (`RunAtLoad=true`, `KeepAlive=true`) and manages it with `launchctl` (`storage/typecode-service.log`).
 
 ```bash
-# Linux (systemd) or macOS (launchd)
-./scripts/service.sh status
-./scripts/service.sh disable   # Stop and disable startup launch
-./scripts/service.sh enable    # Re-enable and start on boot
-
-# Or directly on Linux with systemd:
-sudo systemctl enable --now typecode
-sudo systemctl disable --now typecode
+./scripts/service.sh enable    # Install, start now, and enable on boot/login
+./scripts/service.sh disable   # Stop now and disable startup launch (creates storage/.autostart_disabled)
+./scripts/service.sh start     # Start the background service
+./scripts/service.sh stop      # Stop the background service
+./scripts/service.sh restart   # Restart the background service
+./scripts/service.sh status    # Print current service status
 ```
 
-### Option 2: Manual Foreground Run
+Direct `systemctl` equivalents on Linux (once enabled via `./scripts/service.sh enable`):
+
+```bash
+sudo systemctl status typecode
+sudo systemctl disable --now typecode   # Stop & disable startup
+sudo systemctl enable --now typecode    # Re-enable & start on boot
+```
+
+---
+
+## Manual Run & Configuration
 
 ```bash
 uv sync
@@ -109,12 +134,14 @@ uv run python run.py
 
 Open **http://127.0.0.1:8080** in your browser.
 
-### Environment Overrides (Optional)
+### Environment Variables (Optional)
 
-- `TYPECODE_HOST` (default `127.0.0.1`)
-- `TYPECODE_PORT` (default `8080`)
-- `TYPECODE_STORAGE_DIR` (default `./storage`)
-- `TYPECODE_DB_PATH` (default `./storage/typecode.db`)
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `TYPECODE_HOST` | `127.0.0.1` | Bind host address |
+| `TYPECODE_PORT` | `8080` | Bind HTTP port |
+| `TYPECODE_STORAGE_DIR` | `./storage` | Directory for SQLite DB & service logs |
+| `TYPECODE_DB_PATH` | `./storage/typecode.db` | Explicit path to the SQLite database file |
 
 ---
 
