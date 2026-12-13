@@ -117,6 +117,7 @@ export function mountTypingWidget(rootEl, {
   `;
 
   const arenaEl = rootEl.querySelector('[data-role="arena"]');
+  const liveMetersEl = rootEl.querySelector('.live-meters');
   const inputEl = rootEl.querySelector('.typing-hidden-input');
   const wordsEl = rootEl.querySelector('[data-role="words"]');
   const kbMount = rootEl.querySelector('[data-role="kb-mount"]');
@@ -163,6 +164,10 @@ export function mountTypingWidget(rootEl, {
   }
 
   async function handleComplete(summary) {
+    inputEl.disabled = true;
+    inputEl.blur();
+    arenaEl.hidden = true;
+    liveMetersEl.hidden = true;
     kbMount.innerHTML = '';
     handsPopover.hidden = true;
     hintsEl.style.display = 'none';
