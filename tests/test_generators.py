@@ -65,8 +65,8 @@ def test_lesson_generator_builds_600_lessons_across_10_stages() -> None:
     assert stages[0]["finger_count"] == 2
     assert lessons[0]["target_keys"][:2] == ["f", "j"]
 
-    # Check Stage 6 (Tab + Enter) and Stage 9 (pipeline '|') generate cleanly
-    stage6_lessons = [l for l in lessons if l["stage_id"] == "stage-06"]
-    stage9_lessons = [l for l in lessons if l["stage_id"] == "stage-09"]
-    assert any("\t" in lgen.generate(l["id"])["text"] for l in stage6_lessons)
-    assert any("|" in lgen.generate(l["id"])["text"] for l in stage9_lessons)
+    # Check Phase 8 (Tab + Enter) and Phase 9 (pipeline '|') generate cleanly
+    phase8_lessons = [l for l in lessons if l["stage_id"] == "phase-08"]
+    phase9_lessons = [l for l in lessons if l["stage_id"] == "phase-09"]
+    assert any("\t" in lgen.generate(l["id"])["text"] for l in phase8_lessons)
+    assert any("|" in lgen.generate(l["id"])["text"] for l in phase9_lessons)

@@ -1,11 +1,11 @@
-/** 10-Stage 600-Lesson Curriculum + Focused Lesson Studio with Toggleable Virtual Keyboard. */
+/** Sequential Step-by-Step Lesson Studio + Toggleable Locked/Unlocked Lessons List. */
 
 import { api } from '../api.js';
 import { escapeHtml, mountTypingWidget } from '../typingWidget.js';
 
 export async function renderLessonsView(container, ctx, params = {}) {
   let activeWidget = null;
-  let currentStageId = params.stageId || null;
+  let activeLessonId = params.lessonId || null;
 
   function cleanupWidget() {
     if (activeWidget) {
@@ -14,83 +14,53 @@ export async function renderLessonsView(container, ctx, params = {}) {
     }
   }
 
-  async function showStages() {
-    cleanupWidget();
-    currentStageId = null;
-    ctx.setCurrentParams({});
-    ctx.setBackHandler(null); // Top back goes to Home
-
-    const data = await api.get(`/api/lessons/${ctx.userId}/stages`);
-    container.innerHTML = `
-      <div class="dash-header">
-        <div>
-          <h1 style="font-size:1.55rem; font-weight:700;">10-Finger Curriculum</h1>
-          <p style="color:var(--text-muted); font-size:0.9rem; margin-top:0.2rem;">
-            ${data.total} progressive lessons from 2 index fingers (F &amp; J) to full 10-finger mastery.
-          </p>
-        </div>
-        <span class="pill pill-accent">${data.completed} / ${data.total} Completed</span>
-      </div>
-
-      <div class="stages-grid">
-        ${data.stages.map((st) => `
-          <article class="card stage-card">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-              <span class="pill">Stage ${st.order} • ${st.finger_count} Fingers</span>
-              <span style="font-size:0.82rem; color:var(--text-muted);">${st.completed_count}/${st.lesson_count}</span>
-            </div>
-            <h2 style="font-size:1.08rem; font-weight:700;">${escapeHtml(st.title)}</h2>
-            <p style="font-size:0.86rem; color:var(--text-muted); flex:1;">${escapeHtml(st.subtitle)}</p>
-            <progress max="${st.lesson_count}" value="${st.completed_count}" style="inline-size:100%;"></progress>
-            <div style="display:flex; gap:0.5rem; margin-top:0.25rem;">
-              <button type="button" class="btn btn-primary btn-sm" data-open-stage="${escapeHtml(st.id)}">
-                Open Stage (${st.lesson_count} lessons)
-              </button>
-            </div>
-          </article>
-        `).join('')}
-      </div>
-    `;
-
-    container.querySelectorAll('[data-open-stage]').forEach((btn) => {
-      btn.addEventListener('click', () => showStageLessons(btn.dataset.openStage));
-    });
+  async function resolveCurrentLessonId() {
+    const { lessons } = await api.get(`/api/lessons/${ctx.userId}`);
+    const nextUnlocked = lessons.find((l) => l.unlocked && !l.completed);
+    return (nextUnlocked || lessons[lessons.length - 1] || lessons[0]).id;
   }
 
-  async function showStageLessons(stageId) {
+  async function showLessonsList() {
     cleanupWidget();
-    currentStageId = stageId;
-    ctx.setCurrentParams({ stageId });
-    ctx.setBackHandler(() => showStages());
+    // Clicking Back from the list returns to the active lesson
+    ctx.setBackHandler(() => openLesson(activeLessonId));
 
-    const [{ lessons }, stageMeta] = await Promise.all([
-      api.get(`/api/lessons/${ctx.userId}?stage_id=${encodeURIComponent(stageId)}`),
-      api.get(`/api/lessons/${ctx.userId}/stages`),
-    ]);
-    const stage = stageMeta.stages.find((s) => s.id === stageId);
+    const { lessons } = await api.get(`/api/lessons/${ctx.userId}`);
+    const completedCount = lessons.filter((l) => l.completed).length;
 
     container.innerHTML = `
       <div class="dash-header">
         <div>
-          <h1 style="font-size:1.45rem; font-weight:700;">${stage ? escapeHtml(stage.title) : 'Lessons'}</h1>
+          <h1 style="font-size:1.5rem; font-weight:700;">Lessons</h1>
           <p style="color:var(--text-muted); font-size:0.88rem; margin-top:0.2rem;">
-            ${stage ? escapeHtml(stage.subtitle) : ''}
+            Sequential progression — clear each lesson to unlock the next.
           </p>
         </div>
-        <span class="pill pill-accent">${lessons.filter((l) => l.completed).length} / ${lessons.length} Done</span>
+        <div style="display:flex; gap:0.5rem; align-items:center;">
+          <span class="pill pill-accent">${completedCount} / ${lessons.length} Cleared</span>
+          <button type="button" class="btn btn-sm" id="btn-back-to-active">Resume Current</button>
+        </div>
       </div>
 
-      <div class="lessons-grid">
+      <div class="lessons-grid" id="seq-lessons-grid">
         ${lessons.map((lesson) => {
           const stars = `${'★'.repeat(lesson.stars)}${'☆'.repeat(3 - lesson.stars)}`;
+          const isLocked = !lesson.unlocked;
+          const isCurrent = lesson.id === activeLessonId;
           return `
-            <button type="button" class="lesson-tile" data-open-lesson="${escapeHtml(lesson.id)}">
+            <button type="button" class="lesson-tile"
+              data-open-lesson="${escapeHtml(lesson.id)}"
+              data-unlocked="${lesson.unlocked}"
+              style="${isLocked ? 'opacity:0.45; cursor:not-allowed;' : ''}${isCurrent ? 'border-color:var(--accent);' : ''}">
               <div style="display:flex; justify-content:space-between; align-items:center; inline-size:100%;">
                 <span style="font-family:var(--font-mono); font-size:0.78rem; color:var(--text-muted);">#${lesson.order}</span>
-                <span class="lesson-stars">${stars}</span>
+                ${isLocked
+                  ? `<span style="font-size:0.78rem; color:var(--text-sub);" aria-label="Locked">🔒 Locked</span>`
+                  : `<span class="lesson-stars">${stars}</span>`
+                }
               </div>
-              <strong style="font-size:0.95rem;">${escapeHtml(lesson.title)}</strong>
-              <span style="font-size:0.78rem; color:var(--text-muted);">
+              <strong style="font-size:0.92rem;">${escapeHtml(lesson.title)}</strong>
+              <span style="font-size:0.76rem; color:var(--text-muted);">
                 ${lesson.min_accuracy}% acc • ${lesson.target_wpm} wpm${lesson.best_wpm > 0 ? ` • Best ${Math.round(lesson.best_wpm)}` : ''}
               </span>
             </button>
@@ -99,18 +69,42 @@ export async function renderLessonsView(container, ctx, params = {}) {
       </div>
     `;
 
+    container.querySelector('#btn-back-to-active').addEventListener('click', () => {
+      openLesson(activeLessonId);
+    });
+
     container.querySelectorAll('[data-open-lesson]').forEach((btn) => {
-      btn.addEventListener('click', () => openLesson(btn.dataset.openLesson));
+      btn.addEventListener('click', () => {
+        if (btn.dataset.unlocked !== 'true') {
+          ctx.toast('Clear the previous lesson first to unlock this one.');
+          return;
+        }
+        openLesson(btn.dataset.openLesson);
+      });
     });
   }
 
   async function openLesson(lessonId) {
     cleanupWidget();
-    const payload = await api.get(`/api/lessons/${ctx.userId}/${lessonId}/start`);
+    // Top Back button always returns straight to Home from an active lesson
+    ctx.setBackHandler(null);
+
+    let targetId = lessonId || activeLessonId;
+    if (!targetId) {
+      targetId = await resolveCurrentLessonId();
+    }
+
+    let payload;
+    try {
+      payload = await api.get(`/api/lessons/${ctx.userId}/${targetId}/start`);
+    } catch {
+      targetId = await resolveCurrentLessonId();
+      payload = await api.get(`/api/lessons/${ctx.userId}/${targetId}/start`);
+    }
+
     const lesson = payload.lesson;
-    currentStageId = lesson.stage_id;
-    ctx.setCurrentParams({ stageId: lesson.stage_id, lessonId });
-    ctx.setBackHandler(() => showStageLessons(lesson.stage_id));
+    activeLessonId = lesson.id;
+    ctx.setCurrentParams({ lessonId: lesson.id });
 
     const keyTags = (lesson.target_keys || [])
       .slice(0, 8)
@@ -123,9 +117,18 @@ export async function renderLessonsView(container, ctx, params = {}) {
     container.innerHTML = `
       <div class="playground-shell">
         <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.75rem; margin-bottom:1.15rem;">
-          <div>
-            <div style="font-size:0.78rem; color:var(--text-muted);">Stage ${lesson.stage_order} • Lesson ${lesson.order}</div>
-            <h1 style="font-size:1.3rem; font-weight:700;">${escapeHtml(lesson.title)}</h1>
+          <div style="display:flex; align-items:center; gap:0.85rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" id="btn-open-lessons-list">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/>
+                <line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>
+              </svg>
+              <span>Lessons</span>
+            </button>
+            <div>
+              <div style="font-size:0.76rem; color:var(--text-muted);">Lesson ${lesson.order} • Pass ≥ ${lesson.min_accuracy}%</div>
+              <h1 style="font-size:1.25rem; font-weight:700;">${escapeHtml(lesson.title)}</h1>
+            </div>
           </div>
           <div style="display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center;">${keyTags}</div>
         </div>
@@ -134,12 +137,17 @@ export async function renderLessonsView(container, ctx, params = {}) {
       </div>
     `;
 
+    container.querySelector('#btn-open-lessons-list').addEventListener('click', () => {
+      showLessonsList();
+    });
+
     activeWidget = mountTypingWidget(container.querySelector('#lesson-widget-mount'), {
       userId: ctx.userId,
       mode: 'lesson',
       subMode: lesson.stage_id,
       lessonId: lesson.id,
       nextLessonId: payload.next_lesson_id,
+      minAccuracy: lesson.min_accuracy,
       promptData: payload,
       durationLimit: 0,
       boxed: true,
@@ -147,19 +155,12 @@ export async function renderLessonsView(container, ctx, params = {}) {
       defaultShowKeyboard: true,
       keyboardLayout: ctx.config.keyboard_layout,
       audio: ctx.audio,
-      onRestart: () => openLesson(lessonId),
+      onRestart: () => openLesson(lesson.id),
       onNextLesson: (nextId) => openLesson(nextId),
       onBackHome: () => ctx.navigate('dashboard'),
     });
   }
 
-  if (params.lessonId) {
-    await openLesson(params.lessonId);
-  } else if (currentStageId) {
-    await showStageLessons(currentStageId);
-  } else {
-    await showStages();
-  }
-
+  await openLesson(activeLessonId);
   return cleanupWidget;
 }

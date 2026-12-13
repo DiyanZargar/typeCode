@@ -42,9 +42,14 @@ def start_lesson(user_id: int, lesson_id: str, c: AppContainer = Depends(get_con
     lesson = c.lesson_generator.get_lesson(lesson_id)
     if not lesson:
         raise HTTPException(status_code=404, detail="Lesson not found")
+    progress = c.lesson_repo.get_progress_map(user_id)
+    if not c.lesson_generator.is_lesson_unlocked(lesson_id, progress):
+        raise HTTPException(
+            status_code=403,
+            detail=f"Lesson {lesson['order']} is locked. Clear Lesson {lesson['order'] - 1} first.",
+        )
     weakness = c.adaptive_engine.analyze(user_id)
     generated = c.lesson_generator.generate(lesson_id=lesson_id, weakness_profile=weakness)
-    # Include next lesson ID for seamless flow
     next_order = int(lesson["order"]) + 1
     next_lesson_id = f"lesson-{next_order:03d}" if c.lesson_generator.get_lesson(f"lesson-{next_order:03d}") else None
     return {**generated, "next_lesson_id": next_lesson_id}

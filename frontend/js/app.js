@@ -88,7 +88,6 @@ class TypeCodeApp {
     if (raw === 'lessons') return { view: 'lessons', params: {} };
     if (raw.startsWith('lessons/')) {
       const target = decodeURIComponent(raw.slice('lessons/'.length));
-      if (target.startsWith('stage-')) return { view: 'lessons', params: { stageId: target } };
       if (target.startsWith('lesson-')) return { view: 'lessons', params: { lessonId: target } };
       return { view: 'lessons', params: {} };
     }

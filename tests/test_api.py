@@ -30,12 +30,15 @@ def test_full_learning_loop_end_to_end(client) -> None:
     assert stages.status_code == 200
     assert stages.json()["total"] == 600
 
-    # Start Lesson 1 (F & J index anchor)
+    # Lesson 1 is unlocked; Lesson 2 is locked until Lesson 1 is cleared
     lesson_start = client.get(f"/api/lessons/{uid}/lesson-001/start")
     assert lesson_start.status_code == 200
     assert lesson_start.json()["next_lesson_id"] == "lesson-002"
 
-    # Submit session with recurring c->v slips + hesitation pauses on w
+    locked_start = client.get(f"/api/lessons/{uid}/lesson-002/start")
+    assert locked_start.status_code == 403
+
+    # Submit session passing Lesson 1 + recurring c->v slips + hesitation pauses on w
     submit = client.post(
         "/api/sessions",
         json={
@@ -66,6 +69,10 @@ def test_full_learning_loop_end_to_end(client) -> None:
     )
     assert submit.status_code == 201
     assert submit.json()["lesson_progress"]["completed"] == 1
+
+    # Lesson 2 is now unlocked after clearing Lesson 1
+    unlocked_start = client.get(f"/api/lessons/{uid}/lesson-002/start")
+    assert unlocked_start.status_code == 200
 
     # Next Playground prompt automatically adapts to c/v/w without user selecting an "adaptive" mode
     next_prompt = client.post(

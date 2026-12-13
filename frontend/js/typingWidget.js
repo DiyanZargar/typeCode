@@ -11,6 +11,7 @@ export function mountTypingWidget(rootEl, {
   subMode = 'standard',
   lessonId = null,
   nextLessonId = null,
+  minAccuracy = 94.0,
   promptData,
   durationLimit = 0,
   boxed = false,
@@ -194,9 +195,12 @@ export function mountTypingWidget(rootEl, {
         bigram_stats: summary.bigram_stats,
       });
 
+      const passedLesson = Boolean(resp.lesson_progress?.completed);
       const lessonBadge = resp.lesson_progress
-        ? `<div class="results-meta-item"><span class="results-hero-label">lesson</span><span class="results-meta-val" style="color:var(--warning);">${'★'.repeat(resp.lesson_progress.stars)}${'☆'.repeat(3 - resp.lesson_progress.stars)}</span></div>`
+        ? `<div class="results-meta-item"><span class="results-hero-label">${passedLesson ? 'cleared' : `need ${minAccuracy}%`}</span><span class="results-meta-val" style="color:${passedLesson ? 'var(--warning)' : 'var(--error)'};">${passedLesson ? `${'★'.repeat(resp.lesson_progress.stars)}${'☆'.repeat(3 - resp.lesson_progress.stars)}` : 'locked'}</span></div>`
         : '';
+
+      const canAdvanceLesson = Boolean(lessonId && nextLessonId && onNextLesson && passedLesson);
 
       const speedChartSvg = buildSpeedCurveSvg(
         summary.wpm_samples?.length ? summary.wpm_samples : [summary.wpm, summary.wpm],
@@ -247,16 +251,27 @@ export function mountTypingWidget(rootEl, {
           </div>
 
           <div class="results-actions-row">
-            ${nextLessonId && onNextLesson
-              ? `<button type="button" class="btn btn-primary" data-role="next-lesson">Next Lesson →</button>`
+            ${lessonId
+              ? (canAdvanceLesson
+                  ? `<button type="button" class="btn btn-primary" data-role="next-lesson">Next Lesson →</button>`
+                  : `<button type="button" class="btn btn-primary" data-role="repeat-session">Repeat to Unlock Next</button>`)
               : `<button type="button" class="btn btn-primary" data-role="next-round">Next Round →</button>`
             }
-            <button type="button" class="icon-toggle-btn" data-role="repeat-session" title="Repeat">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>
-              </svg>
-              <span>Repeat</span>
-            </button>
+            ${lessonId && canAdvanceLesson ? `
+              <button type="button" class="icon-toggle-btn" data-role="repeat-session" title="Repeat">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>
+                </svg>
+                <span>Repeat</span>
+              </button>
+            ` : (!lessonId ? `
+              <button type="button" class="icon-toggle-btn" data-role="repeat-session" title="Repeat">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>
+                </svg>
+                <span>Repeat</span>
+              </button>
+            ` : '')}
             ${onBackHome ? `
               <button type="button" class="icon-toggle-btn" data-role="back-home" title="Home">
                 <span>Home</span>

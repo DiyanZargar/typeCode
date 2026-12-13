@@ -248,9 +248,9 @@ class LessonGenerator(BaseGenerator):
                 track = tracks[min(len(tracks) - 1, (idx * len(tracks)) // lesson_count)]
                 track_step = (idx % max(1, lesson_count // len(tracks))) + 1
                 lesson_id = f"lesson-{global_order:03d}"
-                # Ramp word count and speed smoothly across each stage
-                word_count = 20 + min(26, (idx * 24) // max(1, lesson_count - 1))
-                target_wpm = base_wpm + ((idx * 16) // max(1, lesson_count - 1))
+                # Make each lesson a comfortable medium length (~36-50 tokens)
+                word_count = 36 + min(14, (idx * 14) // max(1, lesson_count - 1))
+                target_wpm = base_wpm + ((idx * 14) // max(1, lesson_count - 1))
 
                 lesson = {
                     "id": lesson_id,
@@ -311,10 +311,17 @@ class LessonGenerator(BaseGenerator):
         progress_map: dict[str, dict[str, Any]],
         stage_id: str | None = None,
     ) -> list[dict[str, Any]]:
-        source = [l for l in self.lessons if l["stage_id"] == stage_id] if stage_id else self.lessons
         enriched: list[dict[str, Any]] = []
-        for lesson in source:
+        prev_completed = True
+        for lesson in self.lessons:
             prog = progress_map.get(lesson["id"], {})
+            completed = bool(prog.get("completed", 0))
+            unlocked = prev_completed or completed
+            prev_completed = completed
+
+            if stage_id and lesson["stage_id"] != stage_id:
+                continue
+
             enriched.append(
                 {
                     "id": lesson["id"],
@@ -332,10 +339,23 @@ class LessonGenerator(BaseGenerator):
                     "best_wpm": float(prog.get("best_wpm", 0.0)),
                     "best_accuracy": float(prog.get("best_accuracy", 0.0)),
                     "stars": int(prog.get("stars", 0)),
-                    "completed": bool(prog.get("completed", 0)),
+                    "completed": completed,
+                    "unlocked": unlocked,
                 }
             )
         return enriched
+
+    def is_lesson_unlocked(self, lesson_id: str, progress_map: dict[str, dict[str, Any]]) -> bool:
+        lesson = self._by_id.get(lesson_id)
+        if not lesson:
+            return False
+        order = int(lesson["order"])
+        if order <= 1:
+            return True
+        if progress_map.get(lesson_id, {}).get("completed"):
+            return True
+        prev_id = f"lesson-{order - 1:03d}"
+        return bool(progress_map.get(prev_id, {}).get("completed"))
 
     def get_lesson(self, lesson_id: str) -> dict[str, Any] | None:
         return self._by_id.get(lesson_id)
