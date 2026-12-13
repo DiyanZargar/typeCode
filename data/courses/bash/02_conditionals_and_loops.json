@@ -1,0 +1,34 @@
+{
+  "topic": "Conditionals, Loops & Flag Parsing",
+  "days": "Days 6-10",
+  "lessons": [
+    {
+      "id": "sh-003",
+      "title": "Safe Line Iteration & File Checks",
+      "summary": "Inspect paths with [[ ... ]] and read files line by line without word splitting.",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\n\ntarget_file=\"${1:-README.md}\"\nif [[ ! -f \"$target_file\" ]]; then\n  echo \"Missing file: $target_file\" >&2\n  exit 1\nfi\n\ncount=0\nwhile IFS= read -r line; do\n  (( count += 1 ))\ndone < \"$target_file\"\necho \"Lines: $count\"",
+      "walkthrough": [
+        "[[ ! -f \"$target_file\" ]] safely checks for an existing regular file.",
+        "IFS= read -r preserves leading whitespace and literal backslashes.",
+        ">&2 sends validation errors to stderr instead of polluting stdout."
+      ],
+      "ai_concept": "Always write errors to >&2 so downstream pipes only receive valid output.",
+      "expected_output": "Lines: <line count of target file>",
+      "min_accuracy": 90
+    },
+    {
+      "id": "sh-004",
+      "title": "Clean CLI Subcommand Dispatch (case)",
+      "summary": "Build predictable CLI commands like start, stop, status with a case block.",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\n\ncmd=\"${1:-status}\"\ncase \"$cmd\" in\n  start)   echo \"Starting service...\" ;;\n  stop)    echo \"Stopping service...\" ;;\n  restart) echo \"Restarting service...\" ;;\n  status)  echo \"Service is healthy\" ;;\n  *)\n    echo \"Usage: $0 {start|stop|restart|status}\" >&2\n    exit 2\n    ;;\nesac",
+      "walkthrough": [
+        "case matches exact strings cleanly without fragile if/elif chains.",
+        "*) serves as the fallback branch rejecting unknown commands with exit code 2.",
+        "Exit codes (0 vs 2) make scripts composable in CI pipelines."
+      ],
+      "ai_concept": "Explicit usage messages + non-zero exit codes turn ad-hoc scripts into reliable CLIs.",
+      "expected_output": "Service is healthy (or Usage on invalid arg)",
+      "min_accuracy": 90
+    }
+  ]
+}

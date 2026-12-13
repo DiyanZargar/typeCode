@@ -1,0 +1,34 @@
+{
+  "topic": "Locks, Queues & Concurrency",
+  "days": "Days 22-25",
+  "lessons": [
+    {
+      "id": "pg-009",
+      "title": "Job Queue Claims with FOR UPDATE SKIP LOCKED",
+      "summary": "Let multiple worker processes dequeue distinct jobs safely without waiting or colliding.",
+      "code": "WITH next_job AS (\n  SELECT id\n  FROM background_jobs\n  WHERE status = 'pending' AND run_at <= NOW()\n  ORDER BY priority DESC, run_at ASC\n  FOR UPDATE SKIP LOCKED\n  LIMIT 1\n)\nUPDATE background_jobs j\nSET status = 'running', started_at = NOW()\nFROM next_job\nWHERE j.id = next_job.id\nRETURNING j.id, j.job_type, j.payload;",
+      "walkthrough": [
+        "FOR UPDATE locks only the selected row inside the transaction.",
+        "SKIP LOCKED skips rows locked by sibling workers instead of stalling.",
+        "CTE + UPDATE ... RETURNING claims and starts the job atomically."
+      ],
+      "ai_concept": "PostgreSQL SKIP LOCKED builds a zero-dependency transactional job queue with zero double-processing.",
+      "expected_output": "Single claimed job row exclusive to one worker",
+      "min_accuracy": 92
+    },
+    {
+      "id": "pg-010",
+      "title": "Full-Text Search with tsvector & websearch_to_tsquery",
+      "summary": "Build ranked full-text document search natively inside PostgreSQL without external engines.",
+      "code": "SELECT id, title,\n  ts_rank(search_tsv, query) AS relevance\nFROM articles,\n  websearch_to_tsquery('english', $1) AS query\nWHERE search_tsv @@ query\nORDER BY relevance DESC\nLIMIT 20;",
+      "walkthrough": [
+        "websearch_to_tsquery accepts user-friendly phrases, quotes, and minus exclusions safely.",
+        "@@ matches indexed tsvector columns using English stemming.",
+        "ts_rank orders best-matching documents at the top."
+      ],
+      "ai_concept": "Check whether native Postgres tsvector satisfies search needs before adding Elasticsearch overhead.",
+      "expected_output": "Top 20 stemmed articles ranked by relevance",
+      "min_accuracy": 92
+    }
+  ]
+}

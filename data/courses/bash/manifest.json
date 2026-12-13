@@ -1,0 +1,8 @@
+{
+  "id": "bash",
+  "name": "Bash Scripting",
+  "order": 7,
+  "badge": "SH",
+  "estimated_days": 30,
+  "tagline": "Strict shell scripting, safe quoting, bounded loops, arrays, traps, log pipelines, and automation."
+}

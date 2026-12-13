@@ -1,0 +1,34 @@
+{
+  "topic": "Strict Mode, Quoting & Bounded Counters",
+  "days": "Days 1-5",
+  "lessons": [
+    {
+      "id": "sh-001",
+      "title": "Safe Header & Quoted Expansions",
+      "summary": "Start every Bash script with strict error flags and always quote variable expansions.",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\n\nAPP_NAME=\"typecode\"\nLOG_DIR=\"${LOG_DIR:-./storage/logs}\"\nmkdir -p \"$LOG_DIR\"\nprintf '[%s] logging to %s\\n' \"$APP_NAME\" \"$LOG_DIR\"",
+      "walkthrough": [
+        "set -euo pipefail aborts on failing commands (-e), unset vars (-u), and broken pipes.",
+        "${VAR:-default} provides a fallback without mutating unset callers.",
+        "Double-quoting \"$LOG_DIR\" protects paths containing spaces."
+      ],
+      "ai_concept": "Unquoted variables and missing pipefail are the #1 root cause of destructive shell bugs.",
+      "expected_output": "[typecode] logging to ./storage/logs",
+      "min_accuracy": 90
+    },
+    {
+      "id": "sh-002",
+      "title": "Bounded Increment & Decrement (0-100)",
+      "summary": "Mutate an integer counter safely inside Bash arithmetic while enforcing 0..100 limits.",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\n\nvalue=0\nadjust_value() {\n  local delta=$1\n  (( value += delta )) || true\n  if (( value < 0 )); then value=0; fi\n  if (( value > 100 )); then value=100; fi\n}\nadjust_value 35\nadjust_value -50\necho \"Bounded value: $value\"",
+      "walkthrough": [
+        "(( ... )) || true prevents set -e from aborting when arithmetic evaluates to zero.",
+        "Clamping < 0 and > 100 guarantees value never drops negative or exceeds 100.",
+        "local delta=$1 keeps helper arguments scoped to the function."
+      ],
+      "ai_concept": "In set -euo pipefail scripts, (( x = 0 )) returns exit code 1—a classic Bash gotcha to catch early.",
+      "expected_output": "Bounded value: 0",
+      "min_accuracy": 90
+    }
+  ]
+}

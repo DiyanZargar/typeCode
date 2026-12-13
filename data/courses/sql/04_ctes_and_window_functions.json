@@ -1,0 +1,34 @@
+{
+  "topic": "CTEs & Window Functions",
+  "days": "Days 16-21",
+  "lessons": [
+    {
+      "id": "sql-007",
+      "title": "Readable CTEs & Latest-Row Deduplication",
+      "summary": "Pick each user's single latest login without collapsing rows using ROW_NUMBER().",
+      "code": "WITH ranked_logins AS (\n  SELECT user_id, ip_address, logged_in_at,\n    ROW_NUMBER() OVER (\n      PARTITION BY user_id\n      ORDER BY logged_in_at DESC\n    ) AS rn\n  FROM login_events\n)\nSELECT user_id, ip_address, logged_in_at\nFROM ranked_logins\nWHERE rn = 1;",
+      "walkthrough": [
+        "WITH ranked_logins creates a readable named step (CTE).",
+        "PARTITION BY user_id resets numbering per user.",
+        "WHERE rn = 1 returns the exact latest event row with all its columns intact."
+      ],
+      "ai_concept": "ROW_NUMBER() inside a CTE is the cleanest, safest pattern for 'latest N per group' queries.",
+      "expected_output": "One most recent login row per user",
+      "min_accuracy": 91
+    },
+    {
+      "id": "sql-008",
+      "title": "Running Totals & Period Deltas (LAG)",
+      "summary": "Track cumulative daily speed gains alongside change from the previous session.",
+      "code": "SELECT session_date, wpm,\n  LAG(wpm) OVER (ORDER BY session_date) AS prev_wpm,\n  wpm - LAG(wpm) OVER (ORDER BY session_date) AS wpm_delta,\n  SUM(chars_typed) OVER (\n    ORDER BY session_date\n    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n  ) AS cumulative_chars\nFROM daily_typing_stats;",
+      "walkthrough": [
+        "LAG(wpm) peeks at the previous ordered row without needing a self-join.",
+        "Window SUM() accumulates values while keeping individual daily rows visible.",
+        "ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW prevents tie duplicates."
+      ],
+      "ai_concept": "Explicit window frames eliminate subtle bugs when multiple rows share the same timestamp.",
+      "expected_output": "Daily WPM, delta from previous day, and running total",
+      "min_accuracy": 91
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "topic": "Aggregations, Grouping & HAVING",
+  "days": "Days 6-10",
+  "lessons": [
+    {
+      "id": "sql-003",
+      "title": "GROUP BY with NULL-Safe Aggregates",
+      "summary": "Summarize daily order revenue using COALESCE and safe division to avoid divide-by-zero.",
+      "code": "SELECT category,\n  COUNT(*) AS total_orders,\n  ROUND(SUM(COALESCE(amount_cents, 0)) / 100.0, 2) AS revenue_usd,\n  ROUND(AVG(COALESCE(discount_pct, 0)), 1) AS avg_discount\nFROM orders\nWHERE status = 'paid'\nGROUP BY category\nHAVING COUNT(*) >= 5\nORDER BY revenue_usd DESC;",
+      "walkthrough": [
+        "WHERE status = 'paid' filters individual rows before grouping.",
+        "COALESCE replaces NULL amounts or discounts with 0.",
+        "HAVING filters entire grouped categories after COUNT(*) is computed."
+      ],
+      "ai_concept": "Knowing whether a filter belongs in WHERE (pre-group) or HAVING (post-group) is a core SQL invariant.",
+      "expected_output": "Categories with >= 5 paid orders ranked by USD revenue",
+      "min_accuracy": 90
+    },
+    {
+      "id": "sql-004",
+      "title": "Conditional Counts Inside One Scan",
+      "summary": "Compute multiple funnel metrics in a single pass with CASE inside COUNT/SUM.",
+      "code": "SELECT DATE(created_at) AS day,\n  COUNT(*) AS signups,\n  SUM(CASE WHEN verified_at IS NOT NULL THEN 1 ELSE 0 END) AS verified_users,\n  ROUND(100.0 * SUM(CASE WHEN paid_at IS NOT NULL THEN 1 ELSE 0 END)\n    / NULLIF(COUNT(*), 0), 1) AS paid_conversion_pct\nFROM accounts\nGROUP BY DATE(created_at)\nORDER BY day DESC;",
+      "walkthrough": [
+        "Conditional SUM computes multiple metrics without self-joining the table.",
+        "NULLIF(COUNT(*), 0) makes division safe if a denominator ever reaches zero.",
+        "Single-scan aggregation cuts I/O dramatically on large event tables."
+      ],
+      "ai_concept": "NULLIF on denominators eliminates crash-prone ZeroDivision errors in analytical SQL.",
+      "expected_output": "Daily signups, verified count, and safe paid conversion %",
+      "min_accuracy": 90
+    }
+  ]
+}

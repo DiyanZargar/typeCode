@@ -1,0 +1,34 @@
+{
+  "topic": "PostgreSQL Types, Identity & Bounded Updates",
+  "days": "Days 1-5",
+  "lessons": [
+    {
+      "id": "pg-001",
+      "title": "IDENTITY Keys, TIMESTAMPTZ & Domains",
+      "summary": "Use SQL-standard GENERATED ALWAYS AS IDENTITY, TIMESTAMPTZ, and constrained CHECK bounds.",
+      "code": "CREATE TABLE pg_users (\n  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  email TEXT NOT NULL UNIQUE,\n  quota_score INTEGER NOT NULL DEFAULT 100\n    CHECK (quota_score BETWEEN 0 AND 100),\n  metadata JSONB NOT NULL DEFAULT '{}'::jsonb,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()\n);",
+      "walkthrough": [
+        "GENERATED ALWAYS AS IDENTITY is preferred over legacy SERIAL in modern PostgreSQL.",
+        "TEXT performs identically to VARCHAR in Postgres while CHECK enforces strict bounds.",
+        "TIMESTAMPTZ stores UTC instants cleanly across time zones."
+      ],
+      "ai_concept": "Prefer BIGINT IDENTITY + TIMESTAMPTZ + JSONB on new Postgres tables to prevent overflow and timezone bugs.",
+      "expected_output": "pg_users table with 0..100 quota check and JSONB metadata",
+      "min_accuracy": 90
+    },
+    {
+      "id": "pg-002",
+      "title": "Atomic Clamped Update (LEAST / GREATEST)",
+      "summary": "Increment or decrement a counter in [0, 100] inside one atomic UPDATE ... RETURNING statement.",
+      "code": "UPDATE pg_users\nSET quota_score = GREATEST(0, LEAST(100, quota_score + $1))\nWHERE id = $2\nRETURNING id, quota_score;",
+      "walkthrough": [
+        "LEAST(100, ...) caps positive increments at 100 cleanly without IF branches.",
+        "GREATEST(0, ...) guarantees decrements never go negative.",
+        "RETURNING sends the committed post-update score back in a single network round trip."
+      ],
+      "ai_concept": "LEAST/GREATEST + RETURNING eliminates read-modify-write race conditions on counters.",
+      "expected_output": "Updated row with quota_score clamped to 0..100",
+      "min_accuracy": 90
+    }
+  ]
+}

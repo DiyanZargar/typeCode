@@ -1,0 +1,34 @@
+{
+  "topic": "Pipes, Log Parsing & Safe Find",
+  "days": "Days 16-21",
+  "lessons": [
+    {
+      "id": "sh-007",
+      "title": "Log Error Aggregation Pipeline (grep/awk/sort)",
+      "summary": "Extract HTTP error endpoints from structured logs using composable Unix pipes.",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\n\nLOG_FILE=\"${1:-/var/log/app.log}\"\n[[ -f \"$LOG_FILE\" ]] || { echo \"Log not found\" >&2; exit 1; }\n\ngrep 'status=5' \"$LOG_FILE\" \\\n  | awk '{print $3}' \\\n  | sort \\\n  | uniq -c \\\n  | sort -nr \\\n  | head -n 10",
+      "walkthrough": [
+        "grep isolates 5xx server error lines before heavier processing runs.",
+        "awk '{print $3}' projects only the route column.",
+        "sort | uniq -c | sort -nr ranks the top 10 failing endpoints by frequency."
+      ],
+      "ai_concept": "Unix pipelines stream data line by line in constant memory—even multi-GB logs inspect in seconds.",
+      "expected_output": "Top 10 failing routes with occurrence counts",
+      "min_accuracy": 91
+    },
+    {
+      "id": "sh-008",
+      "title": "NUL-Delimited File Batching (find -print0)",
+      "summary": "Find old log files and compress or prune them safely using NUL byte delimiters.",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\n\nARCHIVE_DIR=\"${1:-./storage/logs}\"\nmkdir -p \"$ARCHIVE_DIR\"\n\nfind \"$ARCHIVE_DIR\" -maxdepth 1 -type f -name '*.log' -mtime +7 -print0 \\\n  | xargs -0 -r gzip -9\necho \"Rotated stale logs older than 7 days\"",
+      "walkthrough": [
+        "-print0 and xargs -0 handle spaces, quotes, and newlines in filenames safely.",
+        "-mtime +7 targets only files modified more than 7 days ago.",
+        "xargs -r avoids running gzip when zero matching files are found."
+      ],
+      "ai_concept": "Never parse ls output in scripts—always use find -print0 with xargs -0.",
+      "expected_output": "Rotated stale logs older than 7 days",
+      "min_accuracy": 91
+    }
+  ]
+}

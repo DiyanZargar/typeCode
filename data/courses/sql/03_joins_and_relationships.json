@@ -1,0 +1,34 @@
+{
+  "topic": "Joins & Relational Integrity",
+  "days": "Days 11-15",
+  "lessons": [
+    {
+      "id": "sql-005",
+      "title": "INNER JOIN & LEFT JOIN Anti-Join Pattern",
+      "summary": "Find customers who signed up but never placed a paid order using a LEFT JOIN check.",
+      "code": "SELECT c.id, c.name, c.email\nFROM customers c\nLEFT JOIN orders o\n  ON o.customer_id = c.id\n AND o.status = 'paid'\nWHERE o.id IS NULL\nORDER BY c.created_at DESC;",
+      "walkthrough": [
+        "Filtering o.status = 'paid' inside ON preserves customers who only have failed orders.",
+        "Putting o.status = 'paid' inside WHERE would accidentally turn LEFT JOIN into INNER JOIN.",
+        "WHERE o.id IS NULL isolates rows with no matching paid order."
+      ],
+      "ai_concept": "AI often puts LEFT JOIN predicates in WHERE instead of ON—spot that bug immediately during review.",
+      "expected_output": "Customers with zero paid orders",
+      "min_accuracy": 90
+    },
+    {
+      "id": "sql-006",
+      "title": "Multi-Table Join with Bounded Totals",
+      "summary": "Join orders, line items, and products cleanly while computing order totals.",
+      "code": "SELECT o.id AS order_id, u.username,\n  COUNT(li.id) AS line_items,\n  SUM(li.qty * p.unit_price) AS order_total\nFROM orders o\nINNER JOIN users u ON u.id = o.user_id\nINNER JOIN line_items li ON li.order_id = o.id\nINNER JOIN products p ON p.id = li.product_id\nGROUP BY o.id, u.username\nORDER BY o.id DESC;",
+      "walkthrough": [
+        "Every non-aggregated selected column (o.id, u.username) appears in GROUP BY.",
+        "Clear short table aliases (o, u, li, p) keep multi-table joins scannable.",
+        "Joining products inside the query prevents N+1 round trips in application code."
+      ],
+      "ai_concept": "Replace N+1 loops in application code with one properly indexed multi-table SQL join.",
+      "expected_output": "Order summaries with item counts and exact totals",
+      "min_accuracy": 90
+    }
+  ]
+}

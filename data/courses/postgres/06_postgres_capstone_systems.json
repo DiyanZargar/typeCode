@@ -1,0 +1,36 @@
+{
+  "topic": "Capstone PostgreSQL Systems",
+  "days": "Days 26-30",
+  "lessons": [
+    {
+      "id": "pg-011",
+      "title": "Project: Bounded Atomic Rate Limiter (0-100 Tokens)",
+      "summary": "Implement a per-API-key token bucket in one concurrent UPSERT capped between 0 and 100.",
+      "code": "INSERT INTO rate_limits (api_key, tokens, last_refill_at)\nVALUES ($1, 99, NOW())\nON CONFLICT (api_key) DO UPDATE SET\n  tokens = GREATEST(0, LEAST(100,\n    rate_limits.tokens + FLOOR(EXTRACT(EPOCH FROM (NOW() - rate_limits.last_refill_at)) * 2)::int - 1\n  )),\n  last_refill_at = NOW()\nWHERE rate_limits.tokens + FLOOR(EXTRACT(EPOCH FROM (NOW() - rate_limits.last_refill_at)) * 2)::int >= 1\nRETURNING api_key, tokens;",
+      "walkthrough": [
+        "Refills 2 tokens per elapsed second strictly capped at 100 via LEAST.",
+        "WHERE on DO UPDATE rejects empty buckets while returning zero rows when throttled.",
+        "Single statement prevents race conditions under parallel API requests."
+      ],
+      "ai_concept": "Conditional ON CONFLICT DO UPDATE enforces rate-limit invariants atomically right in Postgres.",
+      "expected_output": "Remaining tokens 0..100 (or 0 rows when rate-limited)",
+      "min_accuracy": 92,
+      "is_project": true
+    },
+    {
+      "id": "pg-012",
+      "title": "Project: Soft-Delete Archive & Summary Pipeline",
+      "summary": "Move expired records out of the hot table into an audit archive inside one atomic CTE.",
+      "code": "WITH archived AS (\n  DELETE FROM active_tokens\n  WHERE expires_at < NOW() - INTERVAL '30 days'\n  RETURNING id, user_id, expires_at\n)\nINSERT INTO expired_token_archive (token_id, user_id, expired_at, archived_at)\nSELECT id, user_id, expires_at, NOW()\nFROM archived\nRETURNING token_id;",
+      "walkthrough": [
+        "Data-modifying CTE deletes expired rows and streams them directly into INSERT.",
+        "Keeps active_tokens compact for fast B-Tree lookups without losing audit history.",
+        "Both DELETE and INSERT commit or roll back together atomically."
+      ],
+      "ai_concept": "PostgreSQL data-modifying CTEs let you archive-and-prune in a single zero-gap statement.",
+      "expected_output": "IDs of tokens moved cleanly to expired_token_archive",
+      "min_accuracy": 92,
+      "is_project": true
+    }
+  ]
+}

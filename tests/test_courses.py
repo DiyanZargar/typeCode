@@ -16,7 +16,7 @@ def test_learn_code_languages_and_locking_progression(client) -> None:
     assert langs_resp.status_code == 200
     langs = langs_resp.json()["languages"]
     lang_ids = {l["id"] for l in langs}
-    assert {"python", "javascript", "typescript", "react", "java"} <= lang_ids
+    assert {"python", "javascript", "typescript", "react", "java", "sql", "bash", "postgres"} <= lang_ids
 
     # Python topics list + sequential lock
     py_list = client.get(f"/api/courses/{uid}/python/lessons")
@@ -75,7 +75,7 @@ def test_playground_code_mode_generates_snippets(client) -> None:
     assert cfg.status_code == 200
     assert "code_languages" in cfg.json()
     code_lang_ids = {l["id"] for l in cfg.json()["code_languages"]}
-    assert {"python", "javascript", "typescript", "react", "java"} <= code_lang_ids
+    assert {"python", "javascript", "typescript", "react", "java", "sql", "bash", "postgres"} <= code_lang_ids
 
     created = client.post(
         "/api/users",
@@ -83,7 +83,7 @@ def test_playground_code_mode_generates_snippets(client) -> None:
     )
     uid = created.json()["user"]["id"]
 
-    for lang in ("python", "javascript", "typescript", "react", "java"):
+    for lang in ("python", "javascript", "typescript", "react", "java", "sql", "bash", "postgres"):
         resp = client.post(
             "/api/practice/generate",
             json={"user_id": uid, "mode": "code", "language": lang},

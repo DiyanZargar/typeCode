@@ -1,0 +1,36 @@
+{
+  "topic": "Capstone Bash Automation Projects",
+  "days": "Days 26-30",
+  "lessons": [
+    {
+      "id": "sh-011",
+      "title": "Project: Snapshot Backup with Retention Cap",
+      "summary": "Back up SQLite data safely and prune older snapshots beyond a bounded keep limit.",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\n\nSRC_DB=\"${1:-./storage/typecode.db}\"\nBACKUP_DIR=\"${2:-./storage/backups}\"\nKEEP=5\n\nmkdir -p \"$BACKUP_DIR\"\nstamp=\"$(date +%Y%m%d_%H%M%S)\"\ntarget=\"$BACKUP_DIR/typecode_${stamp}.db\"\ncp \"$SRC_DB\" \"$target\"\n\nmapfile -t backups < <(ls -1t \"$BACKUP_DIR\"/typecode_*.db 2>/dev/null || true)\nfor (( i=KEEP; i<${#backups[@]}; i++ )); do\n  rm -f \"${backups[$i]}\"\ndone\necho \"Saved $target (kept max $KEEP)\"",
+      "walkthrough": [
+        "Timestamped backup filename preserves chronological sorting naturally.",
+        "mapfile captures matching paths safely into a Bash array.",
+        "Bounded pruning loop deletes only files beyond index KEEP (5)."
+      ],
+      "ai_concept": "Pair every automated backup generator with a bounded retention cap so disks never fill up silently.",
+      "expected_output": "Saved backup file and kept newest 5 snapshots",
+      "min_accuracy": 92,
+      "is_project": true
+    },
+    {
+      "id": "sh-012",
+      "title": "Project: Multi-Check Service Preflight Script",
+      "summary": "Validate environment, run test suite, and report deploy readiness with a clean summary.",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\n\npassed=0\ncheck_step() {\n  local label=$1\n  shift\n  if \"$@\" >/dev/null 2>&1; then\n    printf 'PASS  %s\\n' \"$label\"\n    (( passed += 1 ))\n  else\n    printf 'FAIL  %s\\n' \"$label\" >&2\n    return 1\n  fi\n}\n\ncheck_step \"Git clean worktree\" git diff --quiet\ncheck_step \"Python syntax\" python3 -m py_compile run.py\necho \"Preflight complete: $passed checks passed\"",
+      "walkthrough": [
+        "\"$@\" preserves exact argument boundaries when invoking nested commands.",
+        "CHECK helper standardizes uniform pass/fail output without duplicating if blocks.",
+        "set -e halts deployment immediately on the first failing gate."
+      ],
+      "ai_concept": "Wrapping repetitive commands inside one parameterized check helper keeps CI scripts DRY and readable.",
+      "expected_output": "PASS checklist summary and exit status 0",
+      "min_accuracy": 92,
+      "is_project": true
+    }
+  ]
+}

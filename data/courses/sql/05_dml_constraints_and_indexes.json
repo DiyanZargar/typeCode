@@ -1,0 +1,34 @@
+{
+  "topic": "Schema Constraints, DML & Transactions",
+  "days": "Days 22-25",
+  "lessons": [
+    {
+      "id": "sql-009",
+      "title": "Tables with CHECK Bounds & Foreign Keys",
+      "summary": "Enforce score bounds (0..100) and relational links directly in the database schema.",
+      "code": "CREATE TABLE skill_progress (\n  id INTEGER PRIMARY KEY,\n  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  topic_code VARCHAR(64) NOT NULL,\n  mastery_pct INTEGER NOT NULL DEFAULT 0 CHECK (mastery_pct BETWEEN 0 AND 100),\n  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  UNIQUE (user_id, topic_code)\n);",
+      "walkthrough": [
+        "CHECK (mastery_pct BETWEEN 0 AND 100) rejects out-of-range writes at storage level.",
+        "ON DELETE CASCADE prevents orphaned progress rows when a user is removed.",
+        "UNIQUE (user_id, topic_code) blocks duplicate records for the same topic."
+      ],
+      "ai_concept": "Database constraints are your last line of defense when multiple services share one database.",
+      "expected_output": "Schema enforcing 0..100 mastery and referential integrity",
+      "min_accuracy": 91
+    },
+    {
+      "id": "sql-010",
+      "title": "Atomic Funds Transfer Transaction",
+      "summary": "Move balance safely inside BEGIN/COMMIT so partial failures can never corrupt state.",
+      "code": "BEGIN;\n\nUPDATE wallets\nSET balance_cents = balance_cents - 500\nWHERE account_id = 10 AND balance_cents >= 500;\n\nUPDATE wallets\nSET balance_cents = balance_cents + 500\nWHERE account_id = 20;\n\nCOMMIT;",
+      "walkthrough": [
+        "balance_cents >= 500 enforces non-negative balance atomically in WHERE.",
+        "Storing money in integer cents avoids IEEE-754 floating-point rounding drift.",
+        "BEGIN ... COMMIT ensures both updates succeed together or neither takes effect."
+      ],
+      "ai_concept": "Always represent currency in integer minor units (cents) and wrap paired writes in a transaction.",
+      "expected_output": "Atomic 500-cent transfer with non-negative guarantee",
+      "min_accuracy": 92
+    }
+  ]
+}

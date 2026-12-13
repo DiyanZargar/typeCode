@@ -1,0 +1,34 @@
+{
+  "topic": "Health Checks, Retries & Processes",
+  "days": "Days 22-25",
+  "lessons": [
+    {
+      "id": "sh-009",
+      "title": "Bounded HTTP Health Check Retry Loop",
+      "summary": "Poll a local server endpoint with a strict retry ceiling instead of hanging forever.",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\n\nURL=\"${1:-http://127.0.0.1:8080/}\"\nmax_attempts=5\nfor (( attempt=1; attempt<=max_attempts; attempt++ )); do\n  if curl --noproxy '*' -fsS \"$URL\" >/dev/null; then\n    echo \"Healthy on attempt $attempt\"\n    exit 0\n  fi\n  sleep 1\ndone\necho \"Service unreachable after $max_attempts attempts\" >&2\nexit 1",
+      "walkthrough": [
+        "-fsS instructs curl to fail silently on HTTP 4xx/5xx while still showing network errors.",
+        "--noproxy '*' bypasses proxy interception for loopback addresses.",
+        "Bounded loop exits cleanly with status 1 if all 5 attempts fail."
+      ],
+      "ai_concept": "Every network retry loop needs a finite max_attempts bound so automation fails loudly instead of looping forever.",
+      "expected_output": "Healthy on attempt N (or exit 1)",
+      "min_accuracy": 92
+    },
+    {
+      "id": "sh-010",
+      "title": "Atomic PID File Lock for Single-Instance Jobs",
+      "summary": "Prevent overlapping cron runs by guarding execution with noclobber PID locks.",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\n\nLOCK_FILE=\"/tmp/typecode_job.pid\"\nif ! ( set -o noclobber; echo \"$$\" > \"$LOCK_FILE\" ) 2>/dev/null; then\n  echo \"Job already running with PID $(cat \"$LOCK_FILE\")\" >&2\n  exit 1\nfi\ntrap 'rm -f \"$LOCK_FILE\"' EXIT\necho \"Running protected job as PID $$\"",
+      "walkthrough": [
+        "set -o noclobber asks the kernel to fail if LOCK_FILE already exists atomically.",
+        "$$ expands to the current process PID.",
+        "trap EXIT guarantees the lock is released when the job finishes."
+      ],
+      "ai_concept": "Check-then-touch creates race conditions; kernel O_EXCL via noclobber prevents double cron runs.",
+      "expected_output": "Running protected job as PID <pid>",
+      "min_accuracy": 92
+    }
+  ]
+}

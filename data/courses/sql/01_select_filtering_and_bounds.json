@@ -1,0 +1,34 @@
+{
+  "topic": "SELECT, Filtering & Bounded Logic",
+  "days": "Days 1-5",
+  "lessons": [
+    {
+      "id": "sql-001",
+      "title": "Projecting Columns & Clean Filters",
+      "summary": "Select explicit columns instead of SELECT * and filter active rows deterministically.",
+      "code": "SELECT id, email, plan_tier, created_at\nFROM users\nWHERE is_active = TRUE\n  AND plan_tier IN ('pro', 'team')\nORDER BY created_at DESC\nLIMIT 25;",
+      "walkthrough": [
+        "Named columns avoid breaking callers if the table adds columns later.",
+        "IN ('pro', 'team') cleanly replaces multiple OR comparisons.",
+        "ORDER BY + LIMIT guarantees deterministic top-N pagination."
+      ],
+      "ai_concept": "Avoid SELECT * in production queries; explicit column lists keep API payloads lean and predictable.",
+      "expected_output": "Up to 25 newest active pro/team users",
+      "min_accuracy": 90
+    },
+    {
+      "id": "sql-002",
+      "title": "CASE Expressions & Clamped Scores (0-100)",
+      "summary": "Clamp computed points between 0 and 100 directly in SQL using CASE logic.",
+      "code": "SELECT user_id,\n  CASE\n    WHEN raw_score + delta < 0 THEN 0\n    WHEN raw_score + delta > 100 THEN 100\n    ELSE raw_score + delta\n  END AS bounded_score\nFROM learner_scores\nWHERE raw_score IS NOT NULL;",
+      "walkthrough": [
+        "CASE checks lower bound (< 0) and upper bound (> 100) before returning a value.",
+        "IS NOT NULL prevents NULL arithmetic from silently erasing rows.",
+        "AS bounded_score gives the computed column a readable alias."
+      ],
+      "ai_concept": "Enforcing domain invariants (0..100) in SQL ensures reports stay valid regardless of client bugs.",
+      "expected_output": "Each learner's score strictly within 0..100",
+      "min_accuracy": 90
+    }
+  ]
+}

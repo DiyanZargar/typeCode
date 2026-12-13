@@ -1,0 +1,34 @@
+{
+  "topic": "Partial Indexes & EXPLAIN ANALYZE",
+  "days": "Days 16-21",
+  "lessons": [
+    {
+      "id": "pg-007",
+      "title": "Partial & Filtered Indexes",
+      "summary": "Keep B-Tree indexes tiny and hot by indexing only active or pending rows.",
+      "code": "CREATE INDEX CONCURRENTLY idx_jobs_pending\nON background_jobs (priority DESC, run_at ASC)\nWHERE status = 'pending';\n\nSELECT id, job_type, payload\nFROM background_jobs\nWHERE status = 'pending'\nORDER BY priority DESC, run_at ASC\nLIMIT 10;",
+      "walkthrough": [
+        "CONCURRENTLY builds the index without blocking production writes on busy tables.",
+        "WHERE status = 'pending' skips millions of completed historical rows.",
+        "Query WHERE must include status = 'pending' so Postgres planner matches the partial index."
+      ],
+      "ai_concept": "A tiny partial index on pending rows stays in RAM and outperforms indexing an entire archive table.",
+      "expected_output": "Sub-millisecond fetch of top 10 pending jobs",
+      "min_accuracy": 91
+    },
+    {
+      "id": "pg-008",
+      "title": "Diagnosing Slow Queries with EXPLAIN (ANALYZE, BUFFERS)",
+      "summary": "Inspect real execution cost, row estimates, and cache hits before optimizing.",
+      "code": "EXPLAIN (ANALYZE, BUFFERS)\nSELECT user_id, AVG(wpm) FILTER (WHERE accuracy >= 95.0) AS clean_wpm,\n  COUNT(*) FILTER (WHERE error_chars = 0) AS flawless_runs\nFROM typing_sessions\nWHERE finished_at >= NOW() - INTERVAL '30 days'\nGROUP BY user_id;",
+      "walkthrough": [
+        "ANALYZE executes the query and compares estimated vs actual row counts.",
+        "BUFFERS shows shared hit (RAM) vs read (disk) blocks to reveal true I/O cost.",
+        "FILTER (WHERE ...) cleanly computes conditional Postgres aggregates."
+      ],
+      "ai_concept": "Never guess why a query is slow—read EXPLAIN (ANALYZE, BUFFERS) output first.",
+      "expected_output": "Planner tree with actual timings and shared buffer hits",
+      "min_accuracy": 91
+    }
+  ]
+}

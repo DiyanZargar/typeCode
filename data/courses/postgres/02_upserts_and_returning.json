@@ -1,0 +1,34 @@
+{
+  "topic": "Upserts & RETURNING Workflows",
+  "days": "Days 6-10",
+  "lessons": [
+    {
+      "id": "pg-003",
+      "title": "INSERT ... ON CONFLICT DO UPDATE (UPSERT)",
+      "summary": "Safely insert or merge daily metrics using PostgreSQL's atomic EXCLUDED row reference.",
+      "code": "INSERT INTO daily_metrics (user_id, metric_date, tests_count, best_wpm)\nVALUES ($1, CURRENT_DATE, 1, $2)\nON CONFLICT (user_id, metric_date)\nDO UPDATE SET\n  tests_count = daily_metrics.tests_count + 1,\n  best_wpm = GREATEST(daily_metrics.best_wpm, EXCLUDED.best_wpm)\nRETURNING tests_count, best_wpm;",
+      "walkthrough": [
+        "ON CONFLICT requires a matching PRIMARY KEY or UNIQUE constraint on (user_id, metric_date).",
+        "EXCLUDED holds the proposed row values from the aborted INSERT.",
+        "GREATEST keeps the lifetime daily high score intact even if a slower run arrives."
+      ],
+      "ai_concept": "Never simulate UPSERT with SELECT followed by INSERT—use ON CONFLICT for concurrency safety.",
+      "expected_output": "Updated daily count and peak WPM returned atomically",
+      "min_accuracy": 90
+    },
+    {
+      "id": "pg-004",
+      "title": "DISTINCT ON Latest Record & CTE Move",
+      "summary": "Pick each group's first row quickly using Postgres-exclusive DISTINCT ON ordering.",
+      "code": "SELECT DISTINCT ON (user_id)\n  user_id, wpm, accuracy, finished_at\nFROM typing_sessions\nWHERE mode = 'words'\nORDER BY user_id, finished_at DESC;",
+      "walkthrough": [
+        "DISTINCT ON (user_id) keeps the very first row seen for each user_id.",
+        "Leftmost ORDER BY columns MUST match DISTINCT ON columns.",
+        "Adding finished_at DESC picks the single most recent test per user cleanly."
+      ],
+      "ai_concept": "DISTINCT ON is a PostgreSQL superpower that often outperforms ROW_NUMBER() when paired with an index.",
+      "expected_output": "Latest words session for every user",
+      "min_accuracy": 90
+    }
+  ]
+}

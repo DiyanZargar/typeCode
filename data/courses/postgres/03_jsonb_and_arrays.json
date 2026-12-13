@@ -1,0 +1,34 @@
+{
+  "topic": "JSONB, GIN Indexes & Arrays",
+  "days": "Days 11-15",
+  "lessons": [
+    {
+      "id": "pg-005",
+      "title": "JSONB Containment (@>) & GIN Indexing",
+      "summary": "Query nested JSON attributes at millisecond speed using @> containment and GIN indexes.",
+      "code": "CREATE INDEX idx_users_metadata_gin\nON pg_users USING GIN (metadata jsonb_path_ops);\n\nSELECT id, email, metadata ->> 'theme' AS active_theme\nFROM pg_users\nWHERE metadata @> '{\"plan\": \"pro\"}'::jsonb;",
+      "walkthrough": [
+        "@> checks JSON containment cleanly and activates the GIN index (unlike ->> in WHERE).",
+        "jsonb_path_ops shrinks GIN index size and speeds up @> queries.",
+        "->> 'theme' extracts the scalar string value for display."
+      ],
+      "ai_concept": "Write WHERE filters with @> instead of ->> when querying GIN-indexed JSONB columns.",
+      "expected_output": "Indexed lookup of pro-plan users and their active themes",
+      "min_accuracy": 91
+    },
+    {
+      "id": "pg-006",
+      "title": "PostgreSQL Arrays & generate_series()",
+      "summary": "Build gap-free 7-day time buckets with generate_series() and filter array tags with @>.",
+      "code": "WITH days AS (\n  SELECT generate_series(\n    CURRENT_DATE - INTERVAL '6 days',\n    CURRENT_DATE,\n    INTERVAL '1 day'\n  )::date AS day\n)\nSELECT d.day, COUNT(s.id) AS sessions\nFROM days d\nLEFT JOIN typing_sessions s ON s.finished_at::date = d.day\nGROUP BY d.day\nORDER BY d.day;",
+      "walkthrough": [
+        "generate_series builds contiguous calendar rows so zero-activity days still appear in charts.",
+        "LEFT JOIN maps sparse session timestamps onto every generated day.",
+        "::date casts TIMESTAMPTZ cleanly to calendar day."
+      ],
+      "ai_concept": "Time-series dashboards break when zero-event days disappear—generate_series keeps chart axes uniform.",
+      "expected_output": "7 contiguous calendar days with session counts",
+      "min_accuracy": 91
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "topic": "Capstone SQL Analytics Projects",
+  "days": "Days 26-30",
+  "lessons": [
+    {
+      "id": "sql-011",
+      "title": "Project: Top Revenue Customers by Segment",
+      "summary": "Rank the top 3 paying customers inside every plan tier using nested CTEs.",
+      "code": "WITH customer_spend AS (\n  SELECT u.plan_tier, u.id AS user_id, u.email,\n    SUM(o.amount_cents) AS total_cents\n  FROM users u\n  INNER JOIN orders o ON o.user_id = u.id\n  WHERE o.status = 'paid'\n  GROUP BY u.plan_tier, u.id, u.email\n),\nranked AS (\n  SELECT *, DENSE_RANK() OVER (\n    PARTITION BY plan_tier ORDER BY total_cents DESC\n  ) AS tier_rank\n  FROM customer_spend\n)\nSELECT plan_tier, user_id, email, total_cents, tier_rank\nFROM ranked\nWHERE tier_rank <= 3;",
+      "walkthrough": [
+        "First CTE aggregates lifetime paid cents per user and tier.",
+        "Second CTE ranks spend inside each tier independently with DENSE_RANK().",
+        "Final SELECT keeps top 3 ranks per tier cleanly."
+      ],
+      "ai_concept": "Chaining single-purpose CTEs turns complex multi-stage reports into testable building blocks.",
+      "expected_output": "Top 3 spenders per plan_tier",
+      "min_accuracy": 92,
+      "is_project": true
+    },
+    {
+      "id": "sql-012",
+      "title": "Project: Bounded Inventory Stock Alert",
+      "summary": "Identify low-stock SKUs and compute capped reorder quantities (0 to max_capacity).",
+      "code": "WITH stock_status AS (\n  SELECT sku, name, on_hand, min_threshold, max_capacity,\n    CASE\n      WHEN on_hand < min_threshold THEN max_capacity - on_hand\n      ELSE 0\n    END AS raw_reorder\n  FROM inventory_items\n)\nSELECT sku, name, on_hand,\n  CASE\n    WHEN raw_reorder < 0 THEN 0\n    WHEN raw_reorder > max_capacity THEN max_capacity\n    ELSE raw_reorder\n  END AS reorder_qty\nFROM stock_status\nWHERE on_hand < min_threshold\nORDER BY reorder_qty DESC;",
+      "walkthrough": [
+        "stock_status calculates raw reorder shortfall for items under threshold.",
+        "Outer query clamps reorder_qty strictly between 0 and max_capacity.",
+        "Sorted descending so critical shortages appear at the top."
+      ],
+      "ai_concept": "Defensive clamping in operational queries protects automated purchase pipelines from bad input data.",
+      "expected_output": "Prioritized low-stock reorder list bounded to [0, max_capacity]",
+      "min_accuracy": 92,
+      "is_project": true
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "postgres",
+  "name": "PostgreSQL",
+  "order": 8,
+  "badge": "PG",
+  "estimated_days": 30,
+  "tagline": "Identity keys, TIMESTAMPTZ, ON CONFLICT upserts, JSONB & GIN, partial indexes, EXPLAIN ANALYZE, and SKIP LOCKED queues."
+}

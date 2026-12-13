@@ -1,0 +1,8 @@
+{
+  "id": "sql",
+  "name": "SQL",
+  "order": 6,
+  "badge": "SQL",
+  "estimated_days": 30,
+  "tagline": "Queries, NULL-safe filters, aggregations, joins, CTEs, window functions, and schema constraints."
+}

@@ -1,0 +1,34 @@
+{
+  "topic": "Arrays, Maps & Cleanup Traps",
+  "days": "Days 11-15",
+  "lessons": [
+    {
+      "id": "sh-005",
+      "title": "Arrays & Safe Temporary File Cleanup (trap)",
+      "summary": "Iterate Bash arrays cleanly and auto-remove temp directories even on errors.",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\n\nWORK_DIR=\"$(mktemp -d)\"\ntrap 'rm -rf \"$WORK_DIR\"' EXIT\n\nservices=(\"api\" \"worker\" \"scheduler\")\nfor svc in \"${services[@]}\"; do\n  touch \"$WORK_DIR/$svc.ok\"\n  echo \"Verified: $svc\"\ndone",
+      "walkthrough": [
+        "mktemp -d creates a unique race-free temporary directory.",
+        "trap '...' EXIT runs automatically whether the script succeeds or aborts.",
+        "\"${services[@]}\" expands every element intact even if items have spaces."
+      ],
+      "ai_concept": "Never hardcode /tmp/mytemp paths—pair mktemp with trap EXIT to prevent leaked files and symlink races.",
+      "expected_output": "Verified: api / worker / scheduler (temp dir auto-cleaned)",
+      "min_accuracy": 91
+    },
+    {
+      "id": "sh-006",
+      "title": "Function Return Contracts & Assertions",
+      "summary": "Encapsulate reusable checks inside functions returning clear exit codes.",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\n\nrequire_cmd() {\n  local bin_name=$1\n  if ! command -v \"$bin_name\" >/dev/null 2>&1; then\n    echo \"Required command not found: $bin_name\" >&2\n    return 1\n  fi\n}\n\nfor tool in python3 git curl; do\n  require_cmd \"$tool\"\ndone\necho \"All prerequisites installed\"",
+      "walkthrough": [
+        "command -v checks executable availability portably across macOS and Linux.",
+        "Redirecting >/dev/null 2>&1 keeps passing checks quiet.",
+        "return 1 lets set -e fail immediately if a prerequisite is missing."
+      ],
+      "ai_concept": "Fail-fast dependency guards at the top of scripts save minutes of partial-setup debugging.",
+      "expected_output": "All prerequisites installed",
+      "min_accuracy": 91
+    }
+  ]
+}

@@ -12,9 +12,9 @@ It combines a distraction-free Monkeytype-style **Playground** (including untime
   - Lands on a clean **Home** dashboard with **Playground**, **Lessons** (`Start` / `Continue`), and **Learn Code** cards, plus **Graphs**, Time Spent rings, Speed bar charts, and Accuracy/Coverage stats.
   - Contextual `← Back` navigation remembers where you came from (e.g., opening Settings from Playground returns to Playground; Back from a Lesson returns to Home) and preserves your route across reloads via URL hash routing (`#home`, `#playground`, `#lessons/lesson-001`, `#learn-code`, `#graphs`, `#settings`).
 - **Playground Code Mode (`time`, `words`, `quote`, `zen`, `code`, `custom`)**
-  - Selecting `code` displays a language selector (`Python`, `JavaScript`, `TypeScript`, `React`, `Java`) and runs **untimed** code snippets while saving WPM, accuracy, and history records.
+  - Selecting `code` displays a language selector (`Python`, `JavaScript`, `TypeScript`, `React`, `Java`, `SQL`, `Bash Scripting`, `PostgreSQL`) and runs **untimed** code snippets while saving WPM, accuracy, and history records.
 - **Learn Code Split-Screen Curriculum (`#learn-code`)**
-  - Dedicated concept-first coding studio covering **Python**, **JavaScript**, **TypeScript**, **React**, and **Java** with modular per-language knowledge bases under `data/courses/<lang>/`.
+  - Dedicated concept-first coding studio covering **Python**, **JavaScript**, **TypeScript**, **React**, **Java**, **SQL**, **Bash Scripting**, and **PostgreSQL** with modular per-language knowledge bases under `data/courses/<lang>/`.
   - Features sequentially locked topics (`Topics` list), untimed code typing on the left, and live **How this code works**, **Line-by-line walkthrough**, **AI-Forward Concept**, and **Expected output** panels on the right, progressing from primitives and bounded counters (`0–100`) to data structures, file I/O, OOP, and mini-projects.
 - **Silent Self-Learning Engine (Zero AI)**
   - **Pattern Filtering:** Ignores isolated one-off typos (`1×`) so occasional slips never hijack your practice.
@@ -45,7 +45,7 @@ typecode/
 │   ├── defaults.json              # App, retention, adaptive & practice config
 │   └── settings.py                # Typed settings loader with env overrides
 ├── data/
-│   ├── courses/                   # Modular per-language Learn Code KBs (python, javascript, typescript, react, java)
+│   ├── courses/                   # Modular per-language Learn Code KBs (python, javascript, typescript, react, java, sql, bash, postgres)
 │   ├── curriculum_blueprint.json  # Sequential 600-lesson 2->10 finger progression
 │   ├── keyboard_layout.json       # Full ANSI QWERTY geometry & finger assignments
 │   ├── quotes.json                # Curated passages for Quote mode
